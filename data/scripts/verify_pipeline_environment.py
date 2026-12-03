@@ -57,19 +57,19 @@ def audit_and_heal():
 
     # 2. Check produce-album.py
     prod_album = os.path.join(SKILLS_DIR, "produce-album.py")
-    ok, msg = check_script_args(prod_album, ["--mode", "--no-deliver", "--resume-tracks", "--track-names", "--closer-duration", "hyperspatial"])
+    ok, msg = check_script_args(prod_album, ["--mode", "--no-deliver", "--resume-tracks", "--track-names", "--closer-duration", "--max-vocal-tracks", "hyperspatial"])
     if not ok:
         issues.append(f"produce-album.py invalid: {msg}")
 
     # 3. Check master-producer.py
     master_prod = os.path.join(SKILLS_DIR, "master-producer.py")
-    ok, msg = check_script_args(master_prod, ["--title", "--artist", "--album", "--plan", "hyperspatial"])
+    ok, msg = check_script_args(master_prod, ["--title", "--artist", "--album", "--plan", "--allow-vocal-texture", "hyperspatial"])
     if not ok:
         issues.append(f"master-producer.py invalid: {msg}")
     else:
         mp_txt = open(master_prod, "r", encoding="utf-8", errors="ignore").read()
-        if "compute_natural_fade_out_window" not in mp_txt or "STEM_TIER_OFFSET_DB" not in mp_txt:
-            issues.append("master-producer.py missing compute_natural_fade_out_window or 4-tier STEM_TIER_OFFSET_DB")
+        if "compute_natural_fade_out_window" not in mp_txt or "STEM_TIER_OFFSET_DB" not in mp_txt or "allow_vocal_texture" not in mp_txt:
+            issues.append("master-producer.py missing fade-out, 4-tier STEM_TIER_OFFSET_DB, or allow_vocal_texture vocal guard")
 
     # 3a. Check auto_processor.py natural fade-out & LRA 11.0
     auto_proc_script = "/opt/data/skills/dawagent/dawagent/scripts/auto_processor.py"
@@ -173,10 +173,10 @@ def audit_and_heal():
         except Exception as e:
             issues.append(f"Gateway telegram.py check failed: {e}")
 
-    # 6b. Verify model_registry.json and weekly Venice scout scripts
-    for req_mod in ("model_registry.py", "model_feedback_collector.py", "venice_model_scout.py", "model_pr_manager.py"):
+    # 6b. Verify model_registry.json, catalog_research.py, and weekly Venice scout scripts
+    for req_mod in ("model_registry.py", "catalog_research.py", "model_feedback_collector.py", "venice_model_scout.py", "model_pr_manager.py"):
         if not os.path.exists(os.path.join(SCRIPTS_DIR, req_mod)):
-            issues.append(f"Missing required model CI script: {req_mod}")
+            issues.append(f"Missing required model/research script: {req_mod}")
     try:
         sys.path.insert(0, SCRIPTS_DIR)
         import model_registry
@@ -186,6 +186,17 @@ def audit_and_heal():
             issues.append("model_registry.json invalid: " + "; ".join(reg_errs))
     except Exception as e:
         issues.append(f"model_registry check failed: {e}")
+
+    # 6c. Verify VØIDRIDE profile vocal_policy (max_vocal_tracks_per_album <= 1)
+    vidride_prof = "/opt/data/music/profiles/vidride/profile.json"
+    if os.path.exists(vidride_prof):
+        try:
+            import json as _j_vp
+            vp_obj = _j_vp.loads(open(vidride_prof, "r", encoding="utf-8").read()).get("vocal_policy", {})
+            if not vp_obj.get("minimize_vocals") or int(vp_obj.get("max_vocal_tracks_per_album", 99)) > 1:
+                issues.append("VØIDRIDE profile.json missing vocal_policy.minimize_vocals or max_vocal_tracks_per_album > 1")
+        except Exception as e:
+            issues.append(f"VØIDRIDE profile vocal_policy check failed: {e}")
 
     # 7. Verify Agent SOUL.md rules
     if os.path.exists(SOUL_PATH):
@@ -198,6 +209,7 @@ def audit_and_heal():
                 or "WEEKLY VENICE MODEL SCOUT" not in soul_txt
                 or "COHESIVE ALBUM COVER ART" not in soul_txt
                 or "4-TIER DYNAMIC STEM SPACING & NATURAL FADE-OUT" not in soul_txt
+                or "WITCH-HOUSE BASS ANCHOR" not in soul_txt
             ):
                 patch_soul = os.path.join(SCRIPTS_DIR, "patch_soul.py")
                 if os.path.exists(patch_soul):

@@ -53,6 +53,10 @@ try:
     import model_registry as _mr
 except ImportError:
     _mr = None
+try:
+    import catalog_research as _cr
+except ImportError:
+    _cr = None
 
 _PROPOSAL_CHAIN = _mr.get_role_chain("llm.proposals", ["qwen-3-7-plus", "deepseek-v4-flash", "qwen-3-8-flash"]) if _mr else ["qwen-3-7-plus", "deepseek-v4-flash", "qwen-3-8-flash"]
 VENICE_API_BASE = os.environ.get("VENICE_API_BASE", "https://api.venice.ai/api/v1")
@@ -624,9 +628,17 @@ def validate_proposal(p, forbidden_albums, forbidden_tracks, exhausted_visuals, 
             if len(shared) >= 4:
                 return False, f"visual for '{album}' is too similar to another proposal in batch"
 
-    # Normalize track list to uppercase
+    # Normalize track list to uppercase and enforce Witch-House Bass DNA + vocal minimization
     p["album"] = album_norm
     p["tracks"] = [_clean_track_name(t) for t in tracks[:5]]
+    if _cr is not None:
+        sub_fixed, brief_fixed = _cr.enrich_with_witchhouse_bass_dna(
+            str(p.get("subgenre", "")),
+            str(p.get("brief", "")),
+        )
+        p["subgenre"] = sub_fixed
+        p["brief"] = brief_fixed
+        p["max_vocal_tracks"] = 1
     return True, "ok"
 
 
@@ -726,36 +738,52 @@ def query_venice(catalog, cover_themes, theme=None, seed_themes=None):
     visual_block = build_visual_identity_block(exhausted_visuals)
     visual_section = f"\n{visual_block}\n" if visual_block else ""
 
+    research_section = ""
+    if _cr is not None:
+        try:
+            seeds_list = [s.strip() for s in seed_themes.split(",") if s.strip()] if seed_themes else ([theme] if theme else None)
+            init_res = _cr.run_initial_proposal_research(seed_themes=seeds_list, use_llm=bool(VENICE_API_KEY))
+            dig = init_res.get("digest", {}).get("totals", {})
+            log(
+                f"  🔬 Initial Cumulative Research: {dig.get('catalog_songs', 0)} prior songs, "
+                f"{dig.get('published_releases', 0)} published releases, "
+                f"{dig.get('tier_a_approved_songs', 0)} Tier-A winners synthesized"
+            )
+            research_section = f"\n🔬 CUMULATIVE SONG CATALOG & HUMAN-IN-THE-LOOP RESEARCH:\n{init_res.get('prompt_context', '')}\n"
+        except Exception as re_err:
+            log(f"  ⚠ Initial catalog research fallback: {re_err}")
+
     forbidden_titles_str = ", ".join(sorted(forbidden_albums))
     forbidden_words_str = ", ".join(sorted(EXHAUSTED_TITLE_WORDS))
 
-    base_prompt = f"""You are the creative director for VØIDRIDE, an elite music project fusing heavy California bass, West Coast bass music, and melodic nightride vibes with dark trap, witch house, and hyperspatial dynamic soundscapes.
-Genres: california bass, west coast bass, melodic nightride trap, dark west coast phonk, witch house, cinematic nightride phonk, hyperspatial nightride bass.
-{sonic_section}{memory_section}{visual_section}{theme_block}{seed_block}{taste_section}
+    base_prompt = f"""You are the creative director for VØIDRIDE, an elite dark electronic producer fusing Witch-House Bass Music with heavy West Coast / California 808 sub-bass glides, occult nightride synthesis, and hyperspatial dynamic soundscapes.
+Genres: witch house bass, dark witch house, california witch-house 808, occult nightride bass, industrial witch house, dark west coast bass, hyperspatial witch-house trap.
+{sonic_section}{research_section}{memory_section}{visual_section}{theme_block}{seed_block}{taste_section}
 🚫 STRICT ANTI-DUPLICATION & NOVELTY RULES:
 - NEVER propose or paraphrase any of these already-produced/proposed albums: {forbidden_titles_str}
 - NEVER use any of these exhausted words in an album title: {forbidden_words_str}
 - NEVER reuse any setting listed under EXHAUSTED / ALREADY-USED VISUAL SCENES above (no hospital bays/ambulances, no pawnshops, no rail yards/locomotives, no police precincts, no radio towers/trucks, no 3AM LA overpasses, no underground parking garages, no desert motels, no subway tunnels).
 
-Propose exactly 5 BRAND-NEW, 100% ORIGINAL COHESIVE VØIDRIDE NOCTURNAL EP concepts (where all 5 tracks on an EP inhabit ONE unified physical & sonic midnight world, locked to a tight <=8 BPM cruising pocket and dark minor key). Each must:
-1. Build on the authentic dark VØIDRIDE sonic identity (touchstones: Salem, Clams Casino, SpaceGhostPurrp, DJ Smokey, Soudiere, Lorn, Eprom, G Jones — massive continuous California 808 sub-bass glides with slow predatory pitch portamento, coiling Reese bass undertones, punchy acoustic-sampled transient kicks, crisp metallic snap snares, detuned analog brass/sine motifs, pitched-down witch-house spectral choir pads, zero mid-track silence drops, and velvet-smooth reverb-washed transitions)
-2. Explore FRESH nocturnal worlds and imagery (e.g., coastal Pacific cliff highways in fog, subterranean flood-control channels, obsidian yachts in dark harbors, derelict aerospace hangars, desert solar-mirror arrays, rooftop helipads in rain, neon botanical conservatories, brutalist hydroelectric dams, shadowy canyon switchbacks, etc.)
-3. Have a completely unique 2-word ALL CAPS album title and 5 ALL CAPS track titles (strictly 2 words each, so every album and song title stacks 1 word per line) that read as 5 chapters of that single nocturnal environment
-4. Include a tight cohesive BPM range (8 BPM span within 122-146 BPM, e.g. "132-140"), dark minor key signature (Cm, Dm, Fm, or Ebm), and unified VØIDRIDE subgenre
-5. Include a 1-line visual concept for cover art (photorealistic, dark, cinematic, zero text)
-6. Include a 50-word production brief detailing the shared sonic palette binding all 5 tracks: continuous gliding West Coast 808 sub-bass character, recurring dark detuned analog synth/brass/sine motifs, witch-house spectral choir/reverb space, and hypnotic nocturnal cruising momentum
-7. VARY the nocturnal physical world, BPM pocket, minor key, and subgenre hybrid across the 5 distinct album proposals
+Propose exactly 5 BRAND-NEW, 100% ORIGINAL COHESIVE VØIDRIDE WITCH-HOUSE BASS EP concepts (where all 5 tracks on an EP inhabit ONE unified physical & sonic midnight world, locked to a tight <=8 BPM cruising pocket and dark minor key, informed by the cumulative sum of previous winning songs and human-in-the-loop feedback above). Each must:
+1. Anchor firmly in authentic VØIDRIDE Witch-House Bass DNA (touchstones: Salem, Crim3s, Sidewalks and Skeletons, Clams Casino, SpaceGhostPurrp, DJ Smokey, Soudiere, Lorn, Eprom, G Jones — predatory California 808 sub-bass glides with slow pitch portamento, coiling detuned Reese bass undertows, detuned analog Hoover & supersaw witch-house synth leads, tape-warped occult minor synth strings, cold FM bell/sine plucks, dragged half-time ritual snares with cavernous gated plate reverb, zero mid-track silence drops, and natural gradual S-curve fade-outs)
+2. STRICT VOCAL MINIMIZATION (`max_vocal_tracks <= 1`): Vocals are NEVER a foreground lead instrument. Design every album brief around pure analog/FM synth & bass instrumentals (NEVER choir-heavy leads, NEVER vocal-chop hooks; at least 4 of 5 tracks are 100% pure synth & bass instrumentals, and at most 1 track may subtly weave a recessed wordless breath pad buried deep in reverb)
+3. Explore FRESH nocturnal worlds and imagery (e.g., coastal Pacific cliff highways in fog, subterranean flood-control channels, obsidian yachts in dark harbors, derelict aerospace hangars, desert solar-mirror arrays, rooftop helipads in rain, neon botanical conservatories, brutalist hydroelectric dams, shadowy canyon switchbacks, etc.)
+4. Have a completely unique 2-word ALL CAPS album title and 5 ALL CAPS track titles (strictly 2 words each, so every album and song title stacks 1 word per line) that read as 5 chapters of that single nocturnal environment
+5. Include a tight cohesive BPM range (8 BPM span within 124-148 BPM, e.g. "132-140"), dark minor key signature (Cm, Dm, Fm, or Ebm), and unified Witch-House Bass subgenre hybrid (must explicitly include witch-house + bass/808 character)
+6. Include a 1-line visual concept for cover art (photorealistic, dark, cinematic, zero text)
+7. Include a 50-word production brief detailing the shared Witch-House Bass palette binding all 5 tracks: predatory gliding 808 + Reese sub-bass character, detuned analog Hoover/supersaw & tape-warped minor synth motifs, dragged half-time gated ritual snares, pure synth-and-bass instrumental focus (no choir/vocal leads), and natural nocturnal fade-outs
+8. VARY the nocturnal physical world, BPM pocket, minor key, and Witch-House Bass subgenre hybrid across the 5 distinct album proposals
 
 RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
 [
   {{
     "album": "ALBUM NAME",
     "tracks": ["TRACK 1", "TRACK 2", "TRACK 3", "TRACK 4", "TRACK 5"],
-    "bpm": "130-142",
-    "key": "Dm",
-    "subgenre": "california bass / melodic nightride trap",
+    "bpm": "132-140",
+    "key": "Fm",
+    "subgenre": "witch-house bass / dark west coast 808",
     "visual": "Photorealistic 1-line visual scene in a brand-new nocturnal environment",
-    "brief": "California bass meets melodic nightride trap with hyperspatial depth. Crushing 808 sub-bass with aggressive pitch slides, punchy acoustic transient kicks, and crisp snap snares. Melancholic detuned analog brass leads, nocturnal sine plucks, and wide 3D spatial delay throws over atmospheric reverb swells. 136 BPM, D minor, thundering West Coast bounce."
+    "brief": "Dark witch-house bass fused with predatory West Coast 808 pitch-portamento sub glides and coiling detuned Reese undertows. Detuned analog Hoover leads and tape-warped occult minor synth strings cut over dragged half-time ritual snares in cavernous gated plate reverb. Pure synth and bass instrumental architecture with natural nocturnal fade-outs. 136 BPM, F minor."
   }}
 ]"""
 
@@ -888,9 +916,16 @@ def query_venice_refine(existing_proposals, refinement, catalog, cover_themes):
     memory_section = f"\n{memory_block}\n" if memory_block else ""
     visual_block = build_visual_identity_block(exhausted_visuals)
     visual_section = f"\n{visual_block}\n" if visual_block else ""
+    research_section = ""
+    if _cr is not None:
+        try:
+            ref_res = _cr.run_initial_proposal_research(refine_direction=refinement, use_llm=bool(VENICE_API_KEY))
+            research_section = f"\n🔬 CUMULATIVE SONG CATALOG & HITL RESEARCH:\n{ref_res.get('prompt_context', '')}\n"
+        except Exception:
+            pass
 
-    prompt = f"""You are the creative director for VØIDRIDE, an elite music project fusing heavy California bass and West Coast bass with melodic nightride vibes, dark trap, witch house, and hyperspatial nightride phonk.
-{sonic_section}
+    prompt = f"""You are the creative director for VØIDRIDE, an elite dark electronic project fusing Witch-House Bass Music with heavy California / West Coast 808 sub-bass glides, occult analog synthesis, and hyperspatial nocturnal soundscapes.
+{sonic_section}{research_section}
 
 Here are the current 5 album proposals:
 {existing_text}
@@ -899,20 +934,20 @@ Here are the current 5 album proposals:
 The user wants these proposals REFINED with this feedback:
 🎯 "{refinement}"
 
-Generate 5 REFINED album proposals that incorporate the user's feedback.
+Generate 5 REFINED album proposals that incorporate the user's feedback while honoring the cumulative catalog & HITL research above.
 NEVER reuse any already-produced album title ({', '.join(sorted(produced_albums))}) or exhausted setting.
-Ensure all proposals maintain the VØIDRIDE aesthetic: heavy California / West Coast 808 sub-bass slides, punchy transient acoustic kicks, crisp snap snares, and melodic nocturnal nightride atmospheres.
+Ensure all proposals anchor in VØIDRIDE Witch-House Bass aesthetic: predatory West Coast 808 sub-bass slides, coiling Reese bass, detuned analog Hoover/supersaw & tape-warped minor synth leads, dragged half-time gated ritual snares, and strict vocal minimization (pure synth & bass instrumentals; NO choir leads or vocal-chop hooks; <= 1 recessed breath-pad track per album).
 
 RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
 [
   {{
     "album": "ALBUM NAME",
     "tracks": ["TRACK 1", "TRACK 2", "TRACK 3", "TRACK 4", "TRACK 5"],
-    "bpm": "130-145",
-    "key": "Dm",
-    "subgenre": "california bass / melodic nightride trap",
+    "bpm": "132-140",
+    "key": "Fm",
+    "subgenre": "witch-house bass / dark west coast 808",
     "visual": "Dark cinematic visual concept description",
-    "brief": "50-word production brief detailing heavy California / West Coast bass, sliding 808s, transient kicks, and melodic nightride synth hooks."
+    "brief": "50-word production brief detailing Witch-House Bass synthesis, predatory West Coast 808 portamento sub glides, coiling Reese bass, detuned Hoover/supersaw leads, dragged gated ritual snares, and pure synth-and-bass instrumental focus."
   }}
 ]"""
 
@@ -966,6 +1001,11 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
                             continue
                         p["album"] = alb_u
                         p["tracks"] = tracks_u[:5]
+                        if _cr is not None:
+                            sub_f, br_f = _cr.enrich_with_witchhouse_bass_dna(str(p.get("subgenre", "")), str(p.get("brief", "")))
+                            p["subgenre"] = sub_f
+                            p["brief"] = br_f
+                            p["max_vocal_tracks"] = 1
                         accepted_refined.append(p)
                         seen_refined_albums.add(alb_u)
                     if len(accepted_refined) >= REQUIRED_PROPOSAL_COUNT:

@@ -2,22 +2,22 @@
   "name": "VØIDRIDE",
   "slug": "vidride",
   "created_at": "2026-07-13T22:30:20.516405+00:00Z",
-  "updated_at": "2026-11-10T23:05:00.000000+00:00Z",
-  "description": "Dark melodic California bass and West Coast nightride producer. Heavy, resonant California 808 sub-bass glides, deep lowrider low-end saturation, detuned sine plucks, and silky nocturnal cruising vibes over crisp syncopated percussion. Hyperspatial 3D dynamic sound staging with holographic delays, wide spectral pads, and smooth psychological buildups leading into thundering bass-dominant drops.",
+  "updated_at": "2026-12-03T22:50:00.000000+00:00Z",
+  "description": "Dark Witch-House Bass and heavy West Coast / California 808 producer. Predatory gliding 808 sub-bass with slow pitch portamento, coiling detuned Reese bass undertows, detuned analog Hoover & supersaw witch-house leads, tape-warped occult minor synth strings, and dragged half-time ritual snares in cavernous gated reverb. Strict vocal minimization: pure synth & bass instrumental architecture by default (at most 1 track per album may carry a deeply recessed wordless breath texture; never foreground vocals or choir leads).",
   "style": {
     "genres": [
-      "california bass",
-      "west coast bass",
-      "west coast nightride",
-      "melodic nightride trap",
+      "witch house bass",
       "witch house",
+      "dark west coast bass",
+      "california witch-house 808",
+      "occult nightride bass",
+      "hyperspatial witch-house trap",
       "cinematic nightride phonk",
-      "dark west coast phonk",
-      "hyperspatial nightride bass"
+      "industrial witch house"
     ],
-    "mood": "heavy california bass bounce, dark nocturnal cruising, sinister, hypnotic, atmospheric, wide hyperspatial depth, aggressively punchy low-end yet silky and controlled, cinematic nightride swagger",
-    "instruments": "deep California 808 sub slides, punchy acoustic transient kicks, crisp snap snares with wide stereo throws, rolling West Coast syncopated percussion, melodic nightride synth leads, detuned analog brass and sine plucks, reese bass growls, spectral witch house pads, 3D binaural spatial delay throws, holographic atmospheric textures",
-    "influences": "West Coast Bass, California Phonk, DJ Smokey, SpaceGhostPurrp, Salem, Clams Casino, LIL UGLY MANE, DJ Paul, Soudiere, Roland Jones, Bleep Bloop, Eprom, G Jones",
+    "mood": "dark witch-house bass ritual, heavy nocturnal cruising, occult, menacing, hypnotic, cavernous 3D depth, chest-crushing low-end with wide spectral separation",
+    "instruments": "predatory California 808 sub-bass portamento glides, coiling detuned Reese bass, detuned analog Hoover & supersaw witch-house synth leads, tape-warped minor synth strings, cold haunted FM bell & sine plucks, punchy transient kicks, dragged half-time metallic snares with cavernous gated plate reverb, 3D binaural delay throws",
+    "influences": "Salem, Crim3s, Sidewalks and Skeletons, Clams Casino, Lorn, SpaceGhostPurrp, DJ Smokey, LIL UGLY MANE, Soudiere, Roland Jones, Bleep Bloop, Eprom, G Jones",
     "era": ""
   },
   "defaults": {
@@ -25,7 +25,8 @@
     "duration": 220,
     "closer_duration": 236,
     "main_model": "elevenlabs-music",
-    "instrumental": true
+    "instrumental": true,
+    "max_vocal_tracks_per_album": 1
   },
   "mastering": {
     "target_lufs": -11.5,
@@ -36,7 +37,7 @@
     "air_boost_db": 1.1,
     "compression_ratio": 1.6
   },
-  "prompt_prefix": "California bass and heavy West Coast bass mixed with melodic nightride vibes, nocturnal cruising atmosphere, massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, punchy acoustic-sampled transient kicks, crisp snap snares with wide stereo metallic reverb throws, rolling syncopated hi-hats. Melancholic detuned analog brass and dark minor-pentatonic sine plucks, coiling Reese bass growls, pitched-down spectral witch house choir pads, and holographic spatial sound design. HYPERSPATIAL & DYNAMIC SOUNDSTAGE: distinct dynamic level space and spectral separation between centered 808 sub-bass, crisp percussion, foreground melodic lead, and wide 3D harmonic/atmospheric beds so every stem breathes clearly yet locks cohesively into one groove. SMOOTH ATMOSPHERIC BUILDUP & NATURAL FADE-OUT: start eerie and atmospheric, descend into a thundering West Coast bassline with dynamic contrast between spacious verses/breakdowns and heavy sub drops, and conclude every song with a natural gradual nocturnal fade-out over the final bars where percussion recedes and gliding sub-bass and spectral reverb tails decay smoothly into silence (NEVER cut off abruptly). CRITICAL: 808 bass is ALWAYS the dominant force in the mix — heavy, resonant, gliding, never subordinate to pads or atmosphere. Smooth, seamlessly blended spatial delay echoes, silky filtered swells, and lush reverb-washed atmospheric transitions as subtle background FX — any special effects must fade in and out gently and sit deep in the nocturnal mix, NEVER jarring, harsh, or abrupt. NO four-on-the-floor, NO cheerful G-funk cliches, NO EDM festival drops, NO galloping beats, NO static loops, NO mid-track silence drops, NO abrupt endings, NO generic commercial pop-trap hooks, NO jarring SFX. Pure heavy California West Coast nightride bass: menacing, hypnotic, melodic, hyperspatial, thundering.",
+  "prompt_prefix": "Dark Witch-House Bass Music fused with heavy West Coast and California 808 sub-bass — nocturnal occult cruising atmosphere, massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, coiling detuned Reese bass growls, punchy acoustic-sampled transient kicks, dragged half-time ritual snares with cavernous gated plate reverb throws, and rolling syncopated hi-hats. Detuned analog Hoover and supersaw witch-house synth leads, tape-warped dark minor synth strings, cold haunted FM bell & minor-pentatonic sine plucks, and holographic spatial sound design. VOCAL MINIMIZATION: pure synth and bass instrumental architecture — strictly NO foreground vocals, NO choir leads, NO singing, and NO vocal chops. HYPERSPATIAL & DYNAMIC SOUNDSTAGE: distinct dynamic level space and spectral separation between centered 808 sub-bass, crisp percussion, foreground witch-house analog lead, and wide 3D harmonic/atmospheric beds so every stem breathes clearly yet locks cohesively into one groove. SMOOTH ATMOSPHERIC BUILDUP & NATURAL FADE-OUT: start eerie and atmospheric, descend into a thundering Witch-House 808 bassline with dynamic contrast between spacious breakdowns and heavy sub drops, and conclude every song with a natural gradual nocturnal fade-out over the final bars where percussion recedes and gliding sub-bass and dark synth reverb tails decay smoothly into silence (NEVER cut off abruptly). CRITICAL: 808 + Reese bass is ALWAYS the dominant force in the mix — heavy, resonant, gliding, never subordinate to pads or atmosphere. Smooth, seamlessly blended spatial delay echoes, silky filtered swells, and lush reverb-washed transitions as subtle background FX — NEVER jarring, harsh, or abrupt. NO four-on-the-floor, NO cheerful G-funk cliches, NO EDM festival drops, NO galloping beats, NO static loops, NO mid-track silence drops, NO abrupt endings, NO generic commercial pop-trap hooks, NO jarring SFX. Pure dark VØIDRIDE Witch-House Bass: occult, menacing, hypnotic, hyperspatial, thundering.",
   "catalog": [
     {
       "title": "GHOST CIRCUIT",
@@ -9248,15 +9249,1216 @@
           "key_actual": "D#"
         }
       }
+    },
+    {
+      "title": "SAFE DOOR",
+      "file": "/opt/data/music/productions/20261111_011921_crypto-vault-clinical-witch/master_20261111_012315.flac",
+      "linked_at": "2026-11-11T01:23:40.999073+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "clinical witch house trap / neon-noir medical phonk",
+        "bpm": 126,
+        "key": "Dm",
+        "energy": "Nocturnal Ignition & Portal Entry — Shared detuned analog synth/brass/sine family binding the EP — minor-pentatonic ",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "clinical witch house trap / neon-noir medical phonk, 126 BPM, D minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. Begin with a distant, pitched-down spectral witch-house choir pad fading in through a cavernous reverb, then lock into a heavy half-time trap groove with crisp, dry metallic snap snares and a syncopated hi-hat pattern that rolls like a slow heartbeat. A dark detuned analog synth motif enters — a minor-pentatonic sine pluck with slight pitch bend, repeating with cold precision. The 808 sub-bass glides downward in slow portamento slides, never losing weight. A single red laser beam of sound — a high-frequency filtered sine — sweeps across the stereo field like a security scan. The arrangement is minimalist, tense, with 3D binaural delay throws on the snare and synth hits, creating depth. No breakdowns, no silence — just a continuous nocturnal flow that pulls the listener into the vault. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in D minor at 126 BPM — layered detuned analog synth pads with slow attack, heavy reverb, and a subtle pitch-down effect. No drums, no bass. Warm, cavernous, and menacing, like voices echoing in a stone vault."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in D minor at 126 BPM — a low, rumbling ambient bed with a slight harmonic overtone, no melody, no drums. Mixed with the sound of distant rain and a low-frequency hum that feels like pressure."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Dm at 126 BPM for SAFE DOOR."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Dm for SAFE DOOR."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Dm for SAFE DOOR."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Warm low-passed cyber-noir scene texture: the heavy creak of a bank vault door slowly swinging open, mixed with the soft rustle of scattered papers and a faint electrical hum from a laser security beam, all drenched in dark velvet reverb — smooth, no sharp clicks."
+          }
+        },
+        "qc": {
+          "lufs": -11.82,
+          "true_peak_db": -1.91,
+          "bpm_actual": 125.0,
+          "key_actual": "Dm"
+        }
+      }
+    },
+    {
+      "title": "LASER GRID",
+      "file": "/opt/data/music/productions/20261111_012347_crypto-vault-clinical-witch/master_20261111_012804.flac",
+      "linked_at": "2026-11-11T01:28:31.398740+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "clinical witch house trap / neon-noir medical phonk",
+        "bpm": 129,
+        "key": "Dm",
+        "energy": "High-Beam Highway Propulsion — Shared detuned analog synth/brass/sine family binding the EP — minor-pentatonic ",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "clinical witch house trap / neon-noir medical phonk, 129 BPM, D minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. The track opens with a cold, reverberant analog brass stab — a detuned minor triad that hangs in the air like a warning. Immediately lock into a driving half-time trap groove: crisp, dry snares on the 3, syncopated hi-hats with rapid-fire velocity, and a coiling Reese bass undertow that adds grit beneath the 808 sub. The 808 slides are predatory — slow portamento drops from D to A, then to F, each glide taking a full bar. A pitched-down spectral witch-house choir pad weaves in the background, providing a haunting harmonic bed. The brass stabs return periodically, each one processed with 3D binaural delay, bouncing across the stereo field. The arrangement builds tension through layering — hi-hats increase in density, the Reese bass grows more distorted, and a filtered sine wave sweeps like a laser grid scanning the darkness. No breakdowns, no silence — pure nocturnal propulsion. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in D minor at 129 BPM — layered with a detuned analog brass pad, slow attack, heavy reverb, and a slight pitch-down effect. No drums, no bass. Cold, cavernous, and menacing, like a cathedral of neon shadows."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in D minor at 129 BPM — a low, rumbling ambient bed with a subtle harmonic overtone, no melody, no drums. Mixed with the sound of distant wind and a low-frequency hum that feels like motion."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Dm at 129 BPM for LASER GRID."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Dm for LASER GRID."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Dm for LASER GRID."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Warm low-passed cyber-noir scene texture: the faint hum of a laser security grid scanning, mixed with the soft click of a metal briefcase latch and the distant echo of footsteps on marble, all drenched in dark velvet reverb — smooth, no sharp clicks."
+          }
+        },
+        "qc": {
+          "lufs": -11.79,
+          "true_peak_db": -1.93,
+          "bpm_actual": 127.8,
+          "key_actual": "D#m"
+        }
+      }
+    },
+    {
+      "title": "SILENT ALARM",
+      "file": "/opt/data/music/productions/20261111_012837_crypto-vault-clinical-witch/master_20261111_013214.flac",
+      "linked_at": "2026-11-11T01:32:34.410096+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "clinical witch house trap / neon-noir medical phonk",
+        "bpm": 127,
+        "key": "Dm",
+        "energy": "Subterranean Witch-House Immersion — Shared detuned analog synth/brass/sine family binding the EP — minor-pentatonic ",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "clinical witch house trap / neon-noir medical phonk, 127 BPM, D minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. This track is a descent into the vault's deepest chamber. Begin with a pitched-down spectral witch-house choir pad — a slow, mournful chord progression in D minor that sounds like voices from a distant cathedral. The 808 sub-bass enters with a deep, centered pressure — no slides at first, just a sustained low D that vibrates through the chest. The drums are sparse: a single crisp snare on the 3, a closed hi-hat on the offbeats, and a kick that barely touches the surface. The choir pad is processed with 3D binaural delay, creating a swirling, disorienting effect. After 16 bars, the 808 begins to glide — slow portamento from D to C, then to Bb, each slide taking two bars. A ghostly detuned sine pluck echoes the choir's melody, filtered and distant. The arrangement is minimalist, hypnotic, with no breakdowns — just a continuous, cavernous immersion that feels like being trapped in a silent alarm. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in D minor at 127 BPM — layered with a detuned analog sine pad, slow attack, heavy reverb, and a subtle pitch-down effect. No drums, no bass. Haunting, cavernous, and ethereal, like voices from a deep well."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in D minor at 127 BPM — a low, rumbling ambient bed with a subtle harmonic overtone, no melody, no drums. Mixed with the sound of distant dripping water and a low-frequency hum that feels like pressure."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Dm at 127 BPM for SILENT ALARM."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Dm for SILENT ALARM."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Dm for SILENT ALARM."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Warm low-passed cyber-noir scene texture: the faint hum of a silent alarm system, mixed with the soft rustle of papers in a safe deposit box and the distant echo of a metal door closing, all drenched in dark velvet reverb — smooth, no sharp clicks."
+          }
+        },
+        "qc": {
+          "lufs": -11.71,
+          "true_peak_db": -3.6,
+          "bpm_actual": 0.0,
+          "key_actual": "Dm"
+        }
+      }
+    },
+    {
+      "title": "GOLD BARS",
+      "file": "/opt/data/music/productions/20261111_013238_crypto-vault-clinical-witch/master_20261111_013613.flac",
+      "linked_at": "2026-11-11T01:36:40.602662+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "clinical witch house trap / neon-noir medical phonk",
+        "bpm": 123,
+        "key": "Am",
+        "energy": "Shadow Corridor & Harmonic Shift — Shared detuned analog synth/brass/sine family binding the EP — minor-pentatonic ",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "clinical witch house trap / neon-noir medical phonk, 123 BPM, A minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. This track shifts the harmonic center to A minor, the fifth degree of the album's home key, creating a darker, more introspective tension. The 808 sub-bass is thundering — continuous glides from A to G to F, each slide taking two bars, with a slow, predatory portamento. The drums are sparse: a single crisp snare on the 3, a kick on the 1, and a hi-hat that barely tickles the offbeats. A ghostly detuned minor-pentatonic sine pluck enters — a simple melody that repeats with slight variations, filtered and distant. The space between notes is vast, filled with a velvet-filtered noir air — a low-passed ambient drone that feels like smoke. A pitched-down spectral witch-house choir pad swells in the background, adding a layer of melancholy. The arrangement is stark, psychological, with no breakdowns — just a continuous, hypnotic glide through a shadow corridor. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in A minor at 123 BPM — layered with a detuned analog sine pad, slow attack, heavy reverb, and a subtle pitch-down effect. No drums, no bass. Melancholic, cavernous, and ethereal, like a ghost in a vault."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in A minor at 123 BPM — a low, rumbling ambient bed with a subtle harmonic overtone, no melody, no drums. Mixed with the sound of distant footsteps and a low-frequency hum that feels like dread."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Am at 123 BPM for GOLD BARS."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Am for GOLD BARS."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Am for GOLD BARS."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Warm low-passed cyber-noir scene texture: the soft clink of gold bars being stacked, mixed with the faint hum of a laser beam and the distant echo of a vault door, all drenched in dark velvet reverb — smooth, no sharp clicks."
+          }
+        },
+        "qc": {
+          "lufs": -11.73,
+          "true_peak_db": -2.0,
+          "bpm_actual": 119.7,
+          "key_actual": "Am"
+        }
+      }
+    },
+    {
+      "title": "VAULT BREACH",
+      "file": "/opt/data/music/productions/20261111_013644_crypto-vault-clinical-witch/master_20261111_014115.flac",
+      "linked_at": "2026-11-11T01:41:42.845170+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "clinical witch house trap / neon-noir medical phonk",
+        "bpm": 125,
+        "key": "Dm",
+        "energy": "Horizon Dissolve & Widescreen Nocturnal Finale — Shared detuned analog synth/brass/sine family binding the EP — minor-pentatonic ",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "clinical witch house trap / neon-noir medical phonk, 125 BPM, D minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. This is the widescreen finale — the vault has been breached, and the nightride reaches its climax. The 808 sub-bass is at full authority — deep, continuous glides from D to A to Bb, each slide taking a bar, with a slow, predatory portamento that never stops. The drums are driving: crisp snares on the 3, syncopated hi-hats with rapid velocity, and a kick that punches through the mix. A sweeping detuned analog lead enters — a minor-pentatonic melody that soars over the sub-bass, processed with 3D binaural delay and reverb. A pitched-down spectral witch-house choir pad swells to grandeur, filling the stereo field with haunting harmonies. The arrangement builds to a peak — the lead melody repeats with increasing intensity, the hi-hats roll faster, and the sub-bass glides lower. Then, a slow fade: the drums drop out, the lead melody echoes into the distance, and the sub-bass dissolves into a lingering reverb tail. The final sound is a single, distant laser beam hum, fading into the night. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in D minor at 125 BPM — layered with a detuned analog lead pad, slow attack, heavy reverb, and a slight pitch-down effect. No drums, no bass. Grand, cavernous, and ethereal, like a cathedral of neon light."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in D minor at 125 BPM — a low, rumbling ambient bed with a subtle harmonic overtone, no melody, no drums. Mixed with the sound of distant wind and a low-frequency hum that feels like release."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Dm at 125 BPM for VAULT BREACH."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Dm for VAULT BREACH."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Dm for VAULT BREACH."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Warm low-passed cyber-noir scene texture: the soft click of a vault door opening, mixed with the faint hum of a laser beam fading and the distant echo of footsteps receding, all drenched in dark velvet reverb — smooth, no sharp clicks."
+          }
+        },
+        "qc": {
+          "lufs": -11.83,
+          "true_peak_db": -1.94,
+          "bpm_actual": 125.0,
+          "key_actual": "Dm"
+        }
+      }
+    },
+    {
+      "title": "COOLING TOWER",
+      "file": "/opt/data/music/productions/20261113_165334_server-farm-rain-hyperspeed/master_20261113_165756.flac",
+      "linked_at": "2026-11-13T16:58:21.508752+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "hyperspeed nightride trap / spectral aggression phonk",
+        "bpm": 143,
+        "key": "Fm",
+        "energy": "Nocturnal Ignition & Portal Entry — Shared detuned analog synth/brass/sine family binding the EP — melancholic minor",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "hyperspeed nightride trap / spectral aggression phonk, 143 BPM, F minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. Crisp snap snares cut through a spectral witch-house choir haze. The track opens with a distant, rain-soaked choir pad and the sound of cooling tower fans, then a thundering 808 sub enters with a slow, menacing glide. A single detuned analog synth note pulses like a warning beacon, doubled by a cold brass stab. The hi-hats are syncopated and driving, never rushed. The atmosphere is wet, industrial, and nocturnal — a data center exterior in a storm, LEDs pulsing through rain-streaked glass. No drops, no silence, just relentless forward motion. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in F minor, 143 BPM. Detuned analog brass and sine plucks with slow pitch drift. Harmonically dense, reverb-drenched, no drums. Ethereal and menacing, like voices from a server farm at midnight."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Cavernous cyber-noir sub drone in F minor, 143 BPM. Deep continuous sub bass with slow modulation. Rain reflection bed, distant industrial hum, no melody, no drums. Wet concrete and black glass resonance."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Fm at 143 BPM for COOLING TOWER."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Fm for COOLING TOWER."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Fm for COOLING TOWER."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Low-passed rain hitting black glass panels, distant cooling fan rumble, subtle electrical hum from server racks. All drenched in dark velvet reverb, smooth and non-jarring, no sharp clicks."
+          }
+        },
+        "qc": {
+          "lufs": -11.78,
+          "true_peak_db": -1.89,
+          "bpm_actual": 144.2,
+          "key_actual": "Dm"
+        }
+      }
+    },
+    {
+      "title": "BLADE SERVER",
+      "file": "/opt/data/music/productions/20261113_165827_server-farm-rain-hyperspeed/master_20261113_170225.flac",
+      "linked_at": "2026-11-13T17:02:50.852902+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "hyperspeed nightride trap / spectral aggression phonk",
+        "bpm": 146,
+        "key": "Fm",
+        "energy": "High-Beam Highway Propulsion — Shared detuned analog synth/brass/sine family binding the EP — melancholic minor",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "hyperspeed nightride trap / spectral aggression phonk, 146 BPM, F minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. The hi-hats are fast and syncopated, pushing the track forward like headlights on a wet freeway. A coiling Reese bass undertow wraps around the 808 slides. Cold detuned analog brass stabs punctuate the beat, each one reverberating into the night. A spectral choir pad hovers in the background, pitched down and ethereal. The arrangement builds tension through layering, never dropping into silence. The mood is relentless, hypnotic, and high-tech — a blade server humming at full load, data streaming through fiber optics at 2 AM. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in F minor, 146 BPM. Coiling Reese bass undertow, detuned analog brass stabs with long reverb. No drums. Cold, metallic, and cavernous."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cyber-noir sub drone in F minor, 146 BPM. Continuous sub bass with slow pitch portamento. Nocturnal mist and rain reflection bed. No melody, no drums. Wet highway resonance."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Fm at 146 BPM for BLADE SERVER."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Fm for BLADE SERVER."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Fm for BLADE SERVER."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Low-passed rain on asphalt, distant tire hiss, subtle server fan whir. All washed in dark velvet reverb, smooth and continuous, no sharp transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.75,
+          "true_peak_db": -2.05,
+          "bpm_actual": 97.0,
+          "key_actual": "Fm"
+        }
+      }
+    },
+    {
+      "title": "FIBER OPTIC",
+      "file": "/opt/data/music/productions/20261113_170256_server-farm-rain-hyperspeed/master_20261113_170639.flac",
+      "linked_at": "2026-11-13T17:07:07.090274+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "hyperspeed nightride trap / spectral aggression phonk",
+        "bpm": 144,
+        "key": "Fm",
+        "energy": "Subterranean Witch-House Immersion — Shared detuned analog synth/brass/sine family binding the EP — melancholic minor",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "hyperspeed nightride trap / spectral aggression phonk, 144 BPM, F minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. The track settles into a hypnotic half-time trap groove, with snares landing on the third beat of each bar. Pitched-down spectral witch-house choir pads swirl in 3D binaural delay, creating a cavernous, subterranean space. The 808 sub is deep and centered, sliding slowly between notes. A detuned analog sine pluck echoes the recurring motif, barely above a whisper. The atmosphere is immersive and claustrophobic — fiber optic cables pulsing with light beneath the city, data flowing through dark tunnels. No drops, no silence, just continuous pressure. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in F minor, 144 BPM. Detuned analog sine plucks with binaural delay. Cavernous reverb, no drums. Ethereal and immersive, like voices from a fiber optic conduit."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cyber-noir sub drone in F minor, 144 BPM. Continuous sub bass with slow modulation. Nocturnal mist and underground resonance. No melody, no drums. Subterranean pressure."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Fm at 144 BPM for FIBER OPTIC."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Fm for FIBER OPTIC."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Fm for FIBER OPTIC."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Low-passed distant data center hum, subtle fiber optic cable vibration, rain on metal grating. All drenched in dark velvet reverb, smooth and enveloping, no sharp clicks."
+          }
+        },
+        "qc": {
+          "lufs": -11.75,
+          "true_peak_db": -1.92,
+          "bpm_actual": 144.2,
+          "key_actual": "Fm"
+        }
+      }
+    },
+    {
+      "title": "DATA LEAK",
+      "file": "/opt/data/music/productions/20261113_170710_server-farm-rain-hyperspeed/master_20261113_171051.flac",
+      "linked_at": "2026-11-13T17:11:14.200934+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "hyperspeed nightride trap / spectral aggression phonk",
+        "bpm": 140,
+        "key": "Cm",
+        "energy": "Shadow Corridor & Harmonic Shift — Shared detuned analog synth/brass/sine family binding the EP — melancholic minor",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "hyperspeed nightride trap / spectral aggression phonk, 140 BPM, C minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. The key shifts to C minor, deepening the tension. The percussion is sparse and deliberate: a single crisp snare, a hi-hat that barely whispers. The 808 sub glides continuously, thundering through the negative space. Ghostly detuned minor-pentatonic sine plucks drift in and out, like data leaking through a firewall. A velvet-filtered noir air hangs over everything — reverb so thick it feels like fog. The track is paranoid, late-night, psychological. No drops, no silence, just the slow burn of a system compromised. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in C minor, 140 BPM. Detuned minor-pentatonic sine plucks with long reverb. Sparse and ghostly, no drums. Paranoid and ethereal."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cyber-noir sub drone in C minor, 140 BPM. Continuous sub bass with slow modulation. Nocturnal mist and tension bed. No melody, no drums. Claustrophobic and dark."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Cm at 140 BPM for DATA LEAK."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Cm for DATA LEAK."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Cm for DATA LEAK."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Low-passed electrical hum, subtle data stream hiss, rain on glass. All drenched in dark velvet reverb, smooth and continuous, no sharp transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.81,
+          "true_peak_db": -1.9,
+          "bpm_actual": 140.6,
+          "key_actual": "C"
+        }
+      }
+    },
+    {
+      "title": "SYSTEM PURGE",
+      "file": "/opt/data/music/productions/20261113_171119_server-farm-rain-hyperspeed/master_20261113_171622.flac",
+      "linked_at": "2026-11-13T17:16:49.550059+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "hyperspeed nightride trap / spectral aggression phonk",
+        "bpm": 142,
+        "key": "Fm",
+        "energy": "Horizon Dissolve & Widescreen Nocturnal Finale — Shared detuned analog synth/brass/sine family binding the EP — melancholic minor",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "hyperspeed nightride trap / spectral aggression phonk, 142 BPM, F minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. The final chapter opens wide: the 808 sub is at full authority, sliding with predatory confidence. Sweeping detuned analog leads arc across the stereo field, layered with spectral choir pads that swell like a storm. The percussion is driving but never rushed — crisp snares and syncopated hi-hats lock into a relentless groove. The recurring dark synth motif returns, now doubled by a brass stab and a sine pluck, creating a rich, melancholic harmony. As the track progresses, the elements slowly dissolve into a rain-soaked reverb tail. The final 808 glide fades into the distance, leaving only the sound of rain on black glass. A widescreen nocturnal finale. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in F minor, 142 BPM. Sweeping detuned analog leads with wide stereo reverb. Brass and sine layers, no drums. Grand and melancholic."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cyber-noir sub drone in F minor, 142 BPM. Continuous sub bass with slow modulation. Nocturnal mist and rain reflection bed. No melody, no drums. Widescreen and dissolving."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Fm at 142 BPM for SYSTEM PURGE."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Fm for SYSTEM PURGE."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Fm for SYSTEM PURGE."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Low-passed rain on glass, distant thunder, server fan fade. All drenched in dark velvet reverb, smooth and cinematic, no sharp clicks."
+          }
+        },
+        "qc": {
+          "lufs": -11.74,
+          "true_peak_db": -1.92,
+          "bpm_actual": 140.6,
+          "key_actual": "F"
+        }
+      }
+    },
+    {
+      "title": "CORNEA FLARE",
+      "file": "/opt/data/music/productions/20261115_024650_acid-reflex-west-coast-bass/master_20261115_025037.flac",
+      "linked_at": "2026-11-15T02:51:04.195674+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "west coast bass / dark nightride trap",
+        "bpm": 143,
+        "key": "Cm",
+        "energy": "Nocturnal Ignition & Portal Entry — Shared detuned analog synth/brass/sine family binding the EP — melancholic minor",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "This track is west coast bass / dark nightride trap at 143 BPM in C minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento that coil through the mix like a serpent. The intro begins with a distant, pitched-down witch-house choir pad drenched in deep binaural reverb, slowly revealing a crisp metallic snare snap and a syncopated hi-hat pattern that locks into a hypnotic half-time groove. A dark detuned analog synth lead enters with a melancholic minor-key motif, its tone cold and reverberant, floating above the relentless sub pressure. The bass portamento slides are deliberate and menacing, never rushed, creating a sense of slow motion even at 143 BPM. The entire arrangement is smooth, nocturnal, and immersive — no drops, no silence, just a continuous midnight pulse that pulls the listener into the album's world. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in C minor at 143 BPM, detuned analog harmonic haze with slow evolving filter sweeps, no drums, no percussion, warm saturation and deep reverb tail, supporting the nocturnal atmosphere with a melancholic, cavernous texture."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Cavernous cyber-noir sub drone in C minor at 143 BPM, deep continuous low-end rumble with subtle nocturnal mist and rain reflection bed, no drums, no melody, wide stereo field with binaural spatial cues, dark and immersive."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Cm at 143 BPM for CORNEA FLARE."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Cm for CORNEA FLARE."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Cm for CORNEA FLARE."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Subtle warm low-pass filtered cyber-noir environmental air — distant rain on wet asphalt, faint electrical hum, and a soft wind through neon-lit streets, all drenched in dark velvet reverb, smooth and non-jarring, no sharp clicks or transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.87,
+          "true_peak_db": -1.87,
+          "bpm_actual": 144.2,
+          "key_actual": "Cm"
+        }
+      }
+    },
+    {
+      "title": "RETINA BURN",
+      "file": "/opt/data/music/productions/20261115_025109_acid-reflex-west-coast-bass/master_20261115_025540.flac",
+      "linked_at": "2026-11-15T02:56:06.755238+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "west coast bass / dark nightride trap",
+        "bpm": 146,
+        "key": "Cm",
+        "energy": "High-Beam Highway Propulsion — Shared detuned analog synth/brass/sine family binding the EP — melancholic minor",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "This track is west coast bass / dark nightride trap at 146 BPM in C minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento that drive the groove forward. The hi-hats are syncopated and fast, with a sharp velocity that cuts through the mix, while the snare snaps with a metallic, slightly detuned tone. A coiling Reese bass undertow weaves beneath the main 808 sub, adding harmonic complexity and a sense of unease. Cold analog brass stabs enter in a minor-pentatonic pattern, each note reverberating into a deep binaural space. The arrangement builds in intensity but never breaks the nocturnal flow — no drops, no silence, just a relentless highway pulse. The bass slides are the anchor, slow and predatory, pulling the listener deeper into the night. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in C minor at 146 BPM, detuned analog brass and synth harmonic haze with slow filter movement, no drums, no percussion, warm saturation and wide reverb, supporting the nocturnal drive with a cold, metallic texture."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in C minor at 146 BPM, continuous low-end rumble with subtle nocturnal mist and rain reflection bed, no drums, no melody, wide stereo field with binaural spatial cues, dark and immersive."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Cm at 146 BPM for RETINA BURN."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Cm for RETINA BURN."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Cm for RETINA BURN."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Subtle warm low-pass filtered cyber-noir environmental air — distant highway hum, faint electrical crackle, and a soft wind through neon-lit streets, all drenched in dark velvet reverb, smooth and non-jarring, no sharp clicks or transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.89,
+          "true_peak_db": -1.91,
+          "bpm_actual": 148.0,
+          "key_actual": "Cm"
+        }
+      }
+    },
+    {
+      "title": "OPTIC NERVE",
+      "file": "/opt/data/music/productions/20261115_025612_acid-reflex-west-coast-bass/master_20261115_030027.flac",
+      "linked_at": "2026-11-15T03:00:53.305238+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "west coast bass / dark nightride trap",
+        "bpm": 144,
+        "key": "Cm",
+        "energy": "Subterranean Witch-House Immersion — Shared detuned analog synth/brass/sine family binding the EP — melancholic minor",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "This track is west coast bass / dark nightride trap at 144 BPM in C minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento that anchor the half-time groove. The track opens with a pitched-down spectral witch-house choir pad, its tone dark and cavernous, floating in a wide stereo field with binaural delay reflections that bounce around the listener's head. The kick hits deep and centered, followed by a snare with a long reverb tail, creating a hypnotic, weighty pulse. The 808 sub-bass glides slowly, with portamento slides that feel like a predator stalking its prey. Detuned sine plucks enter in a minor-pentatonic pattern, each note echoing into the cavernous space. The arrangement is sparse but immersive, with no jarring changes — just a continuous descent into subterranean noir. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in C minor at 144 BPM, detuned analog harmonic haze with slow evolving filter sweeps and binaural delay, no drums, no percussion, warm saturation and deep reverb tail, supporting the cavernous nocturnal atmosphere."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Cavernous cyber-noir sub drone in C minor at 144 BPM, deep continuous low-end rumble with subtle nocturnal mist and rain reflection bed, no drums, no melody, wide stereo field with binaural spatial cues, dark and immersive."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Cm at 144 BPM for OPTIC NERVE."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Cm for OPTIC NERVE."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Cm for OPTIC NERVE."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Subtle warm low-pass filtered cyber-noir environmental air — distant water dripping, faint electrical hum, and a soft wind through neon-lit streets, all drenched in dark velvet reverb, smooth and non-jarring, no sharp clicks or transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.77,
+          "true_peak_db": -1.89,
+          "bpm_actual": 144.2,
+          "key_actual": "Cm"
+        }
+      }
+    },
+    {
+      "title": "BLIND SPOT",
+      "file": "/opt/data/music/productions/20261115_030059_acid-reflex-west-coast-bass/master_20261115_030405.flac",
+      "linked_at": "2026-11-15T03:04:30.076557+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "west coast bass / dark nightride trap",
+        "bpm": 140,
+        "key": "Fm",
+        "energy": "Shadow Corridor & Harmonic Shift — Shared detuned analog synth/brass/sine family binding the EP — melancholic minor",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "This track is west coast bass / dark nightride trap at 140 BPM in F minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento that feel even more menacing in the darker key. The track uses stark negative space, with the 808 sub thundering in slow, deliberate glides, leaving room for ghostly detuned sine plucks to echo in the velvet-filtered air. The hi-hats are sparse and syncopated, with a soft, filtered tone that never pierces the mix. A subtle witch-house choir pad hovers in the background, pitched down and drenched in deep reverb, adding a layer of psychological tension. The arrangement is minimal but powerful, with the bass slides acting as the primary driver. No drops, no silence — just a continuous, hypnotic descent into the shadow corridor of the album. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in F minor at 140 BPM, detuned analog harmonic haze with slow evolving filter sweeps, no drums, no percussion, warm saturation and deep reverb tail, supporting the tense nocturnal atmosphere with a ghostly texture."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in F minor at 140 BPM, continuous low-end rumble with subtle nocturnal mist and rain reflection bed, no drums, no melody, wide stereo field with binaural spatial cues, dark and immersive."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Fm at 140 BPM for BLIND SPOT."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Fm for BLIND SPOT."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Fm for BLIND SPOT."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Subtle warm low-pass filtered cyber-noir environmental air — distant footsteps on wet pavement, faint electrical hum, and a soft wind through neon-lit streets, all drenched in dark velvet reverb, smooth and non-jarring, no sharp clicks or transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.74,
+          "true_peak_db": -1.9,
+          "bpm_actual": 140.6,
+          "key_actual": "F"
+        }
+      }
+    },
+    {
+      "title": "VISUAL ECHO",
+      "file": "/opt/data/music/productions/20261115_030435_acid-reflex-west-coast-bass/master_20261115_030817.flac",
+      "linked_at": "2026-11-15T03:08:45.777360+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "west coast bass / dark nightride trap",
+        "bpm": 142,
+        "key": "Cm",
+        "energy": "Horizon Dissolve & Widescreen Nocturnal Finale — Shared detuned analog synth/brass/sine family binding the EP — melancholic minor",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "This track is west coast bass / dark nightride trap at 142 BPM in C minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento that command the entire mix. The track opens with a sweeping detuned analog lead, its tone cold and cinematic, floating above a full-force 808 sub that glides with authority. Spectral witch-house choir pads enter in layers, creating a sense of grandeur that is still dark and cavernous. The hi-hats and snares are crisp but restrained, allowing the bass and leads to dominate. The arrangement builds to a widescreen climax, then begins a slow, gradual fade — the 808 sub continues its glide, the choir pads dissolve into reverb, and the analog lead echoes into the distance. No drops, no silence, just a lingering midnight highway fade that leaves the listener suspended in the album's world. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in C minor at 142 BPM, detuned analog harmonic haze with slow evolving filter sweeps and wide stereo spread, no drums, no percussion, warm saturation and deep reverb tail, supporting the cinematic nocturnal finale."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Cavernous cyber-noir sub drone in C minor at 142 BPM, deep continuous low-end rumble with subtle nocturnal mist and rain reflection bed, no drums, no melody, wide stereo field with binaural spatial cues, dark and immersive."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Cm at 142 BPM for VISUAL ECHO."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Cm for VISUAL ECHO."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Cm for VISUAL ECHO."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Subtle warm low-pass filtered cyber-noir environmental air — distant highway fade, faint electrical hum, and a soft wind through neon-lit streets, all drenched in dark velvet reverb, smooth and non-jarring, no sharp clicks or transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.75,
+          "true_peak_db": -1.99,
+          "bpm_actual": 119.7,
+          "key_actual": "F#m"
+        }
+      }
+    },
+    {
+      "title": "PITCH DARK",
+      "file": "/opt/data/music/productions/20261201_010955_neon-quarry-california-bass/master_20261201_011321.flac",
+      "linked_at": "2026-12-01T01:13:49.504146+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "california bass / melodic nightride trap",
+        "bpm": 138,
+        "key": "Dm",
+        "energy": "Nocturnal Ignition & Portal Entry — A family of detuned analog brass, melancholic sine plucks, and cold minor-pentat",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "California bass and heavy West Coast bass mixed with melodic nightride vibes at 138 BPM in D minor — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, coiling Reese bass undertones beneath melancholic sine plucks and detuned analog brass. Crisp metallic snap snares and rolling hi-hats drive the groove while wide reverb washes create a hypnotic, cavernous nightride atmosphere. The track opens with a brooding witch-house spectral choir haze that slowly parts to reveal the full weight of the sub-bass. A recurring dark minor synth motif weaves through the arrangement like headlights cutting through fog. The overall mood is menacing, hypnotic, and deeply nocturnal, with every element blended into a seamless, immersive soundscape that evokes the flooded quarry's neon reflections on black water. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in D minor at 138 BPM, detuned analog synth haze with slow filter sweeps, melancholic minor-pentatonic sine plucks layered with cold reverb tails, no drums, no percussion, only harmonic texture."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in D minor at 138 BPM, nocturnal mist and rain reflection bed with low-frequency rumble, subtle metallic resonance suggesting submerged structures, no melody, no drums."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Dm at 138 BPM for PITCH DARK."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Dm for PITCH DARK."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Dm for PITCH DARK."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Warm low-passed water drip and distant electrical hum from submerged neon fixtures, drenched in dark velvet reverb, smooth and non-jarring, no sharp clicks or transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.74,
+          "true_peak_db": -2.01,
+          "bpm_actual": 137.2,
+          "key_actual": "D"
+        }
+      }
+    },
+    {
+      "title": "WATER VEIN",
+      "file": "/opt/data/music/productions/20261201_011355_neon-quarry-california-bass/master_20261201_011804.flac",
+      "linked_at": "2026-12-01T01:18:32.402469+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "california bass / melodic nightride trap",
+        "bpm": 141,
+        "key": "Dm",
+        "energy": "High-Beam Highway Propulsion — A family of detuned analog brass, melancholic sine plucks, and cold minor-pentat",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "California bass and heavy West Coast bass mixed with melodic nightride vibes at 141 BPM in D minor — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, coiling Reese bass undertones beneath melancholic sine plucks and detuned analog brass. Crisp metallic snap snares and rolling hi-hats drive the groove while wide reverb washes create a hypnotic, cavernous nightride atmosphere. The track is built for relentless midnight freeway momentum: syncopated hi-hat velocity pushes forward while the 808 slides feel like a predator stalking its prey. Cold reverberant analog brass stabs punctuate the arrangement like distant highway signs. The Reese bass undertow adds a thick, coiling texture that never lets up. Every element is locked into a hypnotic, menacing flow, evoking the sensation of high beams cutting through the dark on an endless California night. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in D minor at 141 BPM, detuned analog brass stabs with long reverb tails, melancholic sine plucks in minor pentatonic, no drums, no percussion, only harmonic texture."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in D minor at 141 BPM, nocturnal wind and distant traffic rumble bed, low-frequency oscillation suggesting highway vibration, no melody, no drums."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Dm at 141 BPM for WATER VEIN."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Dm for WATER VEIN."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Dm for WATER VEIN."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Warm low-passed tire hum on wet asphalt and distant neon buzz, drenched in dark velvet reverb, smooth and non-jarring, no sharp clicks or transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.88,
+          "true_peak_db": -1.45,
+          "bpm_actual": 140.6,
+          "key_actual": "D"
+        }
+      }
+    },
+    {
+      "title": "STONE ECHO",
+      "file": "/opt/data/music/productions/20261201_011838_neon-quarry-california-bass/master_20261201_012222.flac",
+      "linked_at": "2026-12-01T01:22:48.757924+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "california bass / melodic nightride trap",
+        "bpm": 139,
+        "key": "Dm",
+        "energy": "Subterranean Witch-House Immersion — A family of detuned analog brass, melancholic sine plucks, and cold minor-pentat",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "California bass and heavy West Coast bass mixed with melodic nightride vibes at 139 BPM in D minor — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, coiling Reese bass undertones beneath melancholic sine plucks and detuned analog brass. Crisp metallic snap snares and rolling hi-hats drive the groove while wide reverb washes create a hypnotic, cavernous nightride atmosphere. This chapter dives deeper into the quarry's subterranean chambers: pitched-down spectral witch-house choirs create an eerie, sacred space. The drums shift to half-time for a heavier, more hypnotic weight, allowing the sub-bass to breathe with centered pressure. Haunting 3D binaural delays bounce off the walls of the imaginary cavern, while the detuned brass and sine plucks echo into the distance. The mood is immersive, claustrophobic yet expansive, like floating in the black water of the flooded quarry. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in D minor at 139 BPM, pitched-down and layered with detuned analog synth haze, slow attack and long decay, no drums, no percussion, only harmonic texture."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in D minor at 139 BPM, subterranean water echo and stone resonance bed, low-frequency hum with subtle binaural panning, no melody, no drums."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Dm at 139 BPM for STONE ECHO."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Dm for STONE ECHO."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Dm for STONE ECHO."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Warm low-passed water droplet echoes and distant stone reverberations from the quarry walls, drenched in dark velvet reverb, smooth and non-jarring, no sharp clicks or transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.75,
+          "true_peak_db": -1.9,
+          "bpm_actual": 69.4,
+          "key_actual": "D"
+        }
+      }
+    },
+    {
+      "title": "DEEP CUT",
+      "file": "/opt/data/music/productions/20261201_012254_neon-quarry-california-bass/master_20261201_012643.flac",
+      "linked_at": "2026-12-01T01:27:09.828430+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "california bass / melodic nightride trap",
+        "bpm": 135,
+        "key": "Am",
+        "energy": "Shadow Corridor & Harmonic Shift — A family of detuned analog brass, melancholic sine plucks, and cold minor-pentat",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "California bass and heavy West Coast bass mixed with melodic nightride vibes at 135 BPM in A minor — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, coiling Reese bass undertones beneath melancholic sine plucks and detuned analog brass. Crisp metallic snap snares and rolling hi-hats drive the groove while wide reverb washes create a hypnotic, cavernous nightride atmosphere. This track shifts to the relative minor for a late-night psychological descent: the arrangement opens up with stark negative space, allowing the thundering 808 sub glides to dominate. Ghostly detuned minor-pentatonic sine plucks float like memories in the dark, while velvet-filtered noir air wraps every sound in a warm, melancholic haze. The drums are sparse but heavy, each snare hit echoing into the cavern. The mood is introspective, tense, and deeply nocturnal, a shadow corridor in the quarry's depths. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in A minor at 135 BPM, detuned minor-pentatonic sine plucks with slow decay, ghostly analog brass haze, no drums, no percussion, only harmonic texture."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in A minor at 135 BPM, nocturnal air and distant water movement bed, low-frequency drone with subtle filter sweeps, no melody, no drums."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Am at 135 BPM for DEEP CUT."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Am for DEEP CUT."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Am for DEEP CUT."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Warm low-passed wind through rock crevices and distant electrical crackle from submerged lights, drenched in dark velvet reverb, smooth and non-jarring, no sharp clicks or transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.74,
+          "true_peak_db": -2.08,
+          "bpm_actual": 133.9,
+          "key_actual": "Am"
+        }
+      }
+    },
+    {
+      "title": "FLOOD BASIN",
+      "file": "/opt/data/music/productions/20261201_012715_neon-quarry-california-bass/master_20261201_013151.flac",
+      "linked_at": "2026-12-01T01:32:21.472658+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "california bass / melodic nightride trap",
+        "bpm": 137,
+        "key": "Dm",
+        "energy": "Horizon Dissolve & Widescreen Nocturnal Finale — A family of detuned analog brass, melancholic sine plucks, and cold minor-pentat",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "California bass and heavy West Coast bass mixed with melodic nightride vibes at 137 BPM in D minor — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, coiling Reese bass undertones beneath melancholic sine plucks and detuned analog brass. Crisp metallic snap snares and rolling hi-hats drive the groove while wide reverb washes create a hypnotic, cavernous nightride atmosphere. This final chapter expands to a widescreen cinematic scope: the 808 sub-bass is at full authority, gliding with predatory confidence. Sweeping detuned analog leads soar above the mix, while spectral choir pads add a layer of ghostly grandeur. The arrangement builds to a climactic peak before dissolving into a lingering midnight highway fade, with reverb tails stretching into the distance. The mood is both triumphant and melancholic, a final cruise through the neon-lit quarry under the crescent moon, then disappearing into the dark horizon. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in D minor at 137 BPM, sweeping detuned analog lead synth with wide stereo spread, melancholic sine plucks layered with choir, no drums, no percussion, only harmonic texture."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in D minor at 137 BPM, expansive nocturnal horizon bed with subtle shimmer, low-frequency resonance suggesting open space, no melody, no drums."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Dm at 137 BPM for FLOOD BASIN."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Dm for FLOOD BASIN."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Dm for FLOOD BASIN."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Warm low-passed distant water lapping and fading neon hum from submerged fixtures, drenched in dark velvet reverb with long decay, smooth and non-jarring, no sharp clicks or transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.75,
+          "true_peak_db": -2.08,
+          "bpm_actual": 137.2,
+          "key_actual": "Dm"
+        }
+      }
+    },
+    {
+      "title": "SHORT CIRCUIT",
+      "file": "/opt/data/music/productions/20261203_214804_voltage-arc-hyperspatial/master_20261203_215130.flac",
+      "linked_at": "2026-12-03T21:51:55.379753+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "hyperspatial nightride bass / witch house",
+        "bpm": 148,
+        "key": "Dm",
+        "energy": "Nocturnal Ignition & Portal Entry — A single detuned analog brass-and-sine motif family recurs across all five chapt",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "Hyperspatial nightride bass / witch house at 148 BPM in D minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, coiled with dark electric Reese undertones. The track ignites inside brooding witch-house haze: pitched-down spectral choir pads breathe behind a veil of ozone hiss and distant electrical hum, then the world switches on — punchy kicks sync with snapping metallic snare throws, crisp transient hats flickering like arcing current between insulator teeth. Above the low-end gravity, a detuned analog brass motif states the album's recurring dark minor theme, haunting and patient, answered by holographic delay textures shimmering wide in the background. Dynamic space stays sacred: centered 808 sub pressure, forward drum transients, foreground analog motif, and a vast reverb-washed choir bed each occupy their own depth field, gluing into one hypnotic nocturnal body. Percussion gradually recedes near the end as the gliding sub-bass slows its coil and reverb tails decay smoothly into a deep midnight fade-out. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark witch-house spectral choir pad in D minor at 148 BPM: pitched-down breathy female choir drones detuned slightly flat, drifting over detuned analog brass harmonic haze, slow minor-key chord swells, holographic shimmer, velvet low-pass warmth, cavernous reverb tail, supporting background layer only, no drums, no percussion, no melody lead, continuous evolving dark ambience."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep cavernous cyber-noir sub drone in D minor at 148 BPM: low sustained electrical transformer hum, distant rolling thunder resonance, ozone-charged night air, faint rain reflections on wet asphalt far below a transmission tower, dark mist slowly moving, sub-frequency pressure bed, no drums, no melody, no percussion, smooth evolving cinematic darkness."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Dm at 148 BPM for SHORT CIRCUIT."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Dm for SHORT CIRCUIT."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Dm for SHORT CIRCUIT."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Warm low-pass filtered night storm ambience around a high-voltage transmission tower: soft steady rainfall hitting ceramic insulators, muffled distant thunder rolls, gentle electrical crackle and ozone haze breathing under velvet reverb, faint wind through steel lattice, everything dark, smoothed, heavily diffused, non-jarring, no sharp clicks or sudden pops."
+          }
+        },
+        "qc": {
+          "lufs": -11.83,
+          "true_peak_db": -1.92,
+          "bpm_actual": 148.0,
+          "key_actual": "Dm"
+        }
+      }
+    },
+    {
+      "title": "BLUE PLASMA",
+      "file": "/opt/data/music/productions/20261203_215201_voltage-arc-hyperspatial/master_20261203_215516.flac",
+      "linked_at": "2026-12-03T21:55:42.208680+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "hyperspatial nightride bass / witch house",
+        "bpm": 151,
+        "key": "Dm",
+        "energy": "High-Beam Highway Propulsion — A single detuned analog brass-and-sine motif family recurs across all five chapt",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "Hyperspatial nightride bass / witch house at 151 BPM in D minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, hunting up and down the minor scale like headlights sweeping guardrails. Driving syncopated West Coast hi-hat velocity pours forward without pause, punchy kicks locking with snapping snare throws that crack like arcing current, while a coiling Reese bass undertow winds beneath the 808 glide, adding electric menace to every bar. Cold reverberant analog brass stabs stab through the mist — the album's recurring detuned motif sharpened into high-beam statements — answered by holographic delay flickers and pitched-down spectral choir pads glowing wide in the background like blue plasma off wet pavement. Depth separation is strict: centered sub gravity, crisp forward transients, foreground brass geometry, and a vast reverb-blurred nocturnal atmosphere each breathe in their own plane. Toward the close, hat velocity thins, the 808 slides decelerate into longer glides, and reverb tails decay smoothly into a dark endless-highway fade-out. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Cold spectral witch-house choir pad in D minor at 151 BPM: pitched-down detuned choir layers glowing faint blue, slow minor chord suspensions, detuned analog brass harmonic shadows underneath, holographic delay shimmer, wide dark reverb space, velvet-filtered, supportive background texture only, no drums, no percussion, no lead melody, continuously evolving nocturnal haze."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Cavernous cyber-noir ambient drone in D minor at 151 BPM: deep sub-frequency electrical hum of high-tension power lines, blue plasma resonance, distant storm air pressure, wet freeway surface reflections stretching to a black horizon, slow-moving ionized mist, dark cavernous reverb wash, no drums, no melody, no percussion, smooth continuous nocturnal bed."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Dm at 151 BPM for BLUE PLASMA."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Dm for BLUE PLASMA."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Dm for BLUE PLASMA."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Smooth low-passed interior car-night texture on a rainy midnight freeway: muffled tires on wet asphalt, soft windshield rain patter heard through glass, faint high-voltage hum passing under towers, distant thunder blurred by dark velvet reverb, gentle cabin air movement, everything warm, diffused, reverb-drenched, calm and non-jarring with no sharp transients."
+          }
+        },
+        "qc": {
+          "lufs": -11.76,
+          "true_peak_db": -1.92,
+          "bpm_actual": 100.4,
+          "key_actual": "D"
+        }
+      }
+    },
+    {
+      "title": "INSULATOR BREAK",
+      "file": "/opt/data/music/productions/20261203_215548_voltage-arc-hyperspatial/master_20261203_215916.flac",
+      "linked_at": "2026-12-03T21:59:41.557309+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "hyperspatial nightride bass / witch house",
+        "bpm": 149,
+        "key": "Dm",
+        "energy": "Subterranean Witch-House Immersion — A single detuned analog brass-and-sine motif family recurs across all five chapt",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "Hyperspatial nightride bass / witch house at 149 BPM in D minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, here pressed deeper and slower, a subterranean heartbeat under cracked ceramic. Hypnotic half-time trap weight governs the frame: sparse punchy kicks landing like slow structural stress, snapping snare throws echoing off unseen walls, hats minimal and dark. Pitched-down spectral witch-house choir pads dominate the upper world, spectral and mournful, stretched through haunting 3D binaural delay reflections that orbit the listener like voltage jumping between insulator skirts. Fragments of the album's detuned analog brass motif surface briefly, warped and distant, half-remembered, while the coiling Reese undertone breathes beneath the 808 slide. Every layer holds its own dimension — deep centered sub pressure at the core, soft forward drum transients, ghostly mid-field motif echoes, and an immense cathedral-wide choir and delay atmosphere behind. Near the end, percussion dissolves into echo, the sub glide lengthens, and long reverb tails sink smoothly into a cavernous midnight fade-out. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Pitched-down spectral witch-house choir pad in D minor at 149 BPM: extremely low-tuned ghostly choir voices, slow minor inversions swelling like breath in a concrete void, faint detuned analog brass harmonics buried deep, long binaural delay trails, dark cathedral reverb, velvet diffusion, background support only, no drums, no percussion, no lead melody, continuous slow evolution."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Deep subterranean cyber-noir drone in D minor at 149 BPM: massive low sub-frequency room tone beneath a transmission tower foundation, resonant electrical hum through wet stone and steel, distant storm vibration overhead, slow dripping water reflections, dense dark mist drifting, cavernous reverb depth, no drums, no melody, no percussion, smooth evolving darkness."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Dm at 149 BPM for INSULATOR BREAK."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Dm for INSULATOR BREAK."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Dm for INSULATOR BREAK."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Warm heavily low-passed underground chamber ambience beneath a storm-lit power structure: soft muffled rainfall filtering down through concrete, low electrical hum vibrating in ceramic and steel, occasional smooth distant arc crackle dissolved in dark velvet reverb, faint hollow air movement, all textures rounded, diffused, reverb-washed, calm and never jarring."
+          }
+        },
+        "qc": {
+          "lufs": -11.85,
+          "true_peak_db": -1.92,
+          "bpm_actual": 100.4,
+          "key_actual": "D"
+        }
+      }
+    },
+    {
+      "title": "GRID SURGE",
+      "file": "/opt/data/music/productions/20261203_215947_voltage-arc-hyperspatial/master_20261203_220549.flac",
+      "linked_at": "2026-12-03T22:06:16.007248+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "hyperspatial nightride bass / witch house",
+        "bpm": 145,
+        "key": "Am",
+        "energy": "Shadow Corridor & Harmonic Shift — A single detuned analog brass-and-sine motif family recurs across all five chapt",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "Hyperspatial nightride bass / witch house at 145 BPM in A minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, thundering without interruption through a shadow corridor of the mind. The harmonic center shifts to the adjacent fifth minor key, coloring the album's world with colder psychological tension: stark negative space opens between elements, letting velvet-filtered noir air and distant spectral choir residue fill the gaps. Ghostly detuned minor-pentatonic sine plucks step forward as the lead voice, soft-edged and haunted, tracing melodies like flickers racing along a live wire. Punchy kicks sync with restrained snapping snare throws, percussion lean and deliberate, while the coiling Reese undertone tightens beneath every 808 glide. Holographic delay reflections smear the pluck trails wide into the background dark. Depth architecture remains disciplined: thundering centered sub, dry-forward drum transients, intimate foreground sine plucks, and a vast velvety nocturnal atmosphere behind everything. As the corridor ends, plucks thin to single notes, the sub glides descend, and reverb tails decay smoothly into a slow black fade-out. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Dark spectral witch-house pad in A minor at 145 BPM: faint pitched-down choir residue barely audible, detuned analog harmonic haze with cold minor voicings, slow shifting negative-space chords, holographic delay ghosts, velvet low-pass filtering, wide cavernous reverb, pure background support layer, no drums, no percussion, no lead melody, continuous tense nocturnal evolution."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Cavernous cyber-noir sub drone in A minor at 145 BPM: deep humming high-voltage corridor resonance, low electrical charge hanging in stagnant night air, distant storm pressure beyond concrete walls, faint rain echo far away, slow dark mist movement, sub-bass frequency room tone, no drums, no melody, no percussion, smooth continuous ominous ambience."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Am at 145 BPM for GRID SURGE."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Am for GRID SURGE."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Am for GRID SURGE."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Soft low-pass filtered night air inside a dark electrical corridor: gentle hum of energized cables overhead, light rain seeping from above onto metal grating, distant muffled thunder wrapped in thick velvet reverb, slow cold draft moving past, faint ceramic ticking smoothed into the background, everything warm, dark, diffused, non-jarring and calm."
+          }
+        },
+        "qc": {
+          "lufs": -11.89,
+          "true_peak_db": -2.14,
+          "bpm_actual": 144.2,
+          "key_actual": "D"
+        }
+      }
+    },
+    {
+      "title": "LIGHTNING ROD",
+      "file": "/opt/data/music/productions/20261203_220621_voltage-arc-hyperspatial/master_20261203_221055.flac",
+      "linked_at": "2026-12-03T22:11:24.655303+00:00Z",
+      "notes": "",
+      "plan": {
+        "genre": "hyperspatial nightride bass / witch house",
+        "bpm": 147,
+        "key": "Dm",
+        "energy": "Horizon Dissolve & Widescreen Nocturnal Finale — A single detuned analog brass-and-sine motif family recurs across all five chapt",
+        "stems": {
+          "main": {
+            "model": "elevenlabs-music",
+            "prompt": "Hyperspatial nightride bass / witch house at 147 BPM in D minor. California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, returning home with full authority beneath a sky split by lightning. This widescreen finale gathers every chapter's voice: the ignition motif from the portal, the freeway brass stabs, the cavernous choir ghosts, the corridor sine whispers — all resolved back into the D minor home key. Sweeping detuned analog leads arch across the horizon, wide and mournful, while spectral choir pads rise in grandeur behind them like storm clouds lit from within. Punchy kicks sync with snapping snare throws at full nightride stride, hats cascading with controlled West Coast velocity, the coiling Reese undertone electrifying every 808 glide. Holographic delay textures stretch the leads into infinity over wet blacktop. Each layer occupies its widest, cleanest depth field yet: thunderous centered sub, crisp forward transients, soaring foreground analog leads, and an ocean-wide reverb-washed choir and storm atmosphere. For the ending, percussion recedes bar by bar, the final 808 glide sinks slowly downward, and choir and delay tails decay smoothly into a lingering midnight-highway fade-out. NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+          },
+          "texture": {
+            "model": "stable-audio-25",
+            "prompt": "Grand spectral witch-house choir pad in D minor at 147 BPM: wide pitched-down choir layers swelling with storm-lit grandeur, sweeping detuned analog harmonic haze, slow minor chord ascents, holographic shimmer across a vast reverb field, velvet warmth over cinematic darkness, background support only, no drums, no percussion, no lead melody, continuous majestic evolution."
+          },
+          "atmosphere": {
+            "model": "stable-audio-25",
+            "prompt": "Widescreen cavernous cyber-noir drone in D minor at 147 BPM: immense low storm-pressure resonance over open midnight terrain, deep electrical hum of towering transmission lines, distant rolling thunder crossing a black horizon, rain veils drifting through dark air, sub-frequency ambient bed, no drums, no melody, no percussion, smooth evolving cinematic nocturne."
+          },
+          "spatial": {
+            "model": "demucs-harmonic-synth",
+            "prompt": "Hyperspatial 3D binaural side-shimmer reflections in Dm at 147 BPM for LIGHTNING ROD."
+          },
+          "accent": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Warm rounded subterranean sub-bass impact swell in Dm for LIGHTNING ROD."
+          },
+          "riser": {
+            "model": "voidride-sfx-vault",
+            "prompt": "Silky dark analog synth filter sweep in Dm for LIGHTNING ROD."
+          },
+          "foley": {
+            "model": "elevenlabs-sound-effects-v2",
+            "prompt": "Wide low-passed storm-night landscape ambience along an empty desert highway beneath power lines: soft steady rain on asphalt, deep muffled thunder rolling slowly across the valley, gentle electrical hum and rare smooth arc crackle dissolved in dark velvet reverb, faint wind over open ground, all warm, heavily diffused, serene and non-jarring."
+          }
+        },
+        "qc": {
+          "lufs": -11.75,
+          "true_peak_db": -1.93,
+          "bpm_actual": 119.7,
+          "key_actual": "Gm"
+        }
+      }
     }
   ],
   "sonic_dna": {
     "primary_genres": [
-      "dark nightride trap",
+      "witch house bass",
       "witch house",
-      "cinematic nightride phonk",
-      "industrial nightride trap",
-      "california west coast bass"
+      "dark west coast bass",
+      "occult nightride trap",
+      "industrial witch house",
+      "hyperspatial nightride bass"
     ],
     "bpm_range": [
       122,
@@ -9277,8 +10479,9 @@
       "riser": "voidride-sfx-vault",
       "foley": "elevenlabs-sound-effects-v2"
     },
-    "sound_signature": "Dominant gliding California 808 sub-bass with slow predatory pitch portamento, coiling Reese bass undertones, pitched-down spectral witch-house choirs, melancholic detuned analog brass & minor-pentatonic sine plucks, distinct 4-tier dynamic stem spacing, and natural nocturnal S-curve fade-outs — menacing, hypnotic, spacious, cohesive, never generic or abrupt.",
+    "sound_signature": "Dominant gliding West Coast / California 808 sub-bass with slow predatory pitch portamento, coiling detuned Reese bass undertows, detuned analog Hoover & supersaw witch-house leads, tape-warped dark minor synth strings, dragged half-time cavernous gated snares, strict vocal minimization (<= 1 recessed breath-pad track per album; >= 4/5 tracks 100% pure synth & bass instrumental), distinct 4-tier dynamic stem spacing, and natural nocturnal S-curve fade-outs — occult, menacing, spacious, cohesive, never generic or abrupt.",
     "anti_patterns": [
+      "NO foreground vocals, choir leads, or vocal chops (strictly <= 1 recessed breath-pad track per album)",
       "NO abrupt track endings or hard cutoffs",
       "NO jarring or abrupt special effects",
       "NO harsh piercing transients or loud unblended SFX",
@@ -9289,7 +10492,16 @@
       "NO four-on-the-floor EDM drops",
       "NO upbeat commercial pop-trap or generic club earworm cliches"
     ],
-    "total_tracks": 253,
-    "last_updated": "2026-11-10T23:05:00.000000Z"
+    "total_tracks": 418,
+    "last_updated": "2026-12-03T22:50:00.000000Z"
+  },
+  "vocal_policy": {
+    "minimize_vocals": true,
+    "max_vocal_tracks_per_album": 1,
+    "preferred_vocal_track_index": 2,
+    "default_instrumental": true,
+    "vocal_role": "minimal_recessed_texture_only",
+    "max_vocal_stem_gain": 0.28,
+    "pure_instrumental_vocal_suppression": 0.06
   }
 }

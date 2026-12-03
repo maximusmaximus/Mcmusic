@@ -32,6 +32,14 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PRODUCER = os.path.join(SCRIPT_DIR, "master-producer.py")
 PROFILES_DIR = os.environ.get("HERMES_HOME", "/opt/data") + "/music/profiles"
 
+for _sd in [os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", "..", "..", "scripts")), "/opt/data/scripts"]:
+    if os.path.isdir(_sd) and _sd not in sys.path:
+        sys.path.insert(0, _sd)
+try:
+    import catalog_research as _cr
+except ImportError:
+    _cr = None
+
 
 def log(msg):
     print(f"[produce-album] {msg}", flush=True)
@@ -303,33 +311,34 @@ def interpret_track_from_cover_and_theme(album_name, album_theme, cover_visual, 
         fallback = {
             "direction": (
                 f"{slot_spec['chapter']} — {fb_subgenre} translating '{track_title}' "
-                f"into relentless California 808 sub-bass glides, predatory Reese undertones, punchy transient kicks, "
-                f"and detuned witch-house synth/brass motifs ({fb_bpm} BPM, {fb_key})"
+                f"into relentless Witch-House Bass synthesis, California 808 sub-bass glides, predatory Reese undertows, "
+                f"and detuned analog Hoover/supersaw & tape-warped minor synth motifs ({fb_bpm} BPM, {fb_key})"
             ),
             "rules": [
-                f"Rule 1: Continuous California 808 sub-bass dominance ({fb_bpm} BPM, {fb_key}) with slow predatory pitch portamento glides and centered low-end authority",
-                "Rule 2: Punchy acoustic-sampled transient kicks, crisp snap snares thrown wide into metallic impulse reverb, and rolling syncopated West Coast hi-hats",
-                "Rule 3: Melancholic detuned analog brass stabs and dark minor-pentatonic sine plucks carrying a hypnotic nocturnal cruising motif",
-                "Rule 4: Spectral pitched-down witch house choir pads and holographic 3D binaural delay throws supporting (never overpowering) the 808 sub",
-                f"Rule 5: Smooth psychological buildup dropping early into full-force West Coast bass weight embodying '{track_title}' — zero silence drops, smooth filtered transitions"
+                f"Rule 1: Continuous California 808 sub-bass dominance ({fb_bpm} BPM, {fb_key}) with slow predatory pitch portamento glides and coiling Reese bass undertow",
+                "Rule 2: Punchy acoustic-sampled transient kicks, dragged half-time ritual snares thrown wide into cavernous gated plate reverb, and rolling syncopated hi-hats",
+                "Rule 3: Detuned analog Hoover & supersaw witch-house leads, tape-warped dark minor synth strings, and haunted cold FM bell / sine plucks",
+                "Rule 4: Pure synth and bass instrumental focus — strictly NO foreground vocals, NO choir leads, and NO vocal chops",
+                f"Rule 5: Smooth psychological buildup dropping early into full-force Witch-House Bass weight embodying '{track_title}' — zero silence drops, natural gradual fade-out"
             ],
             "bpm": fb_bpm,
             "key": fb_key,
             "stems": {
                 "main": (
                     f"{fb_subgenre}, {fb_bpm} BPM, {fb_key}. "
-                    f"California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, "
+                    f"Dark Witch-House Bass Music fused with California bass and heavy West Coast 808 sub-bass — massive continuous sub-bass dominance, "
                     f"gliding West Coast 808 slides with slow predatory pitch portamento, always centered and thundering. "
-                    f"Punchy acoustic-sampled transient kicks, crisp snap snares thrown wide into metallic impulse reverb, rolling syncopated hi-hats. "
-                    f"Detuned analog brass stabs and melancholic sine plucks trace dark minor-pentatonic motifs over predatory Reese bass growls "
-                    f"and spectral pitched-down witch house choir pads with clear dynamic breathing space between the sub-bass, drums, foreground lead, and wide ambient layers. "
+                    f"Punchy acoustic-sampled transient kicks, dragged half-time ritual snares thrown wide into cavernous gated plate reverb, rolling syncopated hi-hats. "
+                    f"Detuned analog Hoover and supersaw witch-house synth leads, tape-warped dark minor synth strings, and haunted sine plucks trace occult motifs over predatory Reese bass growls "
+                    f"with clear dynamic breathing space between the sub-bass, drums, foreground lead, and wide ambient synth layers. "
                     f"Hyperspatial 3D binaural delay throws surround the listener while the 808 stays dominant, concluding with a natural gradual nocturnal fade-out "
-                    f"where percussion recedes and gliding sub-bass and reverb tails decay smoothly into silence. "
+                    f"where percussion recedes and gliding sub-bass and dark synth reverb tails decay smoothly into silence. "
+                    f"Pure synth and bass instrumental — strictly NO vocals, NO choir, NO singing, NO vocal chops. "
                     f"NO four-on-the-floor, NO EDM festival drops, NO cheerful G-funk, NO static loops, NO silence drops."
                 ),
                 "texture": (
-                    f"Dark witch house atmospheric texture, {fb_bpm} BPM, {fb_key}: spectral detuned analog choir pads, "
-                    f"cold metallic reverb haze, subtle harmonic sub swells, nocturnal stillness. Supporting role only, no drums."
+                    f"Dark witch-house analog synth texture, {fb_bpm} BPM, {fb_key}: detuned Hoover and tape-warped minor synth pads, "
+                    f"cold metallic reverb haze, subtle harmonic swells, strictly no vocals or choir, no drums."
                 )[:445],
                 "accent": (
                     f"Warm rounded sub-bass swell impact in {fb_key} ({fb_bpm} BPM): soft low-passed resonance "
@@ -368,34 +377,35 @@ def interpret_track_from_cover_and_theme(album_name, album_theme, cover_visual, 
         f"VØIDRIDE SONIC DNA PROFILE: {dna_str}\n"
         f"COVER ART VISUAL SCENE: {cover_visual}\n"
         f"TRACK {track_num} OF {total_tracks} TITLE: {track_title}\n\n"
-        "MANDATORY VØIDRIDE AESTHETIC GUARDRAILS (NEVER VIOLATE):\n"
-        "1. EVERY track (including Track 1 Opener and Track 5 Closer) MUST be a heavy California West Coast nightride bass / witch house track.\n"
-        "2. BPM MUST be strictly between 122 and 144 BPM (NEVER drop below 120 BPM; slow 110 BPM tempos kill the West Coast trap bounce).\n"
+        "MANDATORY VØIDRIDE WITCH-HOUSE BASS & VOCAL MINIMIZATION GUARDRAILS (NEVER VIOLATE):\n"
+        "1. EVERY track (including Track 1 Opener and Track 5 Closer) MUST be an authentic Witch-House Bass / heavy West Coast 808 track.\n"
+        "2. BPM MUST be strictly between 122 and 148 BPM (NEVER drop below 120 BPM).\n"
         "3. KEY MUST be a dark minor key from: Dm, Fm, Cm, Ebm.\n"
-        "4. CORE INSTRUMENTS (REQUIRED ON ALL TRACKS): Dominant continuous California 808 sub-bass with predatory pitch portamento slides, coiling Reese bass undertones, punchy acoustic-sampled transient kicks, crisp snap snares thrown wide into metallic reverb, rolling syncopated hi-hats, detuned analog brass stabs, melancholic minor-pentatonic sine plucks, and pitched-down spectral witch house choir pads.\n"
-        "5. FORBIDDEN TROPES (STRICT BAN):\n"
+        "4. CORE WITCH-HOUSE BASS INSTRUMENTS (REQUIRED): Dominant continuous California 808 sub-bass with predatory pitch portamento slides, coiling detuned Reese bass undertows, punchy acoustic-sampled transient kicks, dragged half-time ritual snares thrown wide into cavernous gated plate reverb, rolling syncopated hi-hats, detuned analog Hoover & supersaw witch-house leads, tape-warped dark minor synth strings, and haunted cold FM bell / sine plucks.\n"
+        "5. STRICT VOCAL MINIMIZATION: Pure synth and bass instrumental architecture — NEVER write foreground vocals, NEVER write choir pads, NEVER write vocal chops or singing.\n"
+        "6. FORBIDDEN TROPES (STRICT BAN):\n"
         "   - NEVER use organic/woodland foley (NO 'snapping twigs', NO 'creaking wooden beams', NO acoustic folk/rock percussion).\n"
         "   - NEVER interpret words like 'HELIUM', 'BLEED', 'COLD', or 'SILENCE' as weak, thin, deflating, or drumless audio (NO 'helium-thin whistles', NO 'deflating bass', NO 'airy drumless verses', NO 'slow-burn ambient closer').\n"
-        "   - Track 1 and Track 5 MUST hit with the same heavy sub-bass authority and nocturnal cruising groove as Tracks 2, 3, and 4.\n"
-        "6. SMOOTH SPECIAL EFFECTS & LAYERED DYNAMIC SPACE (CRITICAL FOR VØIDRIDE):\n"
-        "   - Leave clear dynamic breathing room between frequency & level tiers so centered 808 sub, crisp percussion, foreground lead motif, and wide harmonic pads each sound distinct yet cohesive.\n"
+        "   - Track 1 and Track 5 MUST hit with the same heavy sub-bass authority and witch-house bass groove as Tracks 2, 3, and 4.\n"
+        "7. SMOOTH SPECIAL EFFECTS & LAYERED DYNAMIC SPACE (CRITICAL FOR VØIDRIDE):\n"
+        "   - Leave clear dynamic breathing room between frequency & level tiers so centered 808 sub, crisp percussion, foreground witch-house lead motif, and wide harmonic synth pads each sound distinct yet cohesive.\n"
         "   - Any special effects (`accent_prompt`, `riser_prompt`, `foley_prompt`, or transition FX in `main_prompt`) MUST be velvet-smooth, warm, low-pass filtered on the high end, and drenched in lush dark reverb with gradual fade-ins and long decaying tails — NEVER jarring, harsh, or abrupt.\n"
-        "7. NATURAL FADE-OUT ENDING (MANDATORY ON ALL TRACKS): Every `main_prompt` MUST end with a natural gradual nocturnal fade-out over the final bars — percussion easing back while the 808 sub sustains a final slow portamento decay and witch-house synth/reverb tails dissolve smoothly into silence (never cut off abruptly).\n"
-        "8. MAIN PROMPT FORMULA: `main_prompt` MUST begin with the genre, BPM, key, and the exact anchor phrase: 'California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento...'\n\n"
+        "8. NATURAL FADE-OUT ENDING (MANDATORY ON ALL TRACKS): Every `main_prompt` MUST end with a natural gradual nocturnal fade-out over the final bars — percussion easing back while the 808 sub sustains a final slow portamento decay and witch-house synth/reverb tails dissolve smoothly into silence (never cut off abruptly).\n"
+        "9. MAIN PROMPT FORMULA: `main_prompt` MUST begin with the genre, BPM, key, and the anchor phrase: 'Dark Witch-House Bass Music fused with California bass and heavy West Coast 808 sub-bass — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento...'\n\n"
         "Return ONLY a valid JSON object (no markdown fences, no commentary):\n"
         "{\n"
-        '  "direction": "One-sentence summary of how this track translates the visual cover into VØIDRIDE heavy nightride bass",\n'
+        '  "direction": "One-sentence summary of how this track translates the visual cover into VØIDRIDE Witch-House Bass",\n'
         '  "rules": [\n'
-        '    "Rule 1: Continuous California 808 sub-bass and predatory pitch glide behavior",\n'
-        '    "Rule 2: Punchy acoustic transient kicks, crisp snap snares with metallic reverb throws, and rolling syncopated hi-hats",\n'
-        '    "Rule 3: Detuned analog brass stabs, melancholic minor-pentatonic sine plucks, and Reese bass growls",\n'
-        '    "Rule 4: Spectral witch house choir pads and smooth reverb-washed nocturnal atmosphere supporting the sub-bass",\n'
-        '    "Rule 5: Relentless nocturnal cruising groove with seamless, non-jarring special effects embodying the song title"\n'
+        '    "Rule 1: Continuous California 808 sub-bass and predatory pitch glide behavior with Reese undertow",\n'
+        '    "Rule 2: Punchy transient kicks, dragged half-time ritual snares with cavernous gated reverb, and rolling syncopated hi-hats",\n'
+        '    "Rule 3: Detuned analog Hoover & supersaw witch-house leads, tape-warped minor synth strings, and cold FM/sine plucks",\n'
+        '    "Rule 4: Pure synth and bass instrumental architecture — strictly NO vocals, NO choir leads, NO vocal chops",\n'
+        '    "Rule 5: Relentless nocturnal groove with seamless, non-jarring special effects and natural gradual fade-out"\n'
         '  ],\n'
         f'  "bpm": {fb_bpm},\n'
         f'  "key": "{fb_key}",\n'
-        '  "main_prompt": "Comprehensive main prompt for elevenlabs-music (90-150 words) starting with genre, BPM, key, and California bass / heavy West Coast bass mixed with melodic nightride vibes",\n'
-        '  "texture_prompt": "Prompt for stable-audio-25 (UNDER 450 CHARS) describing dark witch house spectral pad & atmospheric texture bed with key and BPM (no drums, supporting role)",\n'
+        '  "main_prompt": "Comprehensive main prompt for elevenlabs-music (90-150 words) starting with genre, BPM, key, and Witch-House Bass + heavy West Coast 808 sub-bass",\n'
+        '  "texture_prompt": "Prompt for stable-audio-25 (UNDER 450 CHARS) describing dark witch-house detuned analog Hoover & tape-warped synth pad bed with key and BPM (no vocals, no choir, no drums)",\n'
         '  "accent_prompt": "Prompt for elevenlabs-sound-effects-v2 (UNDER 450 CHARS) describing warm, rounded sub-bass swell impact with soft low-passed resonance and lush dark reverb tail (no harsh clicks)",\n'
         '  "riser_prompt": "Prompt for elevenlabs-sound-effects-v2 (UNDER 450 CHARS) describing silky pre-drop filter sweep with warm reverse reverb swell and gradual crescendo (no harsh noise or sudden cutoff)",\n'
         '  "foley_prompt": "Prompt for elevenlabs-sound-effects-v2 (UNDER 450 CHARS) describing a subtle, warm low-passed cyber-noir ambient wash inspired by the cover art scene (smooth and deeply recessed, no sharp clicks)",\n'
@@ -511,6 +521,10 @@ def interpret_track_from_cover_and_theme(album_name, album_theme, cover_visual, 
                         )
                     if "fade" not in stems.get("main", "").lower() and "outro" not in stems.get("main", "").lower():
                         stems["main"] = stems["main"].rstrip(". ") + ". Concludes with a natural gradual nocturnal fade-out where percussion recedes and gliding sub-bass and spectral reverb tails decay smoothly into silence."
+                    if _cr is not None:
+                        stems["main"] = _cr.scrub_vocal_terms_from_prompt(stems.get("main", ""), allow_vocal_texture=False)
+                        stems["texture"] = _cr.scrub_vocal_terms_from_prompt(stems.get("texture", ""), allow_vocal_texture=False)
+                        stems["atmosphere"] = _cr.scrub_vocal_terms_from_prompt(stems.get("atmosphere", ""), allow_vocal_texture=False)
                     for k in ("texture", "accent", "riser", "foley", "atmosphere", "spatial"):
                         if len(stems.get(k, "")) > 450:
                             stems[k] = stems[k][:445]
@@ -541,27 +555,27 @@ COHESIVE_CHAPTER_ROLES = [
     {
         "slot": 1,
         "chapter": "Nocturnal Ignition & Portal Entry",
-        "brief": "Immediate atmospheric pull into the album's physical world: brooding witch-house haze opening rapidly into heavy gliding California 808 sub-bass, crisp metallic snap snares, and the album's recurring dark minor synth motif",
+        "brief": "Immediate atmospheric pull into the album's physical world: dark witch-house analog Hoover & tape-warped synth haze opening rapidly into heavy gliding California 808 sub-bass, dragged half-time ritual snares, and the album's recurring occult minor synth motif (100% pure synth & bass instrumental)",
     },
     {
         "slot": 2,
         "chapter": "High-Beam Highway Propulsion",
-        "brief": "Relentless midnight freeway momentum: driving syncopated West Coast hi-hat velocity, predatory 808 portamento slides, coiling Reese bass undertow, and cold reverberant analog brass and synth stabs",
+        "brief": "Relentless midnight freeway momentum: syncopated West Coast hi-hat velocity, predatory 808 portamento slides, coiling detuned Reese bass undertow, and cold reverberant supersaw & analog brass stabs (100% pure synth & bass instrumental)",
     },
     {
         "slot": 3,
         "chapter": "Subterranean Witch-House Immersion",
-        "brief": "Cavernous cyber-noir depth: pitched-down spectral witch-house choir pads, hypnotic half-time trap weight, deep centered sub-bass pressure, and haunting 3D binaural delay reflections",
+        "brief": "Cavernous occult witch-house bass depth: detuned analog Hoover leads, tape-saturated minor synth strings, hypnotic half-time ritual snare weight, centered 808 sub pressure, and optional recessed wordless breath pad buried deep in reverb (only track on album permitted minimal breath texture)",
     },
     {
         "slot": 4,
         "chapter": "Shadow Corridor & Harmonic Shift",
-        "brief": "Late-night psychological tension in the Camelot-adjacent fifth minor key: stark negative space over continuous thundering 808 sub glides, ghostly detuned minor-pentatonic sine plucks, and velvet-filtered noir air",
+        "brief": "Late-night psychological tension in the Camelot-adjacent fifth minor key: stark negative space over continuous thundering 808 sub glides, haunted cold FM bell & minor-pentatonic sine plucks, and velvet-filtered noir air (100% pure synth & bass instrumental)",
     },
     {
         "slot": 5,
         "chapter": "Horizon Dissolve & Widescreen Nocturnal Finale",
-        "brief": "Expansive widescreen closer returning to the home minor key: full-force California 808 sub authority beneath sweeping detuned analog leads, spectral choir grandeur, and a lingering midnight highway fade",
+        "brief": "Expansive widescreen closer returning to the home minor key: full-force California 808 + Reese sub authority beneath sweeping detuned witch-house supersaw leads, cavernous gated reverb, and a natural 8-bar nocturnal fade-out (100% pure synth & bass instrumental)",
     },
 ]
 
@@ -637,17 +651,28 @@ def derive_cohesive_album_grid(album_theme, total_tracks=5, sonic_dna=None):
     return grid
 
 
-def plan_album_showrunner(album_name, album_theme, cover_visual, track_names, total_tracks, track_durations, sonic_dna=None):
+def plan_album_showrunner(
+    album_name,
+    album_theme,
+    cover_visual,
+    track_names,
+    total_tracks,
+    track_durations,
+    sonic_dna=None,
+    max_vocal_tracks=1,
+    main_research_ctx="",
+):
     """Single-Pass Cohesive VØIDRIDE Album Showrunner: plans all N tracks in ONE unified LLM call,
-    locking the entire EP into one nocturnal world, one shared sonic palette, unified subgenre,
-    harmonic home key (>=4/5 tracks in root key), and tight <=10 BPM cruising pocket using
-    continuous dark atmospheric prose for `elevenlabs-music` + `stable-audio-25` witch-house beds.
+    locking the entire EP into one nocturnal Witch-House Bass world, one shared sonic palette,
+    unified subgenre, harmonic home key (>=4/5 tracks in root key), tight <=10 BPM cruising pocket,
+    and strict vocal minimization (`<= 1` recessed breath-pad track per album; `>= 4/5` pure instrumentals).
     Returns dict {track_num (1..N): plan_dict} or {} on failure.
     """
     api_key = os.environ.get("VENICE_API_KEY", "")
     if not api_key:
         return {}
 
+    cap_vocals = max(0, min(1, int(max_vocal_tracks)))
     cohesive_grid = derive_cohesive_album_grid(album_theme, total_tracks, sonic_dna=sonic_dna)
     album_subgenre = cohesive_grid[0]["subgenre"]
     root_key = cohesive_grid[0]["root_key"]
@@ -661,47 +686,63 @@ def plan_album_showrunner(album_name, album_theme, cover_visual, track_names, to
         slot = cohesive_grid[idx]
         dur_s = track_durations[idx] if idx < len(track_durations) else 220
         m_end = f"{dur_s // 60}:{dur_s % 60:02d}"
+        vocal_slot_rule = (
+            "OPTIONAL minimal recessed wordless breath pad ONLY (never foreground vocals/singing)"
+            if (cap_vocals >= 1 and idx == 2)
+            else "100% PURE SYNTH & BASS INSTRUMENTAL (strictly NO vocals, NO choir, NO vocal chops)"
+        )
         slots_desc.append(
             f"- Track {t_num}: title=\"{t_title}\", duration={dur_s}s ({m_end}), locked_subgenre=\"{slot['subgenre']}\", "
-            f"locked_bpm={slot['bpm']}, locked_key=\"{slot['key']}\", chapter_role=\"{slot['chapter']}\" ({slot['brief']})"
+            f"locked_bpm={slot['bpm']}, locked_key=\"{slot['key']}\", vocal_rule=\"{vocal_slot_rule}\", "
+            f"chapter_role=\"{slot['chapter']}\" ({slot['brief']})"
         )
 
-    dna_summary = json.dumps(sonic_dna, indent=2) if sonic_dna else "VØIDRIDE: California 808 nightride bass, witch house & dark cyber-noir trap"
+    dna_summary = json.dumps(sonic_dna, indent=2) if sonic_dna else "VØIDRIDE: Dark Witch-House Bass & West Coast 808 sub-bass glides"
+    research_block = f"\nMAIN PRODUCTION RESEARCH (CUMULATIVE CATALOG + HITL):\n{main_research_ctx}\n" if main_research_ctx else ""
     sys_prompt = (
         "You are the Creative Director and Album Showrunner for VØIDRIDE "
-        "(sonic touchstones: Salem, Clams Casino, SpaceGhostPurrp, DJ Smokey, Soudiere, Lorn, Eprom, G Jones).\n"
-        "Your mission: Design a deeply hypnotic, menacing, SONICALLY COHESIVE nocturnal EP in ONE JSON response "
+        "(sonic touchstones: Salem, Crim3s, Sidewalks and Skeletons, Clams Casino, SpaceGhostPurrp, DJ Smokey, Soudiere, Lorn, Eprom, G Jones).\n"
+        "Your mission: Design a deeply hypnotic, menacing, SONICALLY COHESIVE Witch-House Bass EP in ONE JSON response "
         "where every track sounds like an unmistakable chapter of the SAME midnight world.\n\n"
         f"ALBUM TITLE: {album_name}\n"
         f"UNIFIED ALBUM SUBGENRE: {album_subgenre}\n"
         f"HARMONIC HOME KEY: {root_key} | CRUISING TEMPO POCKET: {pocket_lo}-{pocket_hi} BPM\n"
         f"ALBUM THEME & BRIEF: {album_theme}\n"
         f"COVER ART VISUAL WORLD: {cover_visual}\n"
-        f"VØIDRIDE SONIC DNA: {dna_summary}\n\n"
+        f"VØIDRIDE SONIC DNA: {dna_summary}\n"
+        f"{research_block}\n"
         "CHAPTER BLUEPRINT (KEEP ALL TRACKS COHESIVE WITHIN THIS SINGLE WORLD — DO NOT INVENT RANDOM GENRES OR KEYS):\n"
         + "\n".join(slots_desc)
-        + "\n\nMANDATORY VØIDRIDE VIBE & COHESION LAWS:\n"
-        "1. SHARED ALBUM PALETTE FIRST: Define `album_sonic_palette` first (the exact signature California 808 portamento glide character, "
-        "recurring dark detuned analog synth/brass/sine family, and witch-house spectral choir/reverb space inspired by the cover art). "
+        + "\n\nMANDATORY VØIDRIDE WITCH-HOUSE BASS, VOCAL CAP & COHESION LAWS:\n"
+        "1. SHARED WITCH-HOUSE BASS PALETTE FIRST: Define `album_sonic_palette` first (predatory California 808 portamento glide & Reese character, "
+        "detuned analog Hoover/supersaw & tape-warped dark minor synth family, and cavernous gated plate reverb space inspired by the cover art). "
         "Every track MUST weave this shared palette so the album plays as one seamless nocturnal journey.\n"
-        "2. CONTINUOUS DARK PROSE FOR `elevenlabs-music` (110–185 words per `main_prompt`):\n"
-        "   - Write rich, brooding, continuous musical prose starting with the locked subgenre, exact BPM, locked minor key, and the VØIDRIDE anchor: "
-        "'California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, "
-        "gliding West Coast 808 slides with slow predatory pitch portamento...'\n"
+        f"2. STRICT VOCAL MINIMIZATION (`max_vocal_tracks = {cap_vocals}`): Vocals are NEVER a lead instrument. "
+        "Tracks 1, 2, 4, and 5 MUST have `\"allow_vocal_texture\": false` and ZERO vocal/choir/singing/vocal-chop words in ANY prompt. "
+        + (
+            "At most ONE track (Track 3 ONLY, if it deepens the subterranean mood, or 0 tracks) may set `\"allow_vocal_texture\": true` "
+            "for a barely-audible, wordless ghostly breath pad buried deep beneath the synths.\n"
+            if cap_vocals >= 1
+            else "ALL 5 tracks MUST set `\"allow_vocal_texture\": false` as 100% pure synth & bass instrumentals.\n"
+        )
+        + "3. CONTINUOUS DARK PROSE FOR `elevenlabs-music` (110–185 words per `main_prompt`):\n"
+        "   - Write rich, brooding, continuous musical prose starting with the locked subgenre, exact BPM, locked minor key, and the VØIDRIDE Witch-House Bass anchor: "
+        "'Dark Witch-House Bass Music fused with California bass and heavy West Coast 808 sub-bass — massive continuous sub-bass dominance, "
+        "gliding West Coast 808 slides with slow predatory pitch portamento, coiling Reese bass, detuned analog Hoover and tape-warped minor synths...'\n"
         "   - STRICTLY FORBIDDEN: NEVER use bracketed timestamps like `[0:00-0:14]`, NEVER use commercial pop/EDM buzzwords "
         "('earworm', 'singable hook', 'club weapon', 'festival drop', 'octave-lifted', 'moment of silence'), "
         "NEVER ask for mid-track silence drops or bass dropouts, and NEVER use organic/woodland foley.\n"
-        "   - DISTINCT DYNAMIC SPACE & NATURAL OUTRO FADE-OUT (MANDATORY ON ALL 5 TRACKS): Articulate clear dynamic separation between the centered 808 sub, crisp transient drums, foreground analog lead motif, and wide background choir/atmosphere beds so every element breathes distinctly yet glues together, AND conclude every track with a natural gradual nocturnal fade-out where percussion recedes and gliding sub-bass and reverb tails decay smoothly into silence (NEVER end abruptly).\n"
-        "3. MULTI-STEM DARK DEPTH: For every track, write:\n"
-        "   - `texture_prompt` (<420 chars, for `stable-audio-25`): dark witch-house spectral choir pad & detuned analog harmonic haze in the exact locked key and BPM (supporting role, no drums).\n"
-        "   - `atmosphere_prompt` (<420 chars, for `stable-audio-25`): deep cavernous cyber-noir sub drone & nocturnal mist/rain reflection bed in the exact locked key and BPM (no drums, no melody).\n"
+        "   - DISTINCT DYNAMIC SPACE & NATURAL OUTRO FADE-OUT (MANDATORY ON ALL 5 TRACKS): Articulate clear dynamic separation between the centered 808 sub, crisp dragged half-time ritual snares/kicks, foreground witch-house analog lead motif, and wide background synth/atmosphere beds, AND conclude every track with a natural gradual nocturnal fade-out where percussion recedes and gliding sub-bass and dark synth reverb tails decay smoothly into silence (NEVER end abruptly).\n"
+        "4. MULTI-STEM DARK DEPTH: For every track, write:\n"
+        "   - `texture_prompt` (<420 chars, for `stable-audio-25`): dark witch-house detuned analog Hoover & tape-warped minor synth pad haze in the exact locked key and BPM (supporting role, no vocals, no choir, no drums).\n"
+        "   - `atmosphere_prompt` (<420 chars, for `stable-audio-25`): deep cavernous cyber-noir sub drone & nocturnal mist/rain reflection bed in the exact locked key and BPM (no drums, no melody, no vocals).\n"
         "   - `foley_prompt` (<380 chars, for `elevenlabs-sound-effects-v2`): subtle, warm, low-pass filtered cyber-noir environmental air from the cover visual, drenched in dark velvet reverb (smooth, non-jarring, no sharp clicks).\n\n"
         "Return ONLY valid JSON matching this exact structure (no markdown fences):\n"
         "{\n"
         '  "album_sonic_palette": {\n'
-        '    "signature_808_glide": "Shared West Coast 808 sub-bass & Reese character across all chapters",\n'
-        '    "recurring_lead_motifs": "Shared detuned analog synth/brass/sine family binding the EP",\n'
-        '    "witch_house_pad_and_space": "Shared spectral choir pad & cavernous cyber-noir acoustic space"\n'
+        '    "signature_808_glide": "Shared West Coast 808 sub-bass & coiling Reese character across all chapters",\n'
+        '    "recurring_lead_motifs": "Shared detuned analog Hoover/supersaw & tape-warped minor synth family binding the EP",\n'
+        '    "witch_house_pad_and_space": "Shared dark analog synth pad & cavernous gated plate reverb space"\n'
         "  },\n"
         '  "tracks": [\n'
         "    {\n"
@@ -710,11 +751,12 @@ def plan_album_showrunner(album_name, album_theme, cover_visual, track_names, to
         f'      "genre": "{album_subgenre}",\n'
         f'      "bpm": {cohesive_grid[0]["bpm"]},\n'
         f'      "key": "{root_key}",\n'
-        '      "direction": "One-sentence nocturnal chapter direction within the shared album world",\n'
+        '      "allow_vocal_texture": false,\n'
+        '      "direction": "One-sentence nocturnal Witch-House Bass chapter direction within the shared album world",\n'
         '      "rules": ["Rule 1", "Rule 2", "Rule 3"],\n'
-        '      "main_prompt": "110-185 word continuous dark VØIDRIDE prose prompt for elevenlabs-music (NO bracketed timestamps)...",\n'
-        '      "texture_prompt": "Dark witch-house spectral pad prompt for stable-audio-25 (<420 chars, exact key & BPM, no drums)...",\n'
-        '      "atmosphere_prompt": "Cavernous cyber-noir ambient drone prompt for stable-audio-25 (<420 chars, exact key & BPM, no drums)...",\n'
+        '      "main_prompt": "110-185 word continuous dark VØIDRIDE Witch-House Bass prose prompt for elevenlabs-music (pure synth & bass instrumental, NO timestamps)...",\n'
+        '      "texture_prompt": "Dark witch-house detuned analog synth pad prompt for stable-audio-25 (<420 chars, exact key & BPM, no vocals, no drums)...",\n'
+        '      "atmosphere_prompt": "Cavernous cyber-noir ambient drone prompt for stable-audio-25 (<420 chars, exact key & BPM, no vocals, no drums)...",\n'
         '      "foley_prompt": "Warm low-passed cyber-noir scene texture (<380 chars, smooth & reverb-washed)..."\n'
         "    }\n"
         "  ]\n"
@@ -752,8 +794,9 @@ def plan_album_showrunner(album_name, album_theme, cover_visual, track_names, to
                 "max_tokens": 6000,
                 "venice_parameters": v_params,
             }
+            api_base = os.environ.get("VENICE_API_BASE", "https://api.venice.ai/api/v1").rstrip("/")
             req = urllib.request.Request(
-                "https://api.venice.ai/api/v1/chat/completions",
+                f"{api_base}/chat/completions",
                 data=json.dumps(req_body).encode("utf-8"),
                 headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             )
@@ -820,15 +863,15 @@ def plan_album_showrunner(album_name, album_theme, cover_visual, track_names, to
                 tp = str(
                     item.get("texture_prompt")
                     or (
-                        f"Dark witch house spectral choir pad and detuned analog harmonic haze in {key_val} at {bpm_val} BPM "
-                        f"({palette_space or 'cold cyber-noir reverb space'}) for {t_title}. Supporting layer only, no drums."
+                        f"Dark witch-house detuned analog Hoover and tape-warped minor synth pad haze in {key_val} at {bpm_val} BPM "
+                        f"({palette_space or 'cold cyber-noir reverb space'}) for {t_title}. Supporting layer only, no vocals, no drums."
                     )
                 )[:440]
                 ap = str(
                     item.get("atmosphere_prompt")
                     or (
                         f"Deep cavernous sub-bass ambient drone and nocturnal rain-slicked reflection haze in {key_val} at {bpm_val} BPM "
-                        f"for {t_title}. Warm analog darkness, stereo depth, no drums, no melody."
+                        f"for {t_title}. Warm analog darkness, stereo depth, no drums, no melody, no vocals."
                     )
                 )[:440]
                 fp = str(
@@ -841,6 +884,7 @@ def plan_album_showrunner(album_name, album_theme, cover_visual, track_names, to
                     "genre": slot["subgenre"],
                     "bpm": bpm_val,
                     "key": key_val,
+                    "allow_vocal_texture": bool(item.get("allow_vocal_texture") is True and cap_vocals >= 1 and idx == 2),
                     "energy": f"{slot['chapter']}" + (f" — {palette_lead[:80]}" if palette_lead else ""),
                     "direction": str(item.get("direction") or f"{slot['chapter']}: {slot['brief']}"),
                     "rules": list(item.get("rules") or [slot["brief"]]),
@@ -878,9 +922,24 @@ def plan_album_showrunner(album_name, album_theme, cover_visual, track_names, to
                     },
                 }
 
+            # Enforce strict album-wide <= 1 vocal-texture cap & scrub vocal/choir words across pure-instrumental tracks
+            if _cr is not None:
+                ordered_plans = [plans_by_num[k] for k in sorted(plans_by_num.keys())]
+                enforced_plans = _cr.enforce_album_vocal_cap(ordered_plans, max_vocal_tracks=cap_vocals, preferred_index=2)
+                for idx_p, k_num in enumerate(sorted(plans_by_num.keys())):
+                    ep = enforced_plans[idx_p]
+                    if "main" in ep.get("stems", {}):
+                        ep["stems"]["main"]["prompt"] = ep["stems"]["main"]["prompt"][:1950]
+                    for bed_k in ("texture", "atmosphere"):
+                        if bed_k in ep.get("stems", {}):
+                            ep["stems"][bed_k]["prompt"] = ep["stems"][bed_k]["prompt"][:445]
+                    plans_by_num[k_num] = ep
+
+            vocal_tex_count = sum(1 for v in plans_by_num.values() if v.get("allow_vocal_texture"))
             log(
-                f"  🎬 Cohesive Showrunner planned all {len(plans_by_num)} VØIDRIDE chapters in 1 pass "
-                f"({model_name} | {album_subgenre} | {pocket_lo}-{pocket_hi} BPM | home key {root_key})"
+                f"  🎬 Cohesive Showrunner planned all {len(plans_by_num)} VØIDRIDE Witch-House Bass chapters in 1 pass "
+                f"({model_name} | {album_subgenre} | {pocket_lo}-{pocket_hi} BPM | home key {root_key} | "
+                f"vocal-texture tracks: {vocal_tex_count}/{len(plans_by_num)} [cap <= {cap_vocals}])"
             )
             return plans_by_num
         except Exception as e:
@@ -901,7 +960,8 @@ def main():
     parser.add_argument("--resume-tracks", type=int, default=0, help="Number of tracks already completed")
     parser.add_argument("--quality", default="quick", choices=["quick", "standard", "premium", "hyperspatial"])
     parser.add_argument("--target", default="streaming")
-    parser.add_argument("--vocals-pct", type=int, default=0, help="Pct of tracks with vocals (0-100)")
+    parser.add_argument("--vocals-pct", type=int, default=0, help="Pct of tracks with vocals (0-100, capped by --max-vocal-tracks)")
+    parser.add_argument("--max-vocal-tracks", type=int, default=None, help="Hard cap on tracks permitted minimal vocal texture per album (default: 1 from profile)")
     parser.add_argument("--track-names", nargs="*", default=None, help="Pre-defined track names")
     parser.add_argument("--album-name", default=None, help="Album name")
     parser.add_argument("--album-theme", default=None, help="Album theme / musical brief")
@@ -921,13 +981,18 @@ def main():
         is_sample = args.duration <= 30
     mode = "samples" if is_sample else "full tracks"
 
-    # Which tracks get vocals
-    vocal_count = max(0, round(args.tracks * args.vocals_pct / 100))
+    # Strict VØIDRIDE vocal minimization policy: cap vocal-texture tracks at <= 1 per album
+    prof_vocal_cap = 1
+    if profile and isinstance(profile.get("vocal_policy"), dict):
+        prof_vocal_cap = int(profile["vocal_policy"].get("max_vocal_tracks_per_album", 1))
+    max_vocal_tracks = prof_vocal_cap if args.max_vocal_tracks is None else int(args.max_vocal_tracks)
+    max_vocal_tracks = max(0, min(1, max_vocal_tracks))
+
+    vocal_count = min(max_vocal_tracks, max(0, round(args.tracks * args.vocals_pct / 100)))
     vocal_positions = set()
     if vocal_count > 0:
-        step = args.tracks / vocal_count
-        for i in range(vocal_count):
-            vocal_positions.add(min(int(round(step * i + step / 2)), args.tracks - 1))
+        # Center on Track 3 (index 2) when 5 tracks
+        vocal_positions.add(min(2, max(0, args.tracks // 2)))
 
     # VØIDRIDE Cohesive Nocturnal Duration Architecture:
     # Tracks 1..(N-1) cruise at hypnotic ~3m38s-3m44s (216-224s -> $2.76 Venice <=240s bucket),
@@ -1032,6 +1097,31 @@ def main():
         except Exception:
             return {"ok": False, "total_usd": 0.0, "cost_per_track": next_cost, "completable_tracks": len(rem_durs)}
 
+    # Phase 0a: Main Production Research (Cumulative Song Catalog + HITL Lessons + Witch-House Bass Blueprint)
+    main_research_ctx = ""
+    if _cr is not None:
+        try:
+            grid_preview = derive_cohesive_album_grid(album_theme, args.tracks, sonic_dna=profile.get("sonic_dna") if profile else None)
+            main_res = _cr.run_main_production_research(
+                album_name=album_name,
+                album_theme=album_theme,
+                cover_visual=cover_visual,
+                track_names=track_names,
+                root_key=grid_preview[0]["root_key"],
+                target_bpm=grid_preview[0]["bpm"],
+                max_vocal_tracks=max_vocal_tracks,
+                save_path="/tmp/main_production_research.json",
+                use_llm=(not is_sample and bool(os.environ.get("VENICE_API_KEY"))),
+            )
+            main_research_ctx = main_res.get("prompt_context", "")
+            r_tot = main_res.get("totals", {})
+            log(
+                f"  🔬 Main Production Research complete: synthesized {r_tot.get('catalog_songs', 0)} prior songs, "
+                f"{r_tot.get('published_releases', 0)} published releases & HITL guardrails (vocal cap <= {max_vocal_tracks})"
+            )
+        except Exception as mr_err:
+            log(f"  ⚠️ Main production research warning: {mr_err}")
+
     # Single-Pass Album Showrunner: plan all tracks up front in 1 cohesive LLM call
     showrunner_plans = {}
     if not is_sample and (cover_visual or track_names or args.album_theme):
@@ -1043,6 +1133,8 @@ def main():
             total_tracks=args.tracks,
             track_durations=track_durations,
             sonic_dna=profile.get("sonic_dna") if profile else None,
+            max_vocal_tracks=max_vocal_tracks,
+            main_research_ctx=main_research_ctx,
         )
 
     for i in range(args.resume_tracks, args.tracks):
@@ -1077,7 +1169,12 @@ def main():
 
         locked_plan_file = None
         sr_plan = showrunner_plans.get(track_num)
-        if sr_plan and not has_vocals:
+        allow_vocal_texture = bool(
+            max_vocal_tracks >= 1 and ((sr_plan and sr_plan.get("allow_vocal_texture") is True) or has_vocals)
+        )
+        if sr_plan:
+            if allow_vocal_texture and not sr_plan.get("allow_vocal_texture"):
+                sr_plan["allow_vocal_texture"] = True
             variation = {
                 "direction": sr_plan.get("direction", f"Cohesive VØIDRIDE chapter plan for {current_title}"),
                 "rules": list(sr_plan.get("rules", [])),
@@ -1110,9 +1207,15 @@ def main():
             variation = dict(VARIATION_TEMPLATES[i % len(VARIATION_TEMPLATES)])
             variation["rules"] = list(variation.get("rules", []))
 
-        if has_vocals:
-            variation["direction"] += " (subtle vocal texture)"
-            variation["rules"].append("Subtle breathy female vocals as background texture only (~5% of mix)")
+        if allow_vocal_texture:
+            variation["direction"] += " (minimal recessed breath-pad texture)"
+            variation["rules"].append(
+                "Minimal wordless recessed ghostly breath pad buried deep in dark reverb (~5% of mix; never a foreground vocal instrument)"
+            )
+        else:
+            variation["rules"].append(
+                "100% pure synth & bass instrumental — strictly NO vocals, NO choir leads, NO vocal chops"
+            )
 
         # Enrich the brief with variation rules for this track
         enriched_brief = (
@@ -1134,7 +1237,10 @@ def main():
             "brief": args.brief,
             "previous_tracks": completed,
             "variation_rules": variation["rules"],
-            "stem_prompts": variation.get("stems", {})
+            "stem_prompts": variation.get("stems", {}),
+            "allow_vocal_texture": allow_vocal_texture,
+            "max_vocal_tracks": max_vocal_tracks,
+            "main_production_research": main_research_ctx,
         }
         ctx_file = f"/tmp/album_ctx_{track_num}.json"
         with open(ctx_file, "w") as f:
@@ -1217,8 +1323,8 @@ def main():
         if is_sample:
             cmd.append("--preview")
 
-        if has_vocals:
-            cmd.extend(["--lyrics", "[Verse]\nMmm ahh\n(breathy humming)"])
+        if allow_vocal_texture:
+            cmd.append("--allow-vocal-texture")
 
         env = os.environ.copy()
         env["ALBUM_CONTEXT_FILE"] = ctx_file

@@ -24,12 +24,12 @@ EXTRA_RULES = r"""7. **NEVER rename file extensions for Telegram** (.m3u8, .flac
     - Phase 5: Individual track covers & Venice 3000x3000 upscale.
     - Phase 6: Canonical release packaging (artwork & tags embedded directly into FLACs), review zip, and SoundCloud publishing gate with direct track & playlist receipts.
     When producing an album, ALWAYS propose concepts via `python3 /opt/data/scripts/propose_albums.py --force`, or if instructed to launch a proposal directly: `nohup /opt/hermes/.venv/bin/python3 -B /opt/data/scripts/album_pipeline.py --proposal-index N --mode full &`. NEVER run `produce-album.py` standalone for an album.
-19. **VØIDRIDE ARTIST IDENTITY & RECURSIVE SOUND DNA**:
-    - **Core Sound**: Heavy West Coast bass fused with melodic nightride vibes, dark trap, witch house, and cinematic nightride phonk.
-    - **Acoustic Engineering**: Dominant West Coast 808 sub-bass with aggressive pitch glide curves (60-120ms portamento slides), punchy acoustic-sampled transient kicks (sharp 100Hz attack, ducked under the 808), crisp snap snares with wide stereo throws, and melancholic nocturnal synth leads / detuned minor-pentatonic sine plucks.
-    - **Prompt Research & Composition**: Higher-quality Venice models (`llama-3.3-70b` / `deepseek-v4-flash`) conduct deep acoustic research on sub-bass synthesis and melodic nightride arrangements to engineer hard-hitting stem prompts.
-    - **Recursive Taste Memory**: Strictly preserve and honor the user's recursive taste profile in `taste_profile.json` (incorporating upvoted loved themes and avoiding downvoted themes).
-    - **Anti-Patterns**: NO four-on-the-floor, NO cheerful G-funk cliches, NO EDM festival drops, NO galloping beats, NO static loops, NO silence drops.
+19. **VØIDRIDE ARTIST IDENTITY & WITCH-HOUSE BASS DNA**:
+    - **Core Sound**: Dark Witch-House Bass Music fused with heavy West Coast / California 808 sub-bass glides, occult nightride synthesis, and industrial witch-house atmosphere (touchstones: Salem, Crim3s, Sidewalks and Skeletons, Clams Casino, Lorn, SpaceGhostPurrp, DJ Smokey, Soudiere, Eprom, G Jones).
+    - **Acoustic Engineering**: Predatory West Coast 808 sub-bass (`32–65 Hz`, `75–130 ms` portamento slides), coiling detuned Reese bass undertows (`75–180 Hz`), detuned analog Hoover & supersaw witch-house leads, tape-warped dark minor synth strings, haunted cold FM bell / sine plucks, and dragged half-time ritual snares with cavernous gated plate reverb.
+    - **Strict Vocal Minimization (`<= 1` Track / Album)**: Vocals are NEVER a foreground lead instrument (`vocal_policy.max_vocal_tracks_per_album = 1`). At least 4 of 5 tracks on every album MUST be 100% pure synth & bass instrumentals (zero vocals/choir/chops; Demucs `vocals` stem suppressed to `0.06x` / `-24 dB`). At most 1 track per album (Track 3 centerpiece ONLY, if chosen) may weave a recessed, wordless, low-passed (`2.6 kHz`) ghostly breath pad (`<= 0.28x`).
+    - **Cumulative Catalog & HITL Research (`catalog_research.py`)**: Both Initial Proposal Research (`propose_albums.py`) and Main Production Research (`produce-album.py` / `master-producer.py`) synthesize the cumulative sum of all `418+` previous VØIDRIDE songs, SoundCloud-published releases, and human-in-the-loop approvals/redos (`taste_profile.json` `hitl_song_feedback`).
+    - **Anti-Patterns**: NO foreground vocals or choir leads, NO vocal chops on instrumental tracks, NO four-on-the-floor, NO cheerful G-funk cliches, NO EDM festival drops, NO galloping beats, NO static loops, NO silence drops.
 20. **ALWAYS SEND TELEGRAM NOTIFICATION ON UPDATES & WORKFLOW CHANGES**: Every time system updates, profile adjustments, code fixes, or pipeline configurations are performed, ALWAYS send a concise status update notification directly to the user's Telegram chat using `/opt/data/scripts/send_agent_notification.py --title "..." --body "..."`. Keep updates simple, clear, and informative.
 21. **RESILIENT WORKFLOW & PIPELINE INTEGRITY**:
     - **Zero-Track Pipeline Gate**: NEVER advance pipeline phases (DAW mastering, song review, artwork generation, release packaging) if track count is 0 or any required stem failed. NEVER package or share an archive containing 0 tracks.
@@ -58,6 +58,9 @@ EXTRA_RULES = r"""7. **NEVER rename file extensions for Telegram** (.m3u8, .flac
     - **Album-Cohesive Luminous Neon Typography (`WCAG Y >= 0.45`)**: `overlay-title.py` locks all 6 covers on an album to the Album Cover's 2–3 hue neon palette family (`--album` / `--album-anchor` -> `.cover_palettes.json` `_album_family`), enforces `WCAG relative_luminance >= 0.45` on every gradient stop (lifting dark ultramarine/indigo into luminous electric ice-blue/orchid), raises glyph interior opacity (`>= 0.54`), and adds an adaptive bottom readability scrim.
     - **Unified Safe Cover Redo (NEVER Kill Active Pipeline)**: NEVER kill `album_pipeline.py` or call `gen_artwork.py` ad-hoc to redo an album/track cover! Always run `/opt/hermes/.venv/bin/python3 /opt/data/scripts/album_pipeline.py --redo-cover <album|all|1..5> [--redo-cover-feedback "..."]` (which safely signals `/tmp/pipeline_flags/art_redo_<N>` if a pipeline is active, or runs the Showrunner-locked 3000x3000 + cohesive overlay pipeline if idle).
     - **Strict 3000x3000 RGB `.jpg` (`<= 8 MB`) Release Gate**: `discover_existing_album_production()` verifies `>= 2800x2800` dimensions before treating covers as Phase-6-ready, and `assemble_release()` exports uniform `3000x3000` RGB `.jpg` (`<= 8 MB`) covers with canonical `sanitize_filename()` underscore paths and zero `.png` duplicates.
+27. **WITCH-HOUSE BASS ANCHOR, <=1 VOCAL TRACK CAP & CUMULATIVE HITL CATALOG RESEARCH**:
+    - **Two-Stage Cumulative Research (`catalog_research.py`)**: Every proposal batch (`propose_albums.py` -> `run_initial_proposal_research`) and every album/track production run (`produce-album.py` & `master-producer.py` -> `run_main_production_research`) analyzes the cumulative sum of all `418+` previous songs, `28+` releases, and human-in-the-loop approvals/redos (`record_hitl_feedback` in `album_pipeline.py`).
+    - **Hard `<= 1` Vocal Track Cap**: `produce-album.py` enforces `--max-vocal-tracks 1` and `enforce_album_vocal_cap()`, scrubbing all vocal/choir/chop terms on `>= 4/5` pure-instrumental tracks while `master-producer.py` suppresses Demucs `vocals` to `0.06x` (`-24 dB`) on pure-instrumental tracks and caps `--allow-vocal-texture` at `0.28x` (`2.6 kHz` LPF) on at most 1 track per album.
 """
 
 FILE_DELIVERY_BLOCK = """
@@ -102,6 +105,7 @@ if (
     or "WEEKLY VENICE MODEL SCOUT" not in content
     or "COHESIVE ALBUM COVER ART" not in content
     or "4-TIER DYNAMIC STEM SPACING & NATURAL FADE-OUT" not in content
+    or "WITCH-HOUSE BASS ANCHOR" not in content
 ):
     if "7. **NEVER rename file extensions" in content:
         start_r = content.find("7. **NEVER rename file extensions")
