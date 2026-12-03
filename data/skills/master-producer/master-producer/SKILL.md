@@ -31,9 +31,15 @@ python3 /opt/data/skills/master-producer/master-producer/scripts/produce-album.p
   --tracks 5 \
   --duration 220 \
   --closer-duration 236 \
+  --max-vocal-tracks 1 \
   --quality hyperspatial \
   [--vocals-pct 0]
 ```
+
+## 🔮 Witch-House Bass DNA, Vocal Cap (`<= 1` Track/Album) & Cumulative HITL Research
+- **Witch-House Bass Synthesis**: Anchored on predatory West Coast 808 portamento sub glides (`32–65 Hz`), coiling detuned Reese bass (`75–180 Hz`), detuned analog Hoover & supersaw witch-house leads, tape-warped dark minor synth strings, and dragged half-time ritual snares with cavernous gated plate reverb.
+- **Strict Vocal Minimization (`--max-vocal-tracks 1` / `--allow-vocal-texture`)**: At least 4 of 5 tracks on every album are 100% pure synth & bass instrumentals (zero vocals/choir/chops in prompts + Demucs `vocals` stem attenuated to `0.06x` / `-24 dB`). At most 1 track per album (Track 3 centerpiece ONLY, if chosen) may weave a `2.6 kHz` low-passed wordless breath pad capped at `0.28x` (`-11 dB`), never a foreground vocal instrument.
+- **Two-Stage Cumulative Catalog + HITL Research (`catalog_research.py`)**: Synthesizes all `418+` historical songs, SoundCloud-published releases, and human-in-the-loop approvals/redos (`taste_profile.json` `hitl_song_feedback`) during both Initial Proposal Research (`propose_albums.py`) and Main Production Research (`produce-album.py` & `master-producer.py`).
 
 **IMPORTANT RULES:**
 1. Use `terminal` tool, NOT `process` — this is a long-running multi-step pipeline

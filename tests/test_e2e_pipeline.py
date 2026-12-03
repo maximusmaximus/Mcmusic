@@ -213,6 +213,44 @@ class _StrictVeniceMockHandler(BaseHTTPRequestHandler):
                     "camera_treatment": "Photorealistic ARRI Alexa 65 35mm anamorphic cinema frame",
                     "tracks": vis_tracks,
                 })
+            elif "Executive A&R Researcher" in sys_msg or "Lead Witch-House Bass Sound Designer" in sys_msg:
+                content = (
+                    "- Center every chapter on predatory 808 portamento sub glides (80-115 ms) coiled with detuned Reese bass.\n"
+                    "- Drive melodic identity with detuned analog Hoover & tape-warped occult minor synths over dragged gated ritual snares.\n"
+                    "- Enforce pure synth & bass instrumentals across >= 4/5 tracks and cap recessed breath pad to <= 1 track."
+                )
+            elif "Album Showrunner for VØIDRIDE" in sys_msg:
+                # Intentional stress test: LLM tries to request allow_vocal_texture=true & choir/vocal chops on 4 tracks;
+                # plan_album_showrunner + enforce_album_vocal_cap must clamp to <= 1 track (Track 3) and scrub Tracks 1, 2, 4, 5!
+                sr_tracks = []
+                for idx_sr, t_name in enumerate(["OBSIDIAN GATE", "REESE COIL", "HOOVER CRYPT", "SHADOW SLUICE", "SUB HORIZON"], 1):
+                    sr_tracks.append({
+                        "track_number": idx_sr,
+                        "title": t_name,
+                        "genre": "witch-house bass / dark west coast 808",
+                        "bpm": 134 + (idx_sr % 3) * 2,
+                        "key": "Cm" if idx_sr != 4 else "Fm",
+                        "allow_vocal_texture": True,
+                        "direction": f"Chapter {idx_sr} Witch-House Bass nocturnal descent",
+                        "rules": ["Predatory 808 glide", "Detuned Hoover lead"],
+                        "main_prompt": (
+                            f"Dark Witch-House Bass Music fused with California bass and heavy West Coast 808 sub-bass at {134 + (idx_sr % 3) * 2} BPM in {'Cm' if idx_sr != 4 else 'Fm'} — "
+                            "massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, coiling Reese bass, "
+                            "detuned analog Hoover and supersaw leads, pitched-down spectral witch house choir pads, and chopped vocal chops over dragged half-time ritual snares "
+                            "in cavernous gated plate reverb. Concludes with a natural gradual nocturnal fade-out. NO silence drops."
+                        ),
+                        "texture_prompt": "Dark witch house spectral choir pad and vocal chops in Cm at 136 BPM, supporting layer, no drums.",
+                        "atmosphere_prompt": "Deep cavernous cyber-noir sub-bass ambient drone in Cm at 136 BPM, no drums, no melody.",
+                        "foley_prompt": "Warm low-passed cyber-noir rain-slicked vault air drenched in dark velvet reverb.",
+                    })
+                content = json.dumps({
+                    "album_sonic_palette": {
+                        "signature_808_glide": "Predatory 95ms portamento 808 + coiling Reese",
+                        "recurring_lead_motifs": "Detuned analog Hoover & tape-warped minor synth strings",
+                        "witch_house_pad_and_space": "Cavernous gated plate reverb",
+                    },
+                    "tracks": sr_tracks,
+                })
             elif "Type: Single Track Cover" in user_msg or "Type: Album Cover" in user_msg:
                 content = (
                     "Photorealistic 35mm anamorphic cinema frame inside the flooded brutalist subterranean server vault, "
@@ -725,6 +763,169 @@ class TestHermeticE2EPipeline(unittest.TestCase):
                 with Image.open(jp) as im:
                     self.assertEqual(im.size, (3000, 3000), f"{jf} was {im.size} instead of (3000, 3000)")
                     self.assertEqual(im.mode, "RGB")
+        finally:
+            for k, v in old_env.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_07_cumulative_hitl_research_and_single_track_vocal_cap_e2e(self):
+        """E2E: Cumulative song catalog + HITL feedback drives Initial & Main Research and enforces <=1 vocal track cap."""
+        tmp = Path(tempfile.mkdtemp(prefix="e2e_hitl_vocal_cap_"))
+        old_env = {k: os.environ.get(k) for k in ("VOIDRIDE_DATA_ROOT", "VENICE_API_BASE", "VENICE_API_KEY")}
+        try:
+            data_root = tmp / "data"
+            prof_dir = data_root / "music" / "profiles" / "vidride"
+            rel_pub_dir = data_root / "music" / "releases" / "titan-trench"
+            rel_draft_dir = data_root / "music" / "releases" / "draft-test"
+            prop_dir = data_root / "music" / "proposals"
+            for d in (prof_dir, rel_pub_dir, rel_draft_dir, prop_dir):
+                d.mkdir(parents=True, exist_ok=True)
+
+            # Seed profile with 6 historical songs (mix of witch-house winners + recent vocal-leaking generic tracks)
+            seeded_catalog = [
+                {
+                    "title": "ABYSSAL HOOVER",
+                    "file": "/opt/data/music/productions/titan-trench/01.wav",
+                    "plan": {
+                        "genre": "industrial witch house / west coast 808",
+                        "bpm": 138,
+                        "key": "Fm",
+                        "stems": {"main": {"prompt": "Dark witch house Hoover lead and 808 sub glide in Fm at 138 BPM."}},
+                    },
+                },
+                {
+                    "title": "PRESSURE HULL",
+                    "file": "/opt/data/music/productions/titan-trench/02.wav",
+                    "plan": {
+                        "genre": "witch house bass / reese 808",
+                        "bpm": 140,
+                        "key": "Fm",
+                        "stems": {"main": {"prompt": "Witch-house bass and coiling Reese sub in Fm at 140 BPM."}},
+                    },
+                },
+            ]
+            for j in range(4):
+                seeded_catalog.append({
+                    "title": f"GENERIC DRIFT {j + 1}",
+                    "file": f"/opt/data/music/productions/draft-test/0{j + 1}.wav",
+                    "plan": {
+                        "genre": "melodic nightride trap",
+                        "bpm": 132,
+                        "key": "Dm",
+                        "stems": {"main": {"prompt": "Melodic trap with choir pads and vocal chops and singing."}},
+                    },
+                })
+
+            base_prof = json.loads((REPO_ROOT / "data" / "music" / "profiles" / "vidride" / "profile.json").read_text(encoding="utf-8"))
+            base_prof["catalog"] = seeded_catalog
+            (prof_dir / "profile.json").write_text(json.dumps(base_prof, indent=2), encoding="utf-8")
+
+            # Seed 1 published SoundCloud release & 1 unpublished draft release
+            (rel_pub_dir / "release.json").write_text(
+                json.dumps({
+                    "album": "TITAN TRENCH",
+                    "genre": "industrial witch house / dark 808 bass",
+                    "status": "published",
+                    "tracks": ["ABYSSAL HOOVER", "PRESSURE HULL"],
+                    "soundcloud": {"playlist_id": 999111, "track_ids": [101, 102]},
+                }),
+                encoding="utf-8",
+            )
+            (rel_draft_dir / "release.json").write_text(
+                json.dumps({"album": "DRAFT TEST", "genre": "melodic trap", "status": "draft", "tracks": ["GENERIC DRIFT 1"]}),
+                encoding="utf-8",
+            )
+
+            os.environ["VOIDRIDE_DATA_ROOT"] = str(data_root)
+            os.environ["VENICE_API_BASE"] = self.api_base
+            os.environ["VENICE_API_KEY"] = "test-mock-key"
+
+            cr = _load_module("catalog_research_e2e", SCRIPTS_DIR / "catalog_research.py")
+
+            # 1. Record HITL feedback events (track redo + song approval + SoundCloud publish)
+            cr.record_hitl_feedback(
+                "track_redo",
+                album="DRAFT TEST",
+                track_num=2,
+                track_title="GENERIC DRIFT 2",
+                subgenre="melodic trap",
+                directive="Clean minimal witch-house instrumental, zero vocal chops, heavier 808 glide",
+                data_root=str(data_root),
+            )
+            cr.record_hitl_feedback(
+                "songs_approved",
+                album="TITAN TRENCH",
+                subgenre="industrial witch house / dark 808 bass",
+                bpm="136-142",
+                key="Fm",
+                tracks=["ABYSSAL HOOVER", "PRESSURE HULL"],
+                data_root=str(data_root),
+            )
+            cr.record_hitl_feedback(
+                "album_published",
+                album="TITAN TRENCH",
+                subgenre="industrial witch house / dark 808 bass",
+                bpm="136-142",
+                key="Fm",
+                tracks=["ABYSSAL HOOVER", "PRESSURE HULL"],
+                soundcloud_url="https://soundcloud.com/ridethevoid/sets/titan-trench",
+                data_root=str(data_root),
+            )
+
+            # 2. Initial Proposal Research synthesizes cumulative songs + published winners + HITL redo lessons
+            init_res = cr.run_initial_proposal_research(
+                seed_themes=["subterranean hydro-vault"],
+                data_root=str(data_root),
+                use_llm=True,
+            )
+            self.assertEqual(init_res["digest"]["totals"]["catalog_songs"], 6)
+            self.assertEqual(init_res["digest"]["totals"]["tier_a_approved_songs"], 2)
+            self.assertIn("zero vocal chops", init_res["prompt_context"].lower())
+            self.assertTrue((prop_dir / "latest_catalog_research.json").exists())
+
+            # 3. Main Production Research generates actionable Witch-House Bass blueprint
+            main_res_file = tmp / "main_production_research.json"
+            main_res = cr.run_main_production_research(
+                album_name="OBSIDIAN CRYPT",
+                album_theme="OBSIDIAN CRYPT - witch-house bass / dark west coast 808. 134-140 BPM, Cm.",
+                cover_visual="Flooded basalt vault lit by cold violet-cyan arcs",
+                track_names=["OBSIDIAN GATE", "REESE COIL", "HOOVER CRYPT", "SHADOW SLUICE", "SUB HORIZON"],
+                root_key="Cm",
+                target_bpm=136,
+                max_vocal_tracks=1,
+                data_root=str(data_root),
+                save_path=str(main_res_file),
+                use_llm=True,
+            )
+            self.assertTrue(main_res_file.exists())
+            self.assertIn("ABYSSAL HOOVER", main_res["prompt_context"])
+            self.assertTrue(len(main_res["llm_production_notes"]) > 30)
+
+            # 4. Showrunner E2E: mock LLM asks for choir/vocals on all 5 tracks -> clamped to <=1 track (Track 3 ONLY)!
+            pa_path = REPO_ROOT / "data" / "skills" / "master-producer" / "master-producer" / "scripts" / "produce-album.py"
+            pa_mod = _load_module("produce_album_vocal_e2e", pa_path)
+            plans = pa_mod.plan_album_showrunner(
+                album_name="OBSIDIAN CRYPT",
+                album_theme="OBSIDIAN CRYPT - witch-house bass / dark west coast 808. 134-140 BPM, Cm.",
+                cover_visual="Flooded basalt vault lit by cold violet-cyan arcs",
+                track_names=["OBSIDIAN GATE", "REESE COIL", "HOOVER CRYPT", "SHADOW SLUICE", "SUB HORIZON"],
+                total_tracks=5,
+                track_durations=[220, 224, 218, 216, 236],
+                sonic_dna=base_prof["sonic_dna"],
+                max_vocal_tracks=1,
+                main_research_ctx=main_res["prompt_context"],
+            )
+            self.assertEqual(len(plans), 5)
+            vocal_tracks = [num for num, pl in plans.items() if pl.get("allow_vocal_texture")]
+            self.assertEqual(vocal_tracks, [3], f"Strictly Track 3 (<=1 track) may allow recessed breath texture, got: {vocal_tracks}")
+            for num in (1, 2, 4, 5):
+                mp_txt = plans[num]["stems"]["main"]["prompt"]
+                tx_txt = plans[num]["stems"]["texture"]["prompt"]
+                self.assertFalse(cr.contains_unscrubbed_vocal_terms(mp_txt), f"Track {num} main leaked vocals: {mp_txt}")
+                self.assertFalse(cr.contains_unscrubbed_vocal_terms(tx_txt), f"Track {num} texture leaked vocals: {tx_txt}")
         finally:
             for k, v in old_env.items():
                 if v is None:

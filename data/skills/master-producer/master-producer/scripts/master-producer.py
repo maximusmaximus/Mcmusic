@@ -35,6 +35,10 @@ try:
     import model_registry as _mr
 except Exception:
     _mr = None
+try:
+    import catalog_research as _cr
+except Exception:
+    _cr = None
 _MAIN_MUSIC_MODEL = _mr.get_primary_model("music.main_instrumental", "elevenlabs-music") if _mr else "elevenlabs-music"
 _DARK_TEXTURE_MODEL = _mr.get_primary_model("music.dark_texture", "stable-audio-25") if _mr else "stable-audio-25"
 _FOLEY_SFX_MODEL = _mr.get_primary_model("audio.sfx_foley", "elevenlabs-sound-effects-v2") if _mr else "elevenlabs-sound-effects-v2"
@@ -216,7 +220,7 @@ STEM_CONFIG = {
     "texture": {
         "model": _DARK_TEXTURE_MODEL,
         "fallback_model": "demucs-harmonic-synth",
-        "prompt_template": "Dark witch house spectral choir pad and detuned analog harmonic haze for: {prompt}. Supporting nocturnal layer, no drums",
+        "prompt_template": "Dark witch-house detuned analog Hoover and tape-warped minor synth pad haze for: {prompt}. Supporting nocturnal layer, strictly no vocals or choir, no drums",
         "duration_override": None,
         "mix_volume": 0.34,  # Tier 2: Foreground witch-house harmonic counter-layer (~ -7.5 dB below main)
         "pan": 0.0,          # Wide M/S halo
@@ -777,7 +781,35 @@ def creative_director(user_prompt, quality_tier, duration, lyrics=None, profile=
         if variation_rules:
             album_instructions += f"\nSpecific variation for this track: {'; '.join(variation_rules)}\n"
 
-    system_prompt = f"""You are an expert music producer and creative director for VØIDRIDE.
+    allow_vocal_tex_cd = bool(lyrics or (album_context and album_context.get("allow_vocal_texture")))
+    main_res_ctx = str((album_context or {}).get("main_production_research") or "").strip()
+    if not main_res_ctx and _cr is not None:
+        try:
+            _mr_obj = _cr.run_main_production_research(
+                album_name=str((album_context or {}).get("album_name") or title or "VØIDRIDE SINGLE"),
+                album_theme=str((album_context or {}).get("album_theme") or user_prompt),
+                cover_visual=str((album_context or {}).get("cover_visual") or ""),
+                track_names=[title] if title else None,
+                max_vocal_tracks=(1 if allow_vocal_tex_cd else 0),
+                use_llm=False,
+            )
+            main_res_ctx = _mr_obj.get("prompt_context", "")
+        except Exception:
+            main_res_ctx = ""
+    if main_res_ctx:
+        album_instructions += f"\n\nMAIN PRODUCTION RESEARCH (CUMULATIVE SONG CATALOG + HITL GUARDRAILS):\n{main_res_ctx}\n"
+
+    vocal_rule_cd = (
+        "Minimal wordless recessed ghostly breath pad buried deep in dark reverb allowed (~5% of mix; NEVER foreground singing or lyrics)."
+        if (allow_vocal_tex_cd and not lyrics)
+        else (
+            "Explicit vocal lyrics requested — support vocal stem cleanly."
+            if lyrics
+            else "100% PURE SYNTH & BASS INSTRUMENTAL — strictly NO vocals, NO choir pads, NO singing, NO vocal chops."
+        )
+    )
+
+    system_prompt = f"""You are an expert Witch-House Bass music producer and creative director for VØIDRIDE.
 {memory_context}
 {album_instructions}
 Given a song request, produce a STRUCTURED PRODUCTION PLAN as valid JSON.
@@ -788,17 +820,19 @@ AVAILABLE AUDIO MODELS (you MUST select from these):
 STEMS TO PRODUCE: {json.dumps(stems_needed)}
 DURATION: {duration} seconds
 HAS LYRICS: {has_lyrics}
+VOCAL POLICY FOR THIS TRACK: {vocal_rule_cd}
 
 CRITICAL RULES:
 1. Each stem gets its OWN prompt, tailored to that model's max_prompt length
-2. Main stem prompt ("{_MAIN_MUSIC_MODEL}", 110-185 words continuous dark prose): MUST start with exact subgenre, BPM (122-146), dark minor key (Cm/Dm/Fm/Ebm), and the VØIDRIDE anchor:
-   "California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento..."
-   - Describe continuous centered 808 sub glides, coiling Reese undertones, punchy acoustic-sampled kicks, crisp metallic snap snares, rolling syncopated hi-hats, detuned analog brass/sine motifs, spectral witch-house choir pads, and 3D binaural delay throws, with clear dynamic breathing space between the sub-bass, crisp percussion, foreground lead motif, and wide background pads.
-   - NATURAL OUTRO FADE-OUT (MANDATORY): End the final 8 bars with a smooth, natural nocturnal fade-out — percussion gradually strips back while the 808 sub sustains a final slow portamento decay and detuned synth/witch-house reverb tails dissolve smoothly into silence (NEVER end abruptly mid-bar).
+2. Main stem prompt ("{_MAIN_MUSIC_MODEL}", 110-185 words continuous dark prose): MUST start with exact subgenre, BPM (122-148), dark minor key (Cm/Dm/Fm/Ebm), and the VØIDRIDE Witch-House Bass anchor:
+   "Dark Witch-House Bass Music fused with California bass and heavy West Coast 808 sub-bass — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento..."
+   - Describe continuous centered 808 sub glides, coiling detuned Reese undertows, punchy acoustic-sampled kicks, dragged half-time ritual snares with cavernous gated plate reverb, rolling syncopated hi-hats, detuned analog Hoover & supersaw witch-house leads, tape-warped dark minor synth strings, haunted cold FM bell / sine plucks, and 3D binaural delay throws, with clear dynamic breathing space between the sub-bass, crisp percussion, foreground witch-house synth lead, and wide background pads.
+   - STRICT VOCAL MINIMIZATION: Follow `VOCAL POLICY FOR THIS TRACK` above — never write foreground vocals, choir leads, or vocal chops on instrumental tracks.
+   - NATURAL OUTRO FADE-OUT (MANDATORY): End the final 8 bars with a smooth, natural nocturnal fade-out — percussion gradually strips back while the 808 sub sustains a final slow portamento decay and detuned witch-house synth reverb tails dissolve smoothly into silence (NEVER end abruptly mid-bar).
    - STRICTLY FORBIDDEN: NEVER use bracketed timestamps like [0:00-0:14], NEVER ask for mid-track silence drops or bass dropouts, and NEVER use commercial pop/EDM clichés ("earworm", "octave-lifted Climax Drop 2", "moment of silence").
 3. Dark harmonic & atmospheric beds (texture, atmosphere): Set model to "{_DARK_TEXTURE_MODEL}" (<440 chars) in the exact track key and BPM:
-   - texture: dark witch-house spectral choir pad & detuned analog harmonic haze (supporting layer, no drums)
-   - atmosphere: deep cavernous cyber-noir sub drone & nocturnal mist reflection wash (no drums, no melody)
+   - texture: dark witch-house detuned analog Hoover & tape-warped minor synth pad haze (supporting layer, no vocals, no choir, no drums)
+   - atmosphere: deep cavernous cyber-noir sub drone & nocturnal mist reflection wash (no drums, no melody, no vocals)
 4. Spatial 3D reflection stem (spatial): Set model to "demucs-harmonic-synth" (<360 chars) in the exact track key and BPM.
 5. Curated smooth transition SFX (accent, riser): Set model to "voidride-sfx-vault" with velvet-smooth, warm low-passed descriptions (<260 chars).
 6. Bespoke foley stem: Set model to "{_FOLEY_SFX_MODEL}" (<420 chars) — subtle, warm low-passed cyber-noir ambient texture inspired by the album cover scene and track title (smooth, NO harsh clanks/clicks).
@@ -820,23 +854,23 @@ CRITICAL RULES:
 OUTPUT VALID JSON (no markdown, no code fences):
 {{
   "title": "UNIQUE CREATIVE NAME",
-  "genre": "dark nightride trap / witch house / hyperspatial California bass",
-  "bpm": 134,
-  "key": "Cm",
-  "energy": "description of nocturnal cruising atmosphere and 808 glide character — NOT a placeholder",
+  "genre": "witch-house bass / dark west coast 808",
+  "bpm": 136,
+  "key": "Fm",
+  "energy": "description of nocturnal Witch-House Bass atmosphere and 808 glide character — NOT a placeholder",
   "stems": {{
     "main": {{
       "model": "{_MAIN_MUSIC_MODEL}",
-      "prompt": "Continuous 110-185 word dark VØIDRIDE prose prompt starting with subgenre, BPM, key, and California bass / heavy West Coast 808 sub-bass dominance, witch-house choir haze, and nocturnal cruising momentum. NO bracketed timestamps, NO silence drops.",
+      "prompt": "Continuous 110-185 word dark VØIDRIDE Witch-House Bass prose prompt starting with subgenre, BPM, key, predatory West Coast 808 sub-bass glides, coiling Reese bass, detuned analog Hoover & tape-warped minor synths, dragged gated ritual snares, pure synth & bass instrumental focus, and natural gradual fade-out. NO timestamps, NO silence drops, NO vocals or choir.",
       "instrumental": true
     }},
     "texture": {{
       "model": "{_DARK_TEXTURE_MODEL}",
-      "prompt": "Dark witch house spectral choir pad and detuned analog harmonic haze in Cm at 134 BPM, supporting nocturnal layer, no drums."
+      "prompt": "Dark witch-house detuned analog Hoover and tape-warped minor synth pad haze in Fm at 136 BPM, supporting nocturnal layer, no vocals, no drums."
     }},
     "atmosphere": {{
       "model": "{_DARK_TEXTURE_MODEL}",
-      "prompt": "Deep cavernous cyber-noir sub-bass ambient drone and rain-slicked reflection haze in Cm at 134 BPM, no drums, no melody."
+      "prompt": "Deep cavernous cyber-noir sub-bass ambient drone and rain-slicked reflection haze in Fm at 136 BPM, no drums, no melody, no vocals."
     }},
     "foley": {{
       "model": "{_FOLEY_SFX_MODEL}",
@@ -2064,7 +2098,7 @@ def validate_voidride_main_stem(filepath, requested_duration):
 
 
 # ─── 4-Stem Separation, Stutter Slicer & Ear-Candy Bus (Pillars 1 & 4) ──
-def separate_stems(input_path, output_dir):
+def separate_stems(input_path, output_dir, allow_vocal_texture=False):
     """Use Demucs htdemucs to separate main track into 4 stems (drums, bass, other, vocals) + synthesized no_drums."""
     demucs_out = os.path.join(output_dir, "demucs")
     os.makedirs(demucs_out, exist_ok=True)
@@ -2094,19 +2128,22 @@ def separate_stems(input_path, output_dir):
                 name = os.path.splitext(stem_file)[0]
                 separated[name] = os.path.join(stems_path, stem_file)
 
-        # Synthesize no_drums.wav from bass + other + vocals so breakdown generators have a drumless stem
+        # Synthesize no_drums.wav from bass + other (+ strictly attenuated vocals so AI vocal hallucinations never bleed into B-section!)
         if "no_drums" not in separated and all(k in separated for k in ("bass", "other")):
             try:
                 import numpy as np
                 from pedalboard.io import AudioFile
                 sum_audio = None
                 sr_nd = 44100
+                voc_gain_nd = 0.28 if allow_vocal_texture else 0.06
                 for k in ("bass", "other", "vocals"):
                     p = separated.get(k)
                     if p and os.path.isfile(p):
                         with AudioFile(p) as f:
                             sr_nd = f.samplerate
                             a = f.read(f.frames)
+                        if k == "vocals":
+                            a = a * voc_gain_nd
                         sum_audio = a if sum_audio is None else (sum_audio[:, :min(sum_audio.shape[1], a.shape[1])] + a[:, :min(sum_audio.shape[1], a.shape[1])])
                 if sum_audio is not None:
                     no_drums_path = os.path.join(stems_path, "no_drums.wav")
@@ -2337,10 +2374,22 @@ def detect_transition_grid(main_path, bpm=132, duration=None):
     return grid
 
 
-def sculpt_main_with_demucs(main_path, separated_stems, grid, output_dir):
+def sculpt_main_with_demucs(
+    main_path,
+    separated_stems,
+    grid,
+    output_dir,
+    allow_vocal_texture=False,
+    explicit_lyrics=False,
+):
     """Pillar 4: Use 4-stem Demucs separation to sculpt authentic dark VØIDRIDE nocturnal dynamics
-    while strictly preserving continuous California 808 sub-bass authority:
-      1. Breakdown Nocturnal Pocket: Smoothly attenuate drums to 0.42x (-7.5 dB) so witch-house choir pads
+    while strictly preserving continuous California 808 sub-bass authority AND enforcing VØIDRIDE vocal minimization:
+      0a. Acoustic Vocal Policy Enforcement:
+          - Pure instrumental tracks (`allow_vocal_texture=False`, >= 4/5 tracks/album): attenuate Demucs `vocals`
+            to `0.06x` (`-24.4 dB`) so AI-hallucinated singing/choir leads are suppressed out of the mix.
+          - Single optional breath-pad track (`allow_vocal_texture=True`, <= 1 track/album): low-pass `vocals` at
+            `2600 Hz` and attenuate to `0.28x` (`-11.1 dB`) so it sits strictly as a distant atmospheric pad.
+      1. Breakdown Nocturnal Pocket: Smoothly attenuate drums to 0.42x (-7.5 dB) so witch-house synth pads
          and cavernous atmosphere bloom, while warming 808 sub-bass to 1.08x (+0.65 dB) so low-end never deflates.
       2. Velvet Pre-Drop Dub-Echo Swell & Gentle Micro-Breath: Subtle half-beat breath (0.84x drums, 0.92x bass —
          never a silence drop!) with warm band-passed dub-echo reflection before Drop 1 and Drop 2.
@@ -2387,6 +2436,18 @@ def sculpt_main_with_demucs(main_path, separated_stems, grid, output_dir):
             other = sosfilt(sos_hp_other, other, axis=1)
             sos_mud_bass = butter(2, [230, 350], btype="bandpass", fs=sr, output="sos")
             bass = bass - 0.18 * sosfilt(sos_mud_bass, bass, axis=1)
+
+        # 0a. VØIDRIDE Acoustic Vocal Minimization on Demucs 'vocals' Stem:
+        if not explicit_lyrics:
+            if allow_vocal_texture:
+                if sr >= 16000:
+                    sos_lp_voc = butter(2, 2600, btype="lowpass", fs=sr, output="sos")
+                    vocals = sosfilt(sos_lp_voc, vocals, axis=1)
+                vocals = vocals * 0.28
+                log("  🌫️ Vocal minimization: low-passed Demucs vocals at 2.6 kHz & recessed to 0.28x (-11 dB breath-pad cap)")
+            else:
+                vocals = vocals * 0.06
+                log("  🔇 Pure-instrumental vocal guard: suppressed Demucs vocals stem to 0.06x (-24 dB)")
 
         # 1. Breakdown Nocturnal Pocket (breakdown + 1 bar -> drop_2 - 1 bar):
         # Smoothly recess drums to 0.42x while keeping 808 sub-bass warm and dominant (1.08x)
@@ -4072,6 +4133,8 @@ def main():
     parser.add_argument("--genre", default=None, help="Genre for metadata")
     parser.add_argument("--track-number", type=int, default=None, help="Track number for metadata")
     parser.add_argument("--total-tracks", type=int, default=None, help="Total track count for metadata")
+    parser.add_argument("--allow-vocal-texture", action="store_true", default=False,
+                        help="Permit minimal recessed wordless breath texture (<=0.28x) on this track (strictly <=1 track/album)")
 
     args = parser.parse_args()
 
@@ -4185,12 +4248,12 @@ def main():
                     if ms == "texture":
                         production_plan["stems"][ms] = {
                             "model": _DARK_TEXTURE_MODEL,
-                            "prompt": f"Dark witch house spectral choir pad and detuned analog harmonic haze in {plan_key_fill} at {plan_bpm_fill} BPM for {plan_title_fill}. Supporting layer, no drums.",
+                            "prompt": f"Dark witch-house detuned analog Hoover and tape-warped minor synth pad haze in {plan_key_fill} at {plan_bpm_fill} BPM for {plan_title_fill}. Supporting layer, no vocals, no drums.",
                         }
                     elif ms == "atmosphere":
                         production_plan["stems"][ms] = {
                             "model": _DARK_TEXTURE_MODEL,
-                            "prompt": f"Deep cavernous cyber-noir sub-bass ambient drone and rain-slicked reflection haze in {plan_key_fill} at {plan_bpm_fill} BPM for {plan_title_fill}. No drums, no melody.",
+                            "prompt": f"Deep cavernous cyber-noir sub-bass ambient drone and rain-slicked reflection haze in {plan_key_fill} at {plan_bpm_fill} BPM for {plan_title_fill}. No drums, no melody, no vocals.",
                         }
                     elif ms == "spatial":
                         production_plan["stems"][ms] = {
@@ -4217,6 +4280,12 @@ def main():
         log("")
 
     elif args.director or (not args.research and not args.compose):
+        if args.research:
+            log("")
+            log("PHASE 0a: GENRE & CATALOG RESEARCH")
+            log("-" * 60)
+            telegram_notify("🔍 *Researching Witch-House Bass & cumulative song catalog...*")
+            args.prompt = research_genre(args.prompt, profile=active_profile)
         log("")
         log("PHASE 0: CREATIVE DIRECTOR")
         log("-" * 60)
@@ -4279,6 +4348,25 @@ def main():
             telegram_notify("🧠 *Composing production brief...*")
             args.prompt = compose_prompt(args.prompt, profile=active_profile)
             log("")
+
+    explicit_lyrics = bool(args.lyrics and str(args.lyrics).strip())
+    allow_vocal_texture = bool(
+        explicit_lyrics
+        or args.allow_vocal_texture
+        or (album_context and album_context.get("allow_vocal_texture") is True)
+        or (production_plan and production_plan.get("allow_vocal_texture") is True)
+    )
+    if _cr is not None and not explicit_lyrics:
+        if production_plan and isinstance(production_plan.get("stems"), dict):
+            for _sk, _sv in production_plan["stems"].items():
+                if isinstance(_sv, dict) and isinstance(_sv.get("prompt"), str) and _sk in ("main", "texture", "atmosphere"):
+                    _sv["prompt"] = _cr.scrub_vocal_terms_from_prompt(_sv["prompt"], allow_vocal_texture=allow_vocal_texture)
+                    if _sk in ("texture", "atmosphere"):
+                        _sv["prompt"] = _sv["prompt"][:445]
+                    else:
+                        _sv["prompt"] = _sv["prompt"][:1950]
+        else:
+            args.prompt = _cr.scrub_vocal_terms_from_prompt(args.prompt, allow_vocal_texture=allow_vocal_texture)
 
     pipeline_start = time.time()
     generated_stems = []
@@ -4458,7 +4546,7 @@ def main():
             # Run 4-stem Demucs immediately after main so chord-locked harmonic stems & B-section share one pass!
             if args.quality in ("standard", "premium", "hyperspatial"):
                 log("  🎛️ Running 4-stem Demucs separation on main stem to unlock chord-locked harmonic beds & dynamic sculpting...")
-                separated_demucs = separate_stems(stem_result["file"], stems_dir)
+                separated_demucs = separate_stems(stem_result["file"], stems_dir, allow_vocal_texture=(allow_vocal_texture or explicit_lyrics))
 
         if stem_result:
             generated_stems.append(stem_result)
@@ -4485,7 +4573,7 @@ def main():
         main_stem_file = next((s["file"] for s in generated_stems if s["role"] == "main"), None)
         demucs_b_path = None
         if main_stem_file and not separated_demucs:
-            separated_demucs = separate_stems(main_stem_file, stems_dir)
+            separated_demucs = separate_stems(main_stem_file, stems_dir, allow_vocal_texture=(allow_vocal_texture or explicit_lyrics))
         if separated_demucs:
             demucs_b_path = create_demucs_b_section(separated_demucs, stems_dir, args.duration)
 
@@ -4565,7 +4653,14 @@ def main():
     # Pillar 4: Detect Beat Grid & Sculpt Main Stem (Breakdown Drum-Drop + Pre-Drop Stutter Slicer)
     transition_grid = detect_transition_grid(main_stem_obj["file"], bpm=master_bpm_ref, duration=main_dur_actual)
     if separated_demucs and main_dur_actual >= 45:
-        sculpted_main = sculpt_main_with_demucs(main_stem_obj["file"], separated_demucs, transition_grid, stems_dir)
+        sculpted_main = sculpt_main_with_demucs(
+            main_stem_obj["file"],
+            separated_demucs,
+            transition_grid,
+            stems_dir,
+            allow_vocal_texture=allow_vocal_texture,
+            explicit_lyrics=explicit_lyrics,
+        )
         if sculpted_main and sculpted_main != main_stem_obj["file"]:
             main_stem_obj["file"] = sculpted_main
 

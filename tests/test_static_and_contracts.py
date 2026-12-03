@@ -466,6 +466,73 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertEqual(ov["atmosphere"]["eq"], "lowpass_3200hz")
         self.assertEqual(ov["spatial"]["eq"], "highpass_420hz")
 
+    def test_09_witchhouse_bass_vocal_cap_and_cumulative_hitl_research(self):
+        """Enforce VØIDRIDE Witch-House Bass anchor, <=1 vocal track cap, vocal prompt scrubber, and cumulative HITL research."""
+        import inspect
+
+        cr_mod = _load_module_from_path("catalog_research_contract", SCRIPTS_DIR / "catalog_research.py")
+        prof_path = REPO_ROOT / "data" / "music" / "profiles" / "vidride" / "profile.json"
+        prof = json.loads(prof_path.read_text(encoding="utf-8"))
+
+        # 1. Profile vocal_policy & Witch-House Bass DNA
+        vp = prof.get("vocal_policy", {})
+        self.assertTrue(vp.get("minimize_vocals"), "profile.json must enable minimize_vocals")
+        self.assertEqual(int(vp.get("max_vocal_tracks_per_album", 99)), 1, "Vocal tracks per album must be capped at <= 1")
+        self.assertLessEqual(float(vp.get("max_vocal_stem_gain", 1.0)), 0.28)
+        self.assertLessEqual(float(vp.get("pure_instrumental_vocal_suppression", 1.0)), 0.06)
+        self.assertIn("witch house bass", prof["sonic_dna"]["primary_genres"])
+        self.assertFalse(
+            cr_mod.contains_unscrubbed_vocal_terms(prof.get("prompt_prefix", "")),
+            "profile.json prompt_prefix must not contain positive choir/vocal-chop lead terms",
+        )
+
+        # 2. Deterministic vocal scrubber & album-wide <= 1 track cap
+        dirty_prompt = (
+            "California bass with pitched-down spectral witch house choir pads, chopped vocal chops, "
+            "ethereal vocals, and distant choir swells at 138 BPM in Fm."
+        )
+        pure_inst = cr_mod.scrub_vocal_terms_from_prompt(dirty_prompt, allow_vocal_texture=False)
+        self.assertFalse(cr_mod.contains_unscrubbed_vocal_terms(pure_inst), f"Vocal terms leaked into pure instrumental: {pure_inst}")
+        self.assertIn("strictly NO vocals", pure_inst)
+
+        five_noisy_tracks = [
+            {
+                "track_number": i + 1,
+                "title": f"CHAPTER {i + 1}",
+                "allow_vocal_texture": True,
+                "use_vocals": True,
+                "stems": {
+                    "main": {"prompt": dirty_prompt},
+                    "texture": {"prompt": "Spectral witch house choir pads and vocal chops in Fm at 138 BPM"},
+                },
+            }
+            for i in range(5)
+        ]
+        enforced = cr_mod.enforce_album_vocal_cap(five_noisy_tracks, max_vocal_tracks=1, preferred_index=2)
+        vocal_flags = [bool(t["allow_vocal_texture"]) for t in enforced]
+        self.assertEqual(sum(vocal_flags), 1, f"Expected strictly 1 track allowed minimal vocal texture, got: {vocal_flags}")
+        self.assertTrue(enforced[2]["allow_vocal_texture"], "Track 3 centerpiece should hold the single optional texture slot")
+        for idx, tr in enumerate(enforced):
+            if idx != 2:
+                self.assertFalse(cr_mod.contains_unscrubbed_vocal_terms(tr["stems"]["main"]["prompt"]))
+                self.assertFalse(cr_mod.contains_unscrubbed_vocal_terms(tr["stems"]["texture"]["prompt"]))
+
+        # 3. Witch-House Bass drift rescue
+        sub_fixed, brief_fixed = cr_mod.enrich_with_witchhouse_bass_dna(
+            "california bass / melodic nightride trap",
+            "Heavy nightride beat with spectral choir swells and vocal chops.",
+        )
+        self.assertTrue(cr_mod.has_witchhouse_bass_dna(sub_fixed, brief_fixed))
+        self.assertFalse(cr_mod.contains_unscrubbed_vocal_terms(brief_fixed))
+
+        # 4. Acoustic Demucs vocal suppression in master-producer.py
+        mp_path = REPO_ROOT / "data" / "skills" / "master-producer" / "master-producer" / "scripts" / "master-producer.py"
+        mp_mod = _load_module_from_path("master_producer_vocal_guard", mp_path)
+        sculpt_src = inspect.getsource(mp_mod.sculpt_main_with_demucs)
+        self.assertIn("0.06", sculpt_src)
+        self.assertIn("0.28", sculpt_src)
+        self.assertIn("2600", sculpt_src)
+
 
 if __name__ == "__main__":
     unittest.main()

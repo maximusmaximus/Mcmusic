@@ -43,6 +43,10 @@ try:
     import model_registry as _mr
 except ImportError:
     _mr = None
+try:
+    import catalog_research as _cr
+except ImportError:
+    _cr = None
 
 # Constants
 FLAGS_DIR = "/tmp/pipeline_flags/"
@@ -1387,12 +1391,16 @@ def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode
             )
 
     closer_duration = profile.get("defaults", {}).get("closer_duration", 236) if profile else 236
+    max_vocal_tracks = 1
+    if profile and isinstance(profile.get("vocal_policy"), dict):
+        max_vocal_tracks = max(0, min(1, int(profile["vocal_policy"].get("max_vocal_tracks_per_album", 1))))
     cmd = [
         "/opt/hermes/.venv/bin/python3", PRODUCE_SCRIPT,
         "--brief", brief,
         "--tracks", str(expected_count),
         "--duration", str(duration),
         "--closer-duration", str(closer_duration),
+        "--max-vocal-tracks", str(max_vocal_tracks),
         "--mode", mode,
         "--quality", quality,
         "--no-deliver",
@@ -2255,6 +2263,18 @@ def phase_3_song_review(tracklist, proposal=None, dashboard=None):
     while True:
         flag, content = poll_flags()
         if flag == "songs_approved":
+            if _cr is not None:
+                try:
+                    _cr.record_hitl_feedback(
+                        "songs_approved",
+                        album=album_name,
+                        subgenre=(proposal or {}).get("subgenre", ""),
+                        bpm=(proposal or {}).get("bpm", ""),
+                        key=(proposal or {}).get("key", ""),
+                        tracks=[str(t.get("title", "")) for t in tracklist if isinstance(t, dict)],
+                    )
+                except Exception as _he:
+                    logger.warning(f"HITL record songs_approved warning: {_he}")
             return "approved", None
         elif flag == "songs_flac_requested":
             send_message("📦 Re-packaging FLACs + playlist via Cloudflare tunnel...")
@@ -2263,10 +2283,35 @@ def phase_3_song_review(tracklist, proposal=None, dashboard=None):
         elif flag.startswith("songs_redo_"):
             try:
                 track_num = int(flag.split('_')[-1])
+                if _cr is not None:
+                    try:
+                        _redo_t = next((t for t in tracklist if isinstance(t, dict) and int(t.get("track", 0) or 0) == track_num), {})
+                        _cr.record_hitl_feedback(
+                            "track_redo",
+                            album=album_name,
+                            track_num=track_num,
+                            track_title=str(_redo_t.get("title", f"Track {track_num}")),
+                            subgenre=(proposal or {}).get("subgenre", ""),
+                            directive=str(content or ""),
+                            bpm=_redo_t.get("bpm"),
+                            key=str(_redo_t.get("key", "")),
+                        )
+                    except Exception as _he:
+                        logger.warning(f"HITL record track_redo warning: {_he}")
                 return "redo_track", (track_num, content)
             except Exception:
                 continue
         elif flag == "songs_rejected":
+            if _cr is not None:
+                try:
+                    _cr.record_hitl_feedback(
+                        "album_rejected",
+                        album=album_name,
+                        subgenre=(proposal or {}).get("subgenre", ""),
+                        directive=str(content or ""),
+                    )
+                except Exception as _he:
+                    logger.warning(f"HITL record album_rejected warning: {_he}")
             return "reject", content
 
 
@@ -4086,6 +4131,18 @@ def phase_6_final_review(proposal, tracklist=None, state=None, dashboard=None):
             res = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
             if res.returncode == 0:
                 logger.info(f"Published {album_name} to SoundCloud successfully.")
+                if _cr is not None:
+                    try:
+                        _cr.record_hitl_feedback(
+                            "album_published",
+                            album=album_name,
+                            subgenre=(proposal or {}).get("subgenre", ""),
+                            bpm=(proposal or {}).get("bpm", ""),
+                            key=(proposal or {}).get("key", ""),
+                            tracks=[str(t.get("title", "")) for t in (tracklist or []) if isinstance(t, dict)],
+                        )
+                    except Exception as _he:
+                        logger.warning(f"HITL record album_published warning: {_he}")
                 send_agent_notification(f"Published {album_name} to SoundCloud")
                 return "published"
             else:
