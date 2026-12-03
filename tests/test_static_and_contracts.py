@@ -186,7 +186,7 @@ class TestStaticAndContracts(unittest.TestCase):
                 auto_mod = _load_module_from_path(f"auto_proc_{rel_auto}", auto_proc_path)
                 self.assertAlmostEqual(auto_mod.DEFAULT_LUFS, -11.5, places=1)
                 self.assertAlmostEqual(auto_mod.DEFAULT_TRUE_PEAK, -1.0, places=1)
-                self.assertAlmostEqual(auto_mod.DEFAULT_LRA, 9.5, places=1)
+                self.assertAlmostEqual(auto_mod.DEFAULT_LRA, 11.0, places=1)
 
         handoff_txt = (REPO_ROOT / "data" / "skills" / "dawagent" / "dawagent" / "scripts" / "handoff.py").read_text(
             encoding="utf-8"
@@ -415,6 +415,56 @@ class TestStaticAndContracts(unittest.TestCase):
             self.assertTrue(os.path.exists(cov_p), "Legacy space-named cover must migrate to canonical underscore path")
         finally:
             shutil.rmtree(tmp_art, ignore_errors=True)
+
+    def test_08_natural_fade_out_and_4_tier_dynamic_stem_spacing_contracts(self):
+        """Verify natural 8-bar S-curve fade-out windows, true 0.0 non-main floors, and 4-tier post-FX stem calibration."""
+        mp_path = REPO_ROOT / "data" / "skills" / "master-producer" / "master-producer" / "scripts" / "master-producer.py"
+        mp_mod = _load_module_from_path("master_producer_fade_tiers", mp_path)
+        auto_path = REPO_ROOT / "data" / "skills" / "dawagent" / "dawagent" / "scripts" / "auto_processor.py"
+        auto_mod = _load_module_from_path("auto_proc_fade_tiers", auto_path)
+
+        # 1. Both producer and DAWAGENT must schedule an 8-bar (11.5s - 15.0s) natural fade-out on full 220s tracks
+        for mod in (mp_mod, auto_mod):
+            st_full, dur_full = mod.compute_natural_fade_out_window(220.0, bpm=136)
+            self.assertGreaterEqual(dur_full, 11.5)
+            self.assertLessEqual(dur_full, 15.0)
+            self.assertAlmostEqual(st_full + dur_full, 220.0, places=2)
+
+            _, dur_preview = mod.compute_natural_fade_out_window(20.0, bpm=136)
+            self.assertGreaterEqual(dur_preview, 3.2)
+            self.assertLessEqual(dur_preview, 4.8)
+
+            _, dur_short = mod.compute_natural_fade_out_window(6.0, bpm=136)
+            self.assertLessEqual(dur_short, 0.65)
+
+        # 2. build_arrangement_volume must honor base_vol_override AND allow b_section = 0.0 outside breakdown/outro
+        b_expr = mp_mod.build_arrangement_volume("b_section", 200.0, base_vol_override=0.50)
+        self.assertIn("0.000", b_expr, "b_section must truly mute (0.000) outside breakdown/outro")
+        self.assertIn("0.500", b_expr, "b_section must reach calibrated base_vol_override (0.500) in breakdown")
+
+        tex_expr = mp_mod.build_arrangement_volume("texture", 200.0, base_vol_override=0.60)
+        self.assertIn("0.312", tex_expr, "texture must duck to 0.52x (0.312) during Drop 1 to clear space for 808/lead")
+        self.assertIn("0.732", tex_expr, "texture must bloom to 1.22x (0.732) in Breakdown")
+
+        # 3. compute_deterministic_mix_overrides must rescue quiet stems (-47 dB spatial) & enforce strict 4-tier hierarchy
+        synthetic_post_fx = {
+            "main": {"rms_db": -15.0, "peak_lin": 0.84, "spectral_centroid_hz": 1650},
+            "b_section": {"rms_db": -22.0, "peak_lin": 0.35, "spectral_centroid_hz": 1400},
+            "texture": {"rms_db": -22.0, "peak_lin": 0.35, "spectral_centroid_hz": 4100},
+            "ear_candy_bus": {"rms_db": -31.0, "peak_lin": 0.25, "spectral_centroid_hz": 2400},
+            "spatial": {"rms_db": -33.0, "peak_lin": 0.18, "spectral_centroid_hz": 3200},
+            "atmosphere": {"rms_db": -22.0, "peak_lin": 0.35, "spectral_centroid_hz": 1200},
+        }
+        ov = mp_mod.compute_deterministic_mix_overrides(synthetic_post_fx)
+        # Equal-input stems (-22 dB) must be ordered b_section (-6dB) > texture (-7.5dB) > atmosphere (-11dB)
+        self.assertGreater(ov["b_section"]["volume"], ov["texture"]["volume"])
+        self.assertGreater(ov["texture"]["volume"], ov["atmosphere"]["volume"])
+        # Quiet spatial (-33 dB) & ear_candy_bus (-31 dB) must be boosted above 1.0x (never left buried!)
+        self.assertGreater(ov["spatial"]["volume"], 1.5, "Quiet Demucs spatial stem must be lifted into audible Tier 3")
+        self.assertGreater(ov["ear_candy_bus"]["volume"], 1.5, "Quiet ear_candy_bus must be lifted into audible Tier 3")
+        self.assertEqual(ov["texture"]["eq"], "lowpass_4800hz")
+        self.assertEqual(ov["atmosphere"]["eq"], "lowpass_3200hz")
+        self.assertEqual(ov["spatial"]["eq"], "highpass_420hz")
 
 
 if __name__ == "__main__":

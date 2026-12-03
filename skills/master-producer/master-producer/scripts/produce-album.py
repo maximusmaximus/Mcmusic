@@ -21,6 +21,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -129,34 +130,41 @@ def tg_send_audio(file_path, title="", performer=""):
 # ─── Variation templates ────────────────────────────────────────────────
 
 VARIATION_TEMPLATES = [
-    {"direction": "heavy instrumental opener",
-     "rules": ["Heavy bass-driven instrumental with massive buildup and drop",
-               "Hard-hitting from second one — immediate presence",
-               "Big spatial reverb on percussion, wide stereo field"]},
-    {"direction": "smooth groove",
-     "rules": ["Smooth but menacing groove with evolving percussion",
-               "Bass buildup into a heavy sub drop midway",
-               "Spatial panning on hi-hats — stereo movement"]},
-    {"direction": "different lead instrument",
-     "rules": ["Lead NOT 808 bass — use detuned synth lead or spectral plucks",
-               "Bass drops with sidechain pumping",
-               "Reverb throws on snare — spatial depth"]},
-    {"direction": "tempo shift banger",
-     "rules": ["Different BPM (±15 from others)",
-               "Massive bass buildup with tension release into drop",
-               "Wide stereo imaging — sounds that move across the field"]},
-    {"direction": "atmospheric closer",
-     "rules": ["Cinematic build to a final bass drop climax",
-               "Spatial reverb and delay throws throughout",
-               "Smooth evolving textures into heavy finale"]},
-    {"direction": "experimental wildcard",
-     "rules": ["Unexpected instrument choices with heavy bass foundation",
-               "Bass drops that hit different from other tracks",
-               "Spatial effects — panning, haas effect, reverb throws"]},
-    {"direction": "groove-driven",
-     "rules": ["Groove and rhythm with bass buildup tension",
-               "Live-sounding drums with spatial placement",
-               "Drop hits hard after a stripped-back buildup"]},
+    {"direction": "heavy california bass opener",
+     "rules": ["Massive California 808 sub-bass with aggressive pitch glide curves and lowrider low-end saturation",
+               "Punchy acoustic-sampled transient kick drum with sharp attack and sidechain ducking",
+               "Crisp snap snares with wide stereo throws and rolling West Coast syncopated bounce",
+               "Hyperspatial 3D soundstage with holographic delay throws and centered mono sub authority"]},
+    {"direction": "melodic nightride west coast groove",
+     "rules": ["Melancholic detuned analog brass and minor-pentatonic sine plucks leading the melody",
+               "Sliding California 808 sub-bass groove with syncopated rhythmic bounce",
+               "Atmospheric nocturnal cruising aura with stereo haas reverb throws and wide spectral pads",
+               "Smooth buildup descending into a heavy, resonant West Coast sub drop"]},
+    {"direction": "west coast bounce & hyperspatial synth lead",
+     "rules": ["Syncopated West Coast bounce rhythm with rolling triplet hi-hats and snapping claps",
+               "Lead detuned synth melody over deep reese and 808 bass foundations",
+               "Punchy transient kick drum driving the dynamic groove",
+               "Wide binaural hyperspatial imaging on ambient textures and delays"]},
+    {"direction": "tempo shift california nightride banger",
+     "rules": ["Different BPM (tempo shift ±10-15 BPM) exploring faster or slower nightride cruising energy",
+               "Tension-building filtered buildup with rising nocturnal pads, sub swells, and spatial risers",
+               "Devastating drop with elongated California 808 glide slides and hard transient slap",
+               "Dynamic contrast between atmospheric verse and crushing drop"]},
+    {"direction": "atmospheric hyperspatial nightride closer",
+     "rules": ["Cinematic nocturnal atmosphere with haunting spectral witch house pads and 3D spatial field",
+               "Deep melodic minor chord progressions on detuned analog synths",
+               "Heavy sustained California sub-bass foundation with expressive pitch portamento",
+               "Smooth evolving soundscape building to a final thundering sub-bass climax"]},
+    {"direction": "experimental nightride bass wildcard",
+     "rules": ["Unexpected sonic textures layered with dominant California sub-bass slides",
+               "Detuned sine plucks and chopped vocal textures in wide stereo delay space",
+               "Bass drops that hit with punchy acoustic transient definition",
+               "Menacing, hypnotic nocturnal cruising aura with hyperspatial depth"]},
+    {"direction": "sub-heavy california melodic groove",
+     "rules": ["Deep sub-bass frequencies commanding the low end (40-55Hz fundamental)",
+               "Melodic synth hooks playing dark, silky minor-pentatonic lines",
+               "Crisp snap snares and tight syncopated West Coast percussion groove",
+               "Uncompromised volume balance — hard-hitting yet silky, controlled, and expansive"]},
 ]
 
 
@@ -185,23 +193,733 @@ def save_batch(slug, batch_data):
     return batch_path
 
 
+def interpret_track_from_cover_and_theme(album_name, album_theme, cover_visual, track_title, track_num, total_tracks, sonic_dna=None):
+    """
+    Derive a bespoke musical interpretation of a song from:
+      1. The Album Cover Art (lighting, materials, motifs, setting)
+      2. The Album Theme & Sonic DNA (subgenre, tempo, key, mood)
+      3. The Track Title (the song's distinct narrative hook)
+    Uses Venice AI (kimi-k3 with fallback to llama-3.3-70b) and rich deterministic fallbacks.
+    """
+    api_key = os.environ.get("VENICE_API_KEY", "")
+
+    # Domain fallbacks tailored for BASEMENT BAY
+    base_fallbacks = {
+        "TILE FEVER": {
+            "direction": "Subterranean wet tile reverb and feverish syncopated 808 slides with sterile high-frequency medical clicks",
+            "rules": [
+                "Massive 808 sub-bass with aggressive pitch glide curves sliding between Eb1 and Bb0",
+                "Sterile transient snap snares with cold ceramic plate reverb reflections matching hospital basement tiles",
+                "Detuned minor sine plucks creating a dizzying, feverish medical melody in Eb minor",
+                "Foley layer of flickering fluorescent tube voltage hum and hydraulic ambulance idling",
+                "Dynamic contrast between claustrophobic verse and wide stereo sub drops"
+            ],
+            "bpm": 132,
+            "key": "Ebm",
+            "stems": {
+                "main": "Clinical witch house trap, 132 BPM, Eb minor. Hypnotic sterile dread. Glazed tile reverberation, aggressive West Coast 808 sub-bass slides, punchy acoustic transient kicks, crisp snap snares with cold gated reflections. Detuned sine plucks, high-voltage fluorescent buzz, reese undertones, menacing nocturnal cruising groove.",
+                "texture": "Cold ceramic tile acoustic space, subtle fluorescent light hum, distant echoing hospital basement drone, 132 BPM, key of Eb minor, dark ambient pad.",
+                "accent": "Sterile medical snap click into heavy subterranean sub drop impact with metallic tile ring, crisp transient."
+            }
+        },
+        "CYAN DRIP": {
+            "direction": "Gated cyan neon synth bleeds and hypnotic dripping foley percussion echoing across cold concrete",
+            "rules": [
+                "Deep sliding West Coast 808 sub-bass with rounded saturation and long decay",
+                "Hypnotic foley percussion incorporating rhythmic water drips echoing in an underground bay",
+                "Cyan-lit analog synthesizer stabs with stereo chorus and haas delay bleed",
+                "Subtle pitch-dropped vocal breath textures echoing across the wet floor",
+                "Silky nocturnal groove balancing cold precision with heavy low-end authority"
+            ],
+            "bpm": 130,
+            "key": "Ebm",
+            "stems": {
+                "main": "Neon-noir medical phonk, 130 BPM, Eb minor. Cyan tube light aesthetic. Subterranean water drips echoing off wet concrete, deep sliding West Coast 808 bass, punchy tight kicks, syncopated trap hi-hats. Gated cyan synth stabs, detuned sine plucks, sterile hypnotic atmosphere.",
+                "texture": "Rhythmic water drips echoing on wet concrete in an underground garage, faint cyan neon electrical buzz, dark spacious pad in Eb minor, 130 BPM.",
+                "accent": "Single resonant cyan water drop falling on concrete with long sterile reverb tail and sub sweep."
+            }
+        },
+        "VENT STEAM": {
+            "direction": "Pressurized industrial exhaust, filtered white noise steam sweeps, and thundering sub-bass impacts",
+            "rules": [
+                "Devastating 808 sub drops hitting at 45Hz with long portamento glide releases",
+                "Percussive white-noise bursts and pressurized steam hiss used as syncopated risers",
+                "Haunting spectral witch house pads evoking cold mist rolling across concrete",
+                "Heavy acoustic transient kicks sidechained aggressively to the sub-bass",
+                "Menacing, relentless industrial cruising energy with sudden pressure drop mutes"
+            ],
+            "bpm": 134,
+            "key": "Ebm",
+            "stems": {
+                "main": "Dark nightride trap and industrial witch house, 134 BPM, Eb minor. Heavy steam pouring from underground vents. Devastating West Coast 808 sub-bass slides, punchy transient kicks, crisp snap snares. White noise steam hiss risers, spectral cold pads, reese bass growl, atmospheric pressure releases.",
+                "texture": "Continuous atmospheric steam hiss escaping industrial pipe vents, deep low-frequency ventilation rumble, Eb minor nocturnal drone, 134 BPM.",
+                "accent": "High-pressure steam release burst with metallic pipe valve clank and sudden stereo sub drop impact."
+            }
+        },
+        "CODE BLUE": {
+            "direction": "Urgent cardiac telemetry arpeggios, defibrillator sub-drop surge, and cold clinical emergency pulse",
+            "rules": [
+                "Rapid cardiac monitor telemetry beeps integrated directly into syncopated percussion",
+                "High-energy half-time trap bounce driven by punchy transient kicks and crisp snap snares",
+                "Aggressive sliding 808 sub-bass with sudden defibrillator style transient charge-up sweeps",
+                "Urgent detuned arpeggiated synths cutting through dense witch house reverb haze",
+                "Tension-building filtered builds exploding into crushing, high-octane sub drops"
+            ],
+            "bpm": 136,
+            "key": "Ebm",
+            "stems": {
+                "main": "High-intensity clinical medical phonk and nightride trap, 136 BPM, Eb minor. Heart-monitor telemetry blips as syncopated percussion, defibrillator sub-bass charge sweeps, aggressive sliding 808s, punchy transient acoustic kicks, urgent detuned arpeggios, sterile emergency dread.",
+                "texture": "Rhythmic hospital telemetry heart monitor blips, soft sterile ventilation hum, tense low Eb minor drone, 136 BPM.",
+                "accent": "Defibrillator charge-up riser into flatline tone and massive crushing 808 bass impact."
+            }
+        },
+        "QUIET SIREN": {
+            "direction": "Distant pitched-down emergency wails filtered through concrete, doppler synths, and haunting spectral outro",
+            "rules": [
+                "Distant, pitched-down emergency siren harmonics filtered through subterranean concrete walls",
+                "Hypnotic half-speed nightride cruiser groove with deep 808 sub portamento",
+                "Ethereal witch house choral pads and detuned analog strings dissolving into mist",
+                "Razor-sharp katana transient texture echoing in the breakdown",
+                "Expansive, lingering outro fading into cold nocturnal silence and pale moonlight"
+            ],
+            "bpm": 128,
+            "key": "Ebm",
+            "stems": {
+                "main": "Cinematic nightride witch house trap, 128 BPM, Eb minor. Distant pitched-down emergency siren echoes filtered through hospital basement concrete, slow devastating 808 sub-bass slides, punchy kicks, ethereal spectral choir pads, razor transient accents, melancholic nocturnal closure.",
+                "texture": "Distant muffled emergency siren echoing from above ground through thick concrete, soft rain and mist on metal, Eb minor pad, 128 BPM.",
+                "accent": "Razor-sharp metallic katana draw resonance transitioning into a deep sub-bass fade and filtered siren doppler."
+            }
+        }
+    }
+
+    norm_title = track_title.strip().upper()
+    fallback = base_fallbacks.get(norm_title)
+    cohesive_grid = derive_cohesive_album_grid(album_theme, max(total_tracks, track_num), sonic_dna=sonic_dna)
+    slot_spec = cohesive_grid[(track_num - 1) % len(cohesive_grid)]
+    fb_bpm = slot_spec["bpm"]
+    fb_key = slot_spec["key"]
+    fb_subgenre = slot_spec["subgenre"]
+    if not fallback:
+        fallback = {
+            "direction": (
+                f"{slot_spec['chapter']} — {fb_subgenre} translating '{track_title}' "
+                f"into relentless California 808 sub-bass glides, predatory Reese undertones, punchy transient kicks, "
+                f"and detuned witch-house synth/brass motifs ({fb_bpm} BPM, {fb_key})"
+            ),
+            "rules": [
+                f"Rule 1: Continuous California 808 sub-bass dominance ({fb_bpm} BPM, {fb_key}) with slow predatory pitch portamento glides and centered low-end authority",
+                "Rule 2: Punchy acoustic-sampled transient kicks, crisp snap snares thrown wide into metallic impulse reverb, and rolling syncopated West Coast hi-hats",
+                "Rule 3: Melancholic detuned analog brass stabs and dark minor-pentatonic sine plucks carrying a hypnotic nocturnal cruising motif",
+                "Rule 4: Spectral pitched-down witch house choir pads and holographic 3D binaural delay throws supporting (never overpowering) the 808 sub",
+                f"Rule 5: Smooth psychological buildup dropping early into full-force West Coast bass weight embodying '{track_title}' — zero silence drops, smooth filtered transitions"
+            ],
+            "bpm": fb_bpm,
+            "key": fb_key,
+            "stems": {
+                "main": (
+                    f"{fb_subgenre}, {fb_bpm} BPM, {fb_key}. "
+                    f"California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, "
+                    f"gliding West Coast 808 slides with slow predatory pitch portamento, always centered and thundering. "
+                    f"Punchy acoustic-sampled transient kicks, crisp snap snares thrown wide into metallic impulse reverb, rolling syncopated hi-hats. "
+                    f"Detuned analog brass stabs and melancholic sine plucks trace dark minor-pentatonic motifs over predatory Reese bass growls "
+                    f"and spectral pitched-down witch house choir pads with clear dynamic breathing space between the sub-bass, drums, foreground lead, and wide ambient layers. "
+                    f"Hyperspatial 3D binaural delay throws surround the listener while the 808 stays dominant, concluding with a natural gradual nocturnal fade-out "
+                    f"where percussion recedes and gliding sub-bass and reverb tails decay smoothly into silence. "
+                    f"NO four-on-the-floor, NO EDM festival drops, NO cheerful G-funk, NO static loops, NO silence drops."
+                ),
+                "texture": (
+                    f"Dark witch house atmospheric texture, {fb_bpm} BPM, {fb_key}: spectral detuned analog choir pads, "
+                    f"cold metallic reverb haze, subtle harmonic sub swells, nocturnal stillness. Supporting role only, no drums."
+                )[:445],
+                "accent": (
+                    f"Warm rounded sub-bass swell impact in {fb_key} ({fb_bpm} BPM): soft low-passed resonance "
+                    f"with lush dark cavernous plate reverb tail, smooth attack, no harsh transients."
+                )[:445],
+                "riser": (
+                    f"Silky dark cyber-noir filter sweep in {fb_key} ({fb_bpm} BPM): gradual spectral pitch-bend swell "
+                    f"and warm reversed reverb wash with smooth high-end roll-off, no harsh noise or sudden cutoff."
+                )[:445],
+                "foley": (
+                    f"Subtle low-passed nocturnal ambient texture for '{track_title}': soft distant rain-slicked highway "
+                    f"wash, warm analog hum, and deep velvet stereo reverb reflections, smooth and understated."
+                )[:445],
+                "atmosphere": (
+                    f"Deep sub-bass drone and cavernous witch house ambient wash in {fb_key} at {fb_bpm} BPM: "
+                    f"distant nocturnal rain haze, stereo depth, warm analog darkness. No drums, no melody."
+                )[:445],
+                "spatial": (
+                    f"Hyperspatial 3D audio layer, {fb_bpm} BPM, {fb_key}: wide binaural stereo panning sweeps, "
+                    f"holographic ping-pong delay throws, ghostly spectral reflections orbiting the listener, no drums."
+                )[:445]
+            }
+        }
+
+    if not api_key:
+        return fallback
+
+    dna_str = json.dumps(sonic_dna, indent=2) if sonic_dna else "California West Coast nightride bass, witch house, dark nightride trap (122-144 BPM, Dm/Fm/Cm)"
+
+    system_prompt = (
+        "You are the Creative Director and Master Sound Designer for VØIDRIDE.\n"
+        "Your task: Translate the visual album cover art and album theme into an auditory, "
+        "compositional interpretation for the specific song title below while STRICTLY preserving the core VØIDRIDE sonic aesthetic.\n\n"
+        f"ALBUM: {album_name}\n"
+        f"ALBUM THEME & SONIC DNA: {album_theme}\n"
+        f"VØIDRIDE SONIC DNA PROFILE: {dna_str}\n"
+        f"COVER ART VISUAL SCENE: {cover_visual}\n"
+        f"TRACK {track_num} OF {total_tracks} TITLE: {track_title}\n\n"
+        "MANDATORY VØIDRIDE AESTHETIC GUARDRAILS (NEVER VIOLATE):\n"
+        "1. EVERY track (including Track 1 Opener and Track 5 Closer) MUST be a heavy California West Coast nightride bass / witch house track.\n"
+        "2. BPM MUST be strictly between 122 and 144 BPM (NEVER drop below 120 BPM; slow 110 BPM tempos kill the West Coast trap bounce).\n"
+        "3. KEY MUST be a dark minor key from: Dm, Fm, Cm, Ebm.\n"
+        "4. CORE INSTRUMENTS (REQUIRED ON ALL TRACKS): Dominant continuous California 808 sub-bass with predatory pitch portamento slides, coiling Reese bass undertones, punchy acoustic-sampled transient kicks, crisp snap snares thrown wide into metallic reverb, rolling syncopated hi-hats, detuned analog brass stabs, melancholic minor-pentatonic sine plucks, and pitched-down spectral witch house choir pads.\n"
+        "5. FORBIDDEN TROPES (STRICT BAN):\n"
+        "   - NEVER use organic/woodland foley (NO 'snapping twigs', NO 'creaking wooden beams', NO acoustic folk/rock percussion).\n"
+        "   - NEVER interpret words like 'HELIUM', 'BLEED', 'COLD', or 'SILENCE' as weak, thin, deflating, or drumless audio (NO 'helium-thin whistles', NO 'deflating bass', NO 'airy drumless verses', NO 'slow-burn ambient closer').\n"
+        "   - Track 1 and Track 5 MUST hit with the same heavy sub-bass authority and nocturnal cruising groove as Tracks 2, 3, and 4.\n"
+        "6. SMOOTH SPECIAL EFFECTS & LAYERED DYNAMIC SPACE (CRITICAL FOR VØIDRIDE):\n"
+        "   - Leave clear dynamic breathing room between frequency & level tiers so centered 808 sub, crisp percussion, foreground lead motif, and wide harmonic pads each sound distinct yet cohesive.\n"
+        "   - Any special effects (`accent_prompt`, `riser_prompt`, `foley_prompt`, or transition FX in `main_prompt`) MUST be velvet-smooth, warm, low-pass filtered on the high end, and drenched in lush dark reverb with gradual fade-ins and long decaying tails — NEVER jarring, harsh, or abrupt.\n"
+        "7. NATURAL FADE-OUT ENDING (MANDATORY ON ALL TRACKS): Every `main_prompt` MUST end with a natural gradual nocturnal fade-out over the final bars — percussion easing back while the 808 sub sustains a final slow portamento decay and witch-house synth/reverb tails dissolve smoothly into silence (never cut off abruptly).\n"
+        "8. MAIN PROMPT FORMULA: `main_prompt` MUST begin with the genre, BPM, key, and the exact anchor phrase: 'California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento...'\n\n"
+        "Return ONLY a valid JSON object (no markdown fences, no commentary):\n"
+        "{\n"
+        '  "direction": "One-sentence summary of how this track translates the visual cover into VØIDRIDE heavy nightride bass",\n'
+        '  "rules": [\n'
+        '    "Rule 1: Continuous California 808 sub-bass and predatory pitch glide behavior",\n'
+        '    "Rule 2: Punchy acoustic transient kicks, crisp snap snares with metallic reverb throws, and rolling syncopated hi-hats",\n'
+        '    "Rule 3: Detuned analog brass stabs, melancholic minor-pentatonic sine plucks, and Reese bass growls",\n'
+        '    "Rule 4: Spectral witch house choir pads and smooth reverb-washed nocturnal atmosphere supporting the sub-bass",\n'
+        '    "Rule 5: Relentless nocturnal cruising groove with seamless, non-jarring special effects embodying the song title"\n'
+        '  ],\n'
+        f'  "bpm": {fb_bpm},\n'
+        f'  "key": "{fb_key}",\n'
+        '  "main_prompt": "Comprehensive main prompt for elevenlabs-music (90-150 words) starting with genre, BPM, key, and California bass / heavy West Coast bass mixed with melodic nightride vibes",\n'
+        '  "texture_prompt": "Prompt for stable-audio-25 (UNDER 450 CHARS) describing dark witch house spectral pad & atmospheric texture bed with key and BPM (no drums, supporting role)",\n'
+        '  "accent_prompt": "Prompt for elevenlabs-sound-effects-v2 (UNDER 450 CHARS) describing warm, rounded sub-bass swell impact with soft low-passed resonance and lush dark reverb tail (no harsh clicks)",\n'
+        '  "riser_prompt": "Prompt for elevenlabs-sound-effects-v2 (UNDER 450 CHARS) describing silky pre-drop filter sweep with warm reverse reverb swell and gradual crescendo (no harsh noise or sudden cutoff)",\n'
+        '  "foley_prompt": "Prompt for elevenlabs-sound-effects-v2 (UNDER 450 CHARS) describing a subtle, warm low-passed cyber-noir ambient wash inspired by the cover art scene (smooth and deeply recessed, no sharp clicks)",\n'
+        '  "atmosphere_prompt": "Prompt for stable-audio-25 (UNDER 450 CHARS) describing deep cavernous sub-bass ambient drone and nocturnal rain haze in the track key and BPM (no drums)",\n'
+        '  "spatial_prompt": "Prompt for stable-audio-25 (UNDER 450 CHARS) describing hyperspatial 3D audio layer, wide binaural stereo panning, and holographic delays with key and BPM"\n'
+        "}"
+    )
+
+    _sr_chain = ["deepseek-v4-flash", "qwen-3-7-plus", "qwen-3-8-flash"]
+    for _sd in [os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "scripts")), "/opt/data/scripts"]:
+        if os.path.isdir(_sd) and _sd not in sys.path:
+            sys.path.insert(0, _sd)
+    try:
+        import model_registry as _mr
+        _sr_chain = _mr.get_role_chain("llm.showrunner", _sr_chain)
+    except Exception:
+        pass
+
+    for model_name in _sr_chain:
+        try:
+            v_params = {"strip_thinking_response": True}
+            if "qwen" in model_name:
+                v_params["disable_thinking"] = True
+            req_body = {
+                "model": model_name,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": f"Generate cohesive dark VØIDRIDE nocturnal interpretation for Track {track_num}: '{track_title}' ({fb_subgenre}, {fb_bpm} BPM, {fb_key}) based on the cover art and album world."}
+                ],
+                "temperature": 0.55,
+                "max_tokens": 2800,
+                "venice_parameters": v_params,
+            }
+            payload = json.dumps(req_body).encode('utf-8')
+
+            req = urllib.request.Request(
+                "https://api.venice.ai/api/v1/chat/completions",
+                data=payload,
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+            )
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode('utf-8'))
+                msg_obj = data.get("choices", [{}])[0].get("message", {}) or {}
+                raw = (msg_obj.get("content") or msg_obj.get("reasoning_content") or "").strip()
+                if "<think>" in raw:
+                    raw = raw.split("</think>")[-1].strip()
+                if "```" in raw:
+                    m = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', raw, re.DOTALL)
+                    if m:
+                        raw = m.group(1)
+                    else:
+                        raw = re.sub(r'```(?:json)?\s*', '', raw)
+                        raw = re.sub(r'\s*```', '', raw)
+
+                try:
+                    parsed = json.loads(raw)
+                except json.JSONDecodeError:
+                    # Brace-depth fallback extraction
+                    parsed = None
+                    depth = 0
+                    start_pos = None
+                    for pos, ch in enumerate(raw):
+                        if ch == '{':
+                            if depth == 0:
+                                start_pos = pos
+                            depth += 1
+                        elif ch == '}':
+                            depth -= 1
+                            if depth == 0 and start_pos is not None:
+                                try:
+                                    cand = json.loads(raw[start_pos:pos + 1])
+                                    if "direction" in cand or "main_prompt" in cand:
+                                        parsed = cand
+                                except json.JSONDecodeError:
+                                    pass
+                                start_pos = None
+                    if not parsed:
+                        raise ValueError("No valid JSON object in response")
+
+                if parsed.get("direction") and parsed.get("rules") and len(parsed["rules"]) >= 3:
+                    # Clamp BPM & key strictly into the album's cohesive VØIDRIDE cruising pocket
+                    try:
+                        raw_bpm = int(parsed.get("bpm", fb_bpm))
+                    except Exception:
+                        raw_bpm = fb_bpm
+                    raw_bpm = max(slot_spec["bpm_min"], min(slot_spec["bpm_max"], raw_bpm))
+                    parsed["bpm"] = raw_bpm
+                    parsed["key"] = fb_key
+
+                    stems = parsed.get("stems", {})
+                    if not stems:
+                        stems = {
+                            "main": parsed.get("main_prompt", fallback["stems"]["main"]),
+                            "texture": parsed.get("texture_prompt", fallback["stems"]["texture"]),
+                            "accent": parsed.get("accent_prompt", fallback["stems"]["accent"]),
+                            "riser": parsed.get("riser_prompt", fallback["stems"]["riser"]),
+                            "foley": parsed.get("foley_prompt", fallback["stems"]["foley"]),
+                            "atmosphere": parsed.get("atmosphere_prompt", fallback["stems"]["atmosphere"]),
+                            "spatial": parsed.get("spatial_prompt", fallback["stems"]["spatial"])
+                        }
+                    else:
+                        for k in ("main", "texture", "accent", "riser", "foley", "atmosphere", "spatial"):
+                            if not stems.get(k):
+                                stems[k] = parsed.get(f"{k}_prompt") or fallback["stems"][k]
+                    stems["main"] = re.sub(r"\[\s*\d+:\d+[^\]]*\]\s*", "", stems.get("main", "")).strip()
+                    # Ensure main prompt contains the mandatory California West Coast nightride bass anchor
+                    if "california bass" not in stems.get("main", "").lower():
+                        stems["main"] = (
+                            f"{fb_subgenre}, {raw_bpm} BPM, {fb_key}. "
+                            f"California bass and heavy West Coast bass mixed with melodic nightride vibes — "
+                            f"massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. "
+                            f"{stems.get('main', '')}"
+                        )
+                    if "fade" not in stems.get("main", "").lower() and "outro" not in stems.get("main", "").lower():
+                        stems["main"] = stems["main"].rstrip(". ") + ". Concludes with a natural gradual nocturnal fade-out where percussion recedes and gliding sub-bass and spectral reverb tails decay smoothly into silence."
+                    for k in ("texture", "accent", "riser", "foley", "atmosphere", "spatial"):
+                        if len(stems.get(k, "")) > 450:
+                            stems[k] = stems[k][:445]
+                    parsed["stems"] = stems
+                    return parsed
+        except Exception as e:
+            log(f"  ⚠️ Cover-to-song inference with {model_name} failed: {e}")
+            continue
+
+    return fallback
+
+
+ADJACENT_MINOR_KEY = {
+    "Cm": "Fm",
+    "Fm": "Cm",
+    "Dm": "Am",
+    "Am": "Dm",
+    "Gm": "Cm",
+    "Ebm": "Bbm",
+    "Bbm": "Fm",
+    "F#m": "C#m",
+    "C#m": "F#m",
+    "Em": "Am",
+    "Bm": "Em",
+}
+
+COHESIVE_CHAPTER_ROLES = [
+    {
+        "slot": 1,
+        "chapter": "Nocturnal Ignition & Portal Entry",
+        "brief": "Immediate atmospheric pull into the album's physical world: brooding witch-house haze opening rapidly into heavy gliding California 808 sub-bass, crisp metallic snap snares, and the album's recurring dark minor synth motif",
+    },
+    {
+        "slot": 2,
+        "chapter": "High-Beam Highway Propulsion",
+        "brief": "Relentless midnight freeway momentum: driving syncopated West Coast hi-hat velocity, predatory 808 portamento slides, coiling Reese bass undertow, and cold reverberant analog brass and synth stabs",
+    },
+    {
+        "slot": 3,
+        "chapter": "Subterranean Witch-House Immersion",
+        "brief": "Cavernous cyber-noir depth: pitched-down spectral witch-house choir pads, hypnotic half-time trap weight, deep centered sub-bass pressure, and haunting 3D binaural delay reflections",
+    },
+    {
+        "slot": 4,
+        "chapter": "Shadow Corridor & Harmonic Shift",
+        "brief": "Late-night psychological tension in the Camelot-adjacent fifth minor key: stark negative space over continuous thundering 808 sub glides, ghostly detuned minor-pentatonic sine plucks, and velvet-filtered noir air",
+    },
+    {
+        "slot": 5,
+        "chapter": "Horizon Dissolve & Widescreen Nocturnal Finale",
+        "brief": "Expansive widescreen closer returning to the home minor key: full-force California 808 sub authority beneath sweeping detuned analog leads, spectral choir grandeur, and a lingering midnight highway fade",
+    },
+]
+
+
+def derive_cohesive_album_grid(album_theme, total_tracks=5, sonic_dna=None):
+    """Derives a strictly cohesive harmonic, tempo, and subgenre blueprint for an entire VØIDRIDE EP.
+    Guarantees:
+      1. Unified album subgenre across all tracks.
+      2. Harmonic unity: Tracks 1, 2, 3, 5 locked to the album's root minor key; Track 4 in its Camelot-adjacent fifth minor key (>=80% home key).
+      3. Tight nocturnal cruising pocket: <= 10 BPM spread clamped inside the album's proposed BPM window.
+    """
+    theme_text = str(album_theme or "").strip()
+    header_part = theme_text.split("\n---")[0].strip()
+
+    first_clause = header_part.split(".")[0].strip() if header_part else ""
+    if " - " in first_clause:
+        first_clause = first_clause.split(" - ", 1)[1].strip()
+    first_clause = re.sub(r"\b\d{2,3}(?:\s*[-–—]\s*\d{2,3})?\s*BPM\b", "", first_clause, flags=re.IGNORECASE).strip(" ,;-")
+    default_subgenre = "dark nightride trap / witch house / hyperspatial California bass"
+    album_subgenre = first_clause if len(first_clause) >= 6 else default_subgenre
+
+    # Parse root minor key (default Cm or first preferred key from profile)
+    pref_keys = (sonic_dna or {}).get("preferred_keys") or ["Cm", "Dm", "Fm", "Ebm"]
+    root_key = pref_keys[0] if pref_keys else "Cm"
+    key_match = re.search(r"\b(F#m|C#m|Ebm|Bbm|Cm|Dm|Fm|Am|Gm|Em|Bm)\b", header_part, flags=re.IGNORECASE)
+    if key_match:
+        raw_k = key_match.group(1)
+        root_key = raw_k[0].upper() + raw_k[1:-1].lower() + "m"
+        if "#" in raw_k:
+            root_key = raw_k[0].upper() + "#m"
+    adj_key = ADJACENT_MINOR_KEY.get(root_key, root_key)
+
+    # Parse BPM pocket and enforce <= 10 BPM total album spread
+    range_match = re.search(r"(\d{2,3})\s*[-–—]\s*(\d{2,3})\s*BPM", header_part, flags=re.IGNORECASE)
+    single_match = re.search(r"(\d{2,3})\s*BPM", header_part, flags=re.IGNORECASE)
+    if range_match:
+        b1, b2 = sorted([int(range_match.group(1)), int(range_match.group(2))])
+        lo = max(122, min(160, b1))
+        hi = max(lo, min(162, b2))
+        if hi - lo > 10:
+            mid = (lo + hi) // 2
+            lo = mid - 5
+            hi = lo + 10
+        elif hi == lo:
+            lo = max(122, lo - 4)
+            hi = min(162, lo + 8)
+    elif single_match:
+        center = max(124, min(158, int(single_match.group(1))))
+        lo = max(122, center - 4)
+        hi = min(162, center + 4)
+    else:
+        lo, hi = 132, 140
+
+    center_bpm = (lo + hi) // 2
+    bpm_offsets = [0, 3, 1, -3, -1]
+    count = max(1, int(total_tracks))
+    grid = []
+    for idx in range(count):
+        role = COHESIVE_CHAPTER_ROLES[idx % len(COHESIVE_CHAPTER_ROLES)]
+        slot_bpm = max(lo, min(hi, center_bpm + bpm_offsets[idx % len(bpm_offsets)]))
+        slot_key = adj_key if (count >= 4 and idx == 3) else root_key
+        grid.append({
+            "slot": idx + 1,
+            "subgenre": album_subgenre,
+            "bpm": slot_bpm,
+            "bpm_min": lo,
+            "bpm_max": hi,
+            "key": slot_key,
+            "root_key": root_key,
+            "chapter": role["chapter"],
+            "brief": role["brief"],
+        })
+    return grid
+
+
+def plan_album_showrunner(album_name, album_theme, cover_visual, track_names, total_tracks, track_durations, sonic_dna=None):
+    """Single-Pass Cohesive VØIDRIDE Album Showrunner: plans all N tracks in ONE unified LLM call,
+    locking the entire EP into one nocturnal world, one shared sonic palette, unified subgenre,
+    harmonic home key (>=4/5 tracks in root key), and tight <=10 BPM cruising pocket using
+    continuous dark atmospheric prose for `elevenlabs-music` + `stable-audio-25` witch-house beds.
+    Returns dict {track_num (1..N): plan_dict} or {} on failure.
+    """
+    api_key = os.environ.get("VENICE_API_KEY", "")
+    if not api_key:
+        return {}
+
+    cohesive_grid = derive_cohesive_album_grid(album_theme, total_tracks, sonic_dna=sonic_dna)
+    album_subgenre = cohesive_grid[0]["subgenre"]
+    root_key = cohesive_grid[0]["root_key"]
+    pocket_lo = cohesive_grid[0]["bpm_min"]
+    pocket_hi = cohesive_grid[0]["bpm_max"]
+
+    slots_desc = []
+    for idx in range(total_tracks):
+        t_num = idx + 1
+        t_title = track_names[idx].strip().upper() if idx < len(track_names) and track_names[idx] else f"TRACK {t_num}"
+        slot = cohesive_grid[idx]
+        dur_s = track_durations[idx] if idx < len(track_durations) else 220
+        m_end = f"{dur_s // 60}:{dur_s % 60:02d}"
+        slots_desc.append(
+            f"- Track {t_num}: title=\"{t_title}\", duration={dur_s}s ({m_end}), locked_subgenre=\"{slot['subgenre']}\", "
+            f"locked_bpm={slot['bpm']}, locked_key=\"{slot['key']}\", chapter_role=\"{slot['chapter']}\" ({slot['brief']})"
+        )
+
+    dna_summary = json.dumps(sonic_dna, indent=2) if sonic_dna else "VØIDRIDE: California 808 nightride bass, witch house & dark cyber-noir trap"
+    sys_prompt = (
+        "You are the Creative Director and Album Showrunner for VØIDRIDE "
+        "(sonic touchstones: Salem, Clams Casino, SpaceGhostPurrp, DJ Smokey, Soudiere, Lorn, Eprom, G Jones).\n"
+        "Your mission: Design a deeply hypnotic, menacing, SONICALLY COHESIVE nocturnal EP in ONE JSON response "
+        "where every track sounds like an unmistakable chapter of the SAME midnight world.\n\n"
+        f"ALBUM TITLE: {album_name}\n"
+        f"UNIFIED ALBUM SUBGENRE: {album_subgenre}\n"
+        f"HARMONIC HOME KEY: {root_key} | CRUISING TEMPO POCKET: {pocket_lo}-{pocket_hi} BPM\n"
+        f"ALBUM THEME & BRIEF: {album_theme}\n"
+        f"COVER ART VISUAL WORLD: {cover_visual}\n"
+        f"VØIDRIDE SONIC DNA: {dna_summary}\n\n"
+        "CHAPTER BLUEPRINT (KEEP ALL TRACKS COHESIVE WITHIN THIS SINGLE WORLD — DO NOT INVENT RANDOM GENRES OR KEYS):\n"
+        + "\n".join(slots_desc)
+        + "\n\nMANDATORY VØIDRIDE VIBE & COHESION LAWS:\n"
+        "1. SHARED ALBUM PALETTE FIRST: Define `album_sonic_palette` first (the exact signature California 808 portamento glide character, "
+        "recurring dark detuned analog synth/brass/sine family, and witch-house spectral choir/reverb space inspired by the cover art). "
+        "Every track MUST weave this shared palette so the album plays as one seamless nocturnal journey.\n"
+        "2. CONTINUOUS DARK PROSE FOR `elevenlabs-music` (110–185 words per `main_prompt`):\n"
+        "   - Write rich, brooding, continuous musical prose starting with the locked subgenre, exact BPM, locked minor key, and the VØIDRIDE anchor: "
+        "'California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, "
+        "gliding West Coast 808 slides with slow predatory pitch portamento...'\n"
+        "   - STRICTLY FORBIDDEN: NEVER use bracketed timestamps like `[0:00-0:14]`, NEVER use commercial pop/EDM buzzwords "
+        "('earworm', 'singable hook', 'club weapon', 'festival drop', 'octave-lifted', 'moment of silence'), "
+        "NEVER ask for mid-track silence drops or bass dropouts, and NEVER use organic/woodland foley.\n"
+        "   - DISTINCT DYNAMIC SPACE & NATURAL OUTRO FADE-OUT (MANDATORY ON ALL 5 TRACKS): Articulate clear dynamic separation between the centered 808 sub, crisp transient drums, foreground analog lead motif, and wide background choir/atmosphere beds so every element breathes distinctly yet glues together, AND conclude every track with a natural gradual nocturnal fade-out where percussion recedes and gliding sub-bass and reverb tails decay smoothly into silence (NEVER end abruptly).\n"
+        "3. MULTI-STEM DARK DEPTH: For every track, write:\n"
+        "   - `texture_prompt` (<420 chars, for `stable-audio-25`): dark witch-house spectral choir pad & detuned analog harmonic haze in the exact locked key and BPM (supporting role, no drums).\n"
+        "   - `atmosphere_prompt` (<420 chars, for `stable-audio-25`): deep cavernous cyber-noir sub drone & nocturnal mist/rain reflection bed in the exact locked key and BPM (no drums, no melody).\n"
+        "   - `foley_prompt` (<380 chars, for `elevenlabs-sound-effects-v2`): subtle, warm, low-pass filtered cyber-noir environmental air from the cover visual, drenched in dark velvet reverb (smooth, non-jarring, no sharp clicks).\n\n"
+        "Return ONLY valid JSON matching this exact structure (no markdown fences):\n"
+        "{\n"
+        '  "album_sonic_palette": {\n'
+        '    "signature_808_glide": "Shared West Coast 808 sub-bass & Reese character across all chapters",\n'
+        '    "recurring_lead_motifs": "Shared detuned analog synth/brass/sine family binding the EP",\n'
+        '    "witch_house_pad_and_space": "Shared spectral choir pad & cavernous cyber-noir acoustic space"\n'
+        "  },\n"
+        '  "tracks": [\n'
+        "    {\n"
+        '      "track_number": 1,\n'
+        '      "title": "EXACT TRACK TITLE",\n'
+        f'      "genre": "{album_subgenre}",\n'
+        f'      "bpm": {cohesive_grid[0]["bpm"]},\n'
+        f'      "key": "{root_key}",\n'
+        '      "direction": "One-sentence nocturnal chapter direction within the shared album world",\n'
+        '      "rules": ["Rule 1", "Rule 2", "Rule 3"],\n'
+        '      "main_prompt": "110-185 word continuous dark VØIDRIDE prose prompt for elevenlabs-music (NO bracketed timestamps)...",\n'
+        '      "texture_prompt": "Dark witch-house spectral pad prompt for stable-audio-25 (<420 chars, exact key & BPM, no drums)...",\n'
+        '      "atmosphere_prompt": "Cavernous cyber-noir ambient drone prompt for stable-audio-25 (<420 chars, exact key & BPM, no drums)...",\n'
+        '      "foley_prompt": "Warm low-passed cyber-noir scene texture (<380 chars, smooth & reverb-washed)..."\n'
+        "    }\n"
+        "  ]\n"
+        "}"
+    )
+
+    _sr_chain = ["deepseek-v4-flash", "qwen-3-7-plus", "qwen-3-8-flash"]
+    _main_music_model = "elevenlabs-music"
+    _dark_tex_model = "stable-audio-25"
+    _sfx_model = "elevenlabs-sound-effects-v2"
+    for _sd in [os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "scripts")), "/opt/data/scripts"]:
+        if os.path.isdir(_sd) and _sd not in sys.path:
+            sys.path.insert(0, _sd)
+    try:
+        import model_registry as _mr
+        _sr_chain = _mr.get_role_chain("llm.showrunner", _sr_chain)
+        _main_music_model = _mr.get_primary_model("music.main_instrumental", "elevenlabs-music")
+        _dark_tex_model = _mr.get_primary_model("music.dark_texture", "stable-audio-25")
+        _sfx_model = _mr.get_primary_model("audio.sfx_foley", "elevenlabs-sound-effects-v2")
+    except Exception:
+        pass
+
+    for model_name in _sr_chain:
+        try:
+            v_params = {"strip_thinking_response": True}
+            if "qwen" in model_name:
+                v_params["disable_thinking"] = True
+            req_body = {
+                "model": model_name,
+                "messages": [
+                    {"role": "system", "content": sys_prompt},
+                    {"role": "user", "content": f"Design all {total_tracks} cohesive nocturnal VØIDRIDE chapters for '{album_name}' ({album_subgenre}, {pocket_lo}-{pocket_hi} BPM, {root_key}) now."},
+                ],
+                "temperature": 0.52,
+                "max_tokens": 6000,
+                "venice_parameters": v_params,
+            }
+            req = urllib.request.Request(
+                "https://api.venice.ai/api/v1/chat/completions",
+                data=json.dumps(req_body).encode("utf-8"),
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=95) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            msg_obj = data.get("choices", [{}])[0].get("message", {}) or {}
+            raw = (msg_obj.get("content") or msg_obj.get("reasoning_content") or "").strip()
+            if "<think>" in raw:
+                raw = raw.split("</think>")[-1].strip()
+            if "```" in raw:
+                m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", raw, re.DOTALL)
+                raw = m.group(1) if m else re.sub(r"```(?:json)?|```", "", raw).strip()
+
+            parsed = json.loads(raw)
+            tracks_arr = parsed.get("tracks", [])
+            if not isinstance(tracks_arr, list) or len(tracks_arr) < total_tracks:
+                raise ValueError(f"Expected {total_tracks} tracks, got {len(tracks_arr) if isinstance(tracks_arr, list) else 0}")
+
+            palette = parsed.get("album_sonic_palette") or {}
+            palette_lead = str(palette.get("recurring_lead_motifs") or "").strip()
+            palette_space = str(palette.get("witch_house_pad_and_space") or "").strip()
+
+            plans_by_num = {}
+            for idx, item in enumerate(tracks_arr[:total_tracks]):
+                t_num = idx + 1
+                slot = cohesive_grid[idx]
+                t_title = (
+                    track_names[idx].strip().upper()
+                    if idx < len(track_names) and track_names[idx]
+                    else str(item.get("title", f"TRACK {t_num}")).strip().upper()
+                )
+                try:
+                    bpm_val = int(item.get("bpm") or slot["bpm"])
+                except Exception:
+                    bpm_val = slot["bpm"]
+                bpm_val = max(slot["bpm_min"], min(slot["bpm_max"], bpm_val))
+                key_val = slot["key"]
+
+                mp = str(item.get("main_prompt") or "").strip()
+                # Scrub any leaked bracketed pop timestamps or commercial buzzwords
+                mp = re.sub(r"\[\s*\d+:\d+[^\]]*\]\s*", "", mp)
+                for bad_phrase, repl_phrase in (
+                    ("earworm", "hypnotic nocturnal"),
+                    ("moment of silence", "velvet filter swell"),
+                    ("octave-lifted", "deepened nocturnal"),
+                    ("club weapon", "midnight highway roller"),
+                ):
+                    mp = re.sub(re.escape(bad_phrase), repl_phrase, mp, flags=re.IGNORECASE)
+                mp = re.sub(r"\s{2,}", " ", mp).strip()
+                if len(mp) < 100:
+                    raise ValueError(f"Track {t_num} main_prompt too short ({len(mp)} chars)")
+                if "california bass" not in mp.lower() and "west coast" not in mp.lower():
+                    mp = (
+                        f"{slot['subgenre']}, {bpm_val} BPM, {key_val}. "
+                        f"California bass and heavy West Coast bass mixed with melodic nightride vibes — "
+                        f"massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. "
+                        + mp
+                    )
+                if "no silence drops" not in mp.lower():
+                    mp = mp.rstrip(".") + ". NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+                if "fade" not in mp.lower() and "outro" not in mp.lower():
+                    mp = mp.rstrip(". ") + ". Concludes with a natural gradual nocturnal fade-out where percussion recedes and gliding sub-bass and spectral reverb tails decay smoothly into silence."
+
+                tp = str(
+                    item.get("texture_prompt")
+                    or (
+                        f"Dark witch house spectral choir pad and detuned analog harmonic haze in {key_val} at {bpm_val} BPM "
+                        f"({palette_space or 'cold cyber-noir reverb space'}) for {t_title}. Supporting layer only, no drums."
+                    )
+                )[:440]
+                ap = str(
+                    item.get("atmosphere_prompt")
+                    or (
+                        f"Deep cavernous sub-bass ambient drone and nocturnal rain-slicked reflection haze in {key_val} at {bpm_val} BPM "
+                        f"for {t_title}. Warm analog darkness, stereo depth, no drums, no melody."
+                    )
+                )[:440]
+                fp = str(
+                    item.get("foley_prompt")
+                    or f"Subtle warm low-passed cyber-noir nocturnal highway wash and velvet reverb reflections for {t_title}, smooth and understated."
+                )[:420]
+
+                plans_by_num[t_num] = {
+                    "title": t_title,
+                    "genre": slot["subgenre"],
+                    "bpm": bpm_val,
+                    "key": key_val,
+                    "energy": f"{slot['chapter']}" + (f" — {palette_lead[:80]}" if palette_lead else ""),
+                    "direction": str(item.get("direction") or f"{slot['chapter']}: {slot['brief']}"),
+                    "rules": list(item.get("rules") or [slot["brief"]]),
+                    "album_sonic_palette": palette,
+                    "stems": {
+                        "main": {
+                            "model": _main_music_model,
+                            "prompt": mp[:1950],
+                            "instrumental": True,
+                        },
+                        "texture": {
+                            "model": _dark_tex_model,
+                            "prompt": tp,
+                        },
+                        "atmosphere": {
+                            "model": _dark_tex_model,
+                            "prompt": ap,
+                        },
+                        "spatial": {
+                            "model": "demucs-harmonic-synth",
+                            "prompt": f"Hyperspatial 3D binaural side-shimmer reflections in {key_val} at {bpm_val} BPM for {t_title}.",
+                        },
+                        "accent": {
+                            "model": "voidride-sfx-vault",
+                            "prompt": f"Warm rounded subterranean sub-bass impact swell in {key_val} for {t_title}.",
+                        },
+                        "riser": {
+                            "model": "voidride-sfx-vault",
+                            "prompt": f"Silky dark analog synth filter sweep in {key_val} for {t_title}.",
+                        },
+                        "foley": {
+                            "model": _sfx_model,
+                            "prompt": fp,
+                        },
+                    },
+                }
+
+            log(
+                f"  🎬 Cohesive Showrunner planned all {len(plans_by_num)} VØIDRIDE chapters in 1 pass "
+                f"({model_name} | {album_subgenre} | {pocket_lo}-{pocket_hi} BPM | home key {root_key})"
+            )
+            return plans_by_num
+        except Exception as e:
+            log(f"  ⚠️ Showrunner pass on {model_name} failed ({e}) — trying next model...")
+            continue
+
+    return {}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--brief", required=True, help="Album concept")
     parser.add_argument("--tracks", type=int, default=5)
-    parser.add_argument("--duration", type=int, default=20)
-    parser.add_argument("--quality", default="quick", choices=["quick", "standard", "premium"])
+    parser.add_argument("--duration", type=int, default=220)
+    parser.add_argument("--closer-duration", type=int, default=236, help="Extended widescreen nocturnal closer duration (<=240s bucket)")
+    parser.add_argument("--mode", default=None, choices=["full", "sample", "samples", "full tracks"])
+    parser.add_argument("--no-deliver", action="store_true", help="Skip Telegram delivery and status messages")
+    parser.add_argument("--resume-tracks", type=int, default=0, help="Number of tracks already completed")
+    parser.add_argument("--quality", default="quick", choices=["quick", "standard", "premium", "hyperspatial"])
     parser.add_argument("--target", default="streaming")
     parser.add_argument("--vocals-pct", type=int, default=0, help="Pct of tracks with vocals (0-100)")
+    parser.add_argument("--track-names", nargs="*", default=None, help="Pre-defined track names")
+    parser.add_argument("--album-name", default=None, help="Album name")
+    parser.add_argument("--album-theme", default=None, help="Album theme / musical brief")
+    parser.add_argument("--cover-visual", default=None, help="Album cover visual description")
     args = parser.parse_args()
 
     _auto_detect_chat_id()
     profile, slug = load_active_profile()
     profile_name = profile.get("name", "VØIDRIDE") if profile else "VØIDRIDE"
+    track_names = [t.strip() for t in args.track_names] if args.track_names else []
 
-    is_sample = args.duration <= 30
+    if args.mode in ["sample", "samples"]:
+        is_sample = True
+    elif args.mode in ["full", "full tracks"]:
+        is_sample = False
+    else:
+        is_sample = args.duration <= 30
     mode = "samples" if is_sample else "full tracks"
-    mode_desc = f"20s Sample Previews (MP3)" if is_sample else f"Full Album Tracks ({args.duration}s, Lossless FLAC)"
 
     # Which tracks get vocals
     vocal_count = max(0, round(args.tracks * args.vocals_pct / 100))
@@ -211,10 +929,31 @@ def main():
         for i in range(vocal_count):
             vocal_positions.add(min(int(round(step * i + step / 2)), args.tracks - 1))
 
-    log(f"📀 {args.brief} — {args.tracks} × {args.duration}s [{mode_desc}]")
+    # VØIDRIDE Cohesive Nocturnal Duration Architecture:
+    # Tracks 1..(N-1) cruise at hypnotic ~3m38s-3m44s (216-224s -> $2.76 Venice <=240s bucket),
+    # while Track N (Closer) unfolds as an extended 236s (3m56s -> same $2.76 <=240s bucket) finale!
+    single_pockets = [220, 224, 218, 216]
+    track_durations = []
+    for idx in range(args.tracks):
+        if is_sample:
+            track_durations.append(args.duration)
+        elif idx == args.tracks - 1 and args.tracks >= 2:
+            track_durations.append(max(args.closer_duration, args.duration))
+        elif 195 <= args.duration <= 235:
+            track_durations.append(single_pockets[idx % len(single_pockets)])
+        else:
+            track_durations.append(args.duration)
 
-    progress_id = tg_send(
-        f"⏳ *{args.brief}*\n🎯 Mode: *{mode_desc}*\nGenerating {args.tracks} {mode}...")
+    dur_summary = (
+        f"{args.tracks} × {args.duration}s samples"
+        if is_sample
+        else f"Cohesive VØIDRIDE EP ({args.tracks - 1} chapters @ ~{args.duration}s + Closer @ {track_durations[-1]}s)"
+    )
+    log(f"📀 {args.brief} — {dur_summary}")
+
+    progress_id = None
+    if not args.no_deliver:
+        progress_id = tg_send(f"⏳ *{args.brief}*\nGenerating {dur_summary}...")
 
     completed = []
     track_files = []
@@ -223,28 +962,180 @@ def main():
     track_times = []  # for ETA calculation
     avg_track_time = 0
 
-    for i in range(args.tracks):
+    # Load any prior completed tracks if resuming
+    if args.resume_tracks > 0 and os.path.exists("/tmp/completed_tracks.json"):
+        try:
+            with open("/tmp/completed_tracks.json") as cf:
+                cdata = json.load(cf)
+                completed = cdata.get("completed", [])
+                total_cost = float(cdata.get("total_cost", 0.0))
+                for ct in completed:
+                    mp3 = ct.get("mp3_path") or ct.get("files", {}).get("mp3")
+                    flac = ct.get("flac_path") or ct.get("files", {}).get("flac")
+                    if mp3 and os.path.exists(mp3):
+                        track_files.append((ct.get("title", f"Track {ct.get('track', len(track_files)+1)}"), mp3, flac or ""))
+        except Exception:
+            pass
+
+    album_name = args.album_name or (args.brief.split(" - ")[0] if " - " in args.brief else args.brief[:30])
+    album_theme = args.album_theme or args.brief
+    if args.album_theme and "bpm" not in args.album_theme.lower() and "bpm" in args.brief.lower():
+        brief_head = args.brief.split("\n---")[0].strip()
+        album_theme = f"{args.album_theme.rstrip('. ')}. {brief_head}"
+    cover_visual = args.cover_visual or ""
+
+    def _track_est_cost(dur_sec):
+        if is_sample:
+            return 0.48
+        # elevenlabs-music ($2.08 <=180s, $2.76 <=240s) + 2x stable-audio-25 ($0.38 texture+atmosphere) + $0.02 foley + $0.00 spatial/vault SFX
+        return 2.48 if dur_sec <= 180 else (3.16 if dur_sec <= 240 else 3.85)
+
+    def _query_venice_budget(start_idx):
+        api_key = os.environ.get("VENICE_API_KEY", "")
+        rem_durs = track_durations[start_idx:]
+        next_cost = _track_est_cost(rem_durs[0]) if rem_durs else 3.16
+        rem_total_cost = round(sum(_track_est_cost(d) for d in rem_durs), 2)
+        avg_cost = round(rem_total_cost / max(len(rem_durs), 1), 2)
+        if not api_key:
+            return {"ok": False, "total_usd": 0.0, "cost_per_track": next_cost, "completable_tracks": len(rem_durs)}
+        try:
+            req = urllib.request.Request(
+                "https://api.venice.ai/api/v1/api_keys/rate_limits",
+                headers={"Authorization": f"Bearer {api_key}", "User-Agent": "Mozilla/5.0"},
+            )
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                bdata = json.loads(resp.read().decode("utf-8")).get("data", {}).get("balances", {})
+            usd = float(bdata.get("USD", 0.0) or 0.0)
+            diem = float(bdata.get("DIEM", 0.0) or 0.0)
+            bundled = float(bdata.get("BUNDLED_CREDITS", 0.0) or 0.0)
+            tot = usd + diem + bundled
+            running = 0.0
+            comp = 0
+            for d in rem_durs:
+                c = _track_est_cost(d)
+                if running + c <= tot + 0.05:
+                    running += c
+                    comp += 1
+                else:
+                    break
+            return {
+                "ok": True,
+                "usd": usd,
+                "diem": diem,
+                "total_usd": tot,
+                "cost_per_track": next_cost,
+                "avg_cost_per_track": avg_cost,
+                "completable_tracks": comp,
+                "needed_for_remaining": rem_total_cost,
+                "shortfall": round(max(0.0, rem_total_cost - tot), 2),
+            }
+        except Exception:
+            return {"ok": False, "total_usd": 0.0, "cost_per_track": next_cost, "completable_tracks": len(rem_durs)}
+
+    # Single-Pass Album Showrunner: plan all tracks up front in 1 cohesive LLM call
+    showrunner_plans = {}
+    if not is_sample and (cover_visual or track_names or args.album_theme):
+        showrunner_plans = plan_album_showrunner(
+            album_name=album_name,
+            album_theme=album_theme,
+            cover_visual=cover_visual,
+            track_names=track_names,
+            total_tracks=args.tracks,
+            track_durations=track_durations,
+            sonic_dna=profile.get("sonic_dna") if profile else None,
+        )
+
+    for i in range(args.resume_tracks, args.tracks):
         track_num = i + 1
-        variation = VARIATION_TEMPLATES[i % len(VARIATION_TEMPLATES)]
         has_vocals = i in vocal_positions
+        this_duration = track_durations[i]
+
+        # Determine track title if pre-defined
+        predefined_title = None
+        if i < len(track_names) and track_names[i] and not track_names[i].lower().startswith("track "):
+            predefined_title = track_names[i].strip().upper()
+        current_title = predefined_title or f"Track {track_num}"
+
+        # Live Venice balance check before starting track
+        rem_tracks = args.tracks - i
+        v_budget = _query_venice_budget(i)
+        if v_budget.get("ok"):
+            cap_t = min(v_budget["completable_tracks"], rem_tracks)
+            log(
+                f"  💳 Venice Balance: ${v_budget['total_usd']:.2f} USD | "
+                f"Track {track_num}/{args.tracks} ({this_duration}s) est. ~${v_budget['cost_per_track']:.2f} | "
+                f"Capacity: {cap_t}/{rem_tracks} remaining track(s)"
+            )
+            if v_budget["total_usd"] < v_budget["cost_per_track"] * 0.85:
+                log(
+                    f"    ⛔ Venice AI balance (${v_budget['total_usd']:.2f} USD) insufficient to complete "
+                    f"Track {track_num} '{current_title}' (~${v_budget['cost_per_track']:.2f} needed; "
+                    f"can complete 0/{rem_tracks} remaining tracks; shortfall ${v_budget['shortfall']:.2f} USD) — halting cleanly before stem generation."
+                )
+                balance_depleted = True
+                break
+
+        locked_plan_file = None
+        sr_plan = showrunner_plans.get(track_num)
+        if sr_plan and not has_vocals:
+            variation = {
+                "direction": sr_plan.get("direction", f"Cohesive VØIDRIDE chapter plan for {current_title}"),
+                "rules": list(sr_plan.get("rules", [])),
+                "bpm": sr_plan.get("bpm"),
+                "key": sr_plan.get("key"),
+                "stems": {k: v.get("prompt", "") for k, v in sr_plan.get("stems", {}).items() if isinstance(v, dict)},
+            }
+            locked_plan_file = f"/tmp/showrunner_plan_{track_num}.json"
+            with open(locked_plan_file, "w") as pf:
+                json.dump(sr_plan, pf, indent=2)
+        elif cover_visual or predefined_title or args.album_theme:
+            log(f"  🎨 Interpreting Track {track_num} '{current_title}' from cover scene & album theme...")
+            interp = interpret_track_from_cover_and_theme(
+                album_name=album_name,
+                album_theme=album_theme,
+                cover_visual=cover_visual,
+                track_title=current_title,
+                track_num=track_num,
+                total_tracks=args.tracks,
+                sonic_dna=profile.get("sonic_dna") if profile else None
+            )
+            variation = {
+                "direction": interp.get("direction", f"Interpretation of {current_title}"),
+                "rules": list(interp.get("rules", VARIATION_TEMPLATES[i % len(VARIATION_TEMPLATES)]["rules"])),
+                "bpm": interp.get("bpm"),
+                "key": interp.get("key"),
+                "stems": interp.get("stems", {})
+            }
+        else:
+            variation = dict(VARIATION_TEMPLATES[i % len(VARIATION_TEMPLATES)])
+            variation["rules"] = list(variation.get("rules", []))
 
         if has_vocals:
-            variation = {"direction": "subtle vocal texture",
-                         "rules": ["Subtle breathy female vocals as background texture only",
-                                   "Vocals ~5% of mix — atmosphere, not lead",
-                                   "Bass drops still hit hard through the vocal sections"]}
+            variation["direction"] += " (subtle vocal texture)"
+            variation["rules"].append("Subtle breathy female vocals as background texture only (~5% of mix)")
 
         # Enrich the brief with variation rules for this track
         enriched_brief = (
             f"{args.brief}. "
+            f"Track {track_num}: {current_title}. "
             f"This track direction: {variation['direction']}. "
             f"Requirements: {'; '.join(variation['rules'])}"
         )
 
         # Album context
-        ctx = {"track_number": track_num, "total_tracks": args.tracks,
-               "brief": args.brief, "previous_tracks": completed,
-               "variation_rules": variation["rules"]}
+        ctx = {
+            "track_number": track_num,
+            "total_tracks": args.tracks,
+            "album_name": album_name,
+            "album_theme": album_theme,
+            "cover_visual": cover_visual,
+            "track_title": current_title,
+            "track_interpretation": variation["direction"],
+            "brief": args.brief,
+            "previous_tracks": completed,
+            "variation_rules": variation["rules"],
+            "stem_prompts": variation.get("stems", {})
+        }
         ctx_file = f"/tmp/album_ctx_{track_num}.json"
         with open(ctx_file, "w") as f:
             json.dump(ctx, f)
@@ -273,6 +1164,14 @@ def main():
                     with open(progress_file) as pf:
                         prog = json.load(pf)
                     phase_info = f"  Phase: {prog.get('phase_name', '?')}"
+                    # Update pipeline_progress.json for album_pipeline LiveStatusDashboard
+                    with open("/tmp/pipeline_progress.json", "w") as ppf:
+                        json.dump({
+                            "track_num": track_num,
+                            "elapsed_sec": int(elapsed),
+                            "phase_name": prog.get("phase_name", "Generating stems"),
+                            "total_cost": round(total_cost, 2)
+                        }, ppf)
                 except Exception:
                     pass
 
@@ -287,27 +1186,36 @@ def main():
                 for j, ct in enumerate(completed, 1):
                     completed_list += f"\n  {j}. ✅ {ct.get('title', '?')}"
 
-                tg_edit(progress_id,
-                    f"⏳ *{args.brief}*\n\n"
-                    f"Track {track_num}/{args.tracks} — {variation['direction']}\n"
-                    f"{phase_info} | ⏱ {int(elapsed)}s{eta}\n"
-                    f"💰 ${total_cost:.2f} so far"
-                    f"{completed_list}")
+                if not args.no_deliver and progress_id:
+                    tg_edit(progress_id,
+                        f"⏳ *{args.brief}*\n\n"
+                        f"Track {track_num}/{args.tracks} — {variation['direction']}\n"
+                        f"{phase_info} | ⏱ {int(elapsed)}s{eta}\n"
+                        f"💰 ${total_cost:.2f} so far"
+                        f"{completed_list}")
 
         progress_thread = threading.Thread(target=_update_progress, daemon=True)
         progress_thread.start()
 
-        # Use enriched brief that includes variation direction
+        # Use Showrunner locked plan when available (zero per-track LLM calls!), else --director
         cmd = [sys.executable, PRODUCER,
                "--prompt", enriched_brief,
-               "--duration", str(args.duration),
+               "--duration", str(this_duration),
                "--quality", args.quality,
                "--target", args.target,
-               "--artist", profile_name,
-               "--album", args.brief,
                "--track-number", str(track_num),
                "--total-tracks", str(args.tracks),
-               "--director", "--no-deliver"]
+               "--no-deliver"]
+        if locked_plan_file and os.path.isfile(locked_plan_file):
+            cmd.extend(["--plan", locked_plan_file])
+        else:
+            cmd.append("--director")
+
+        if predefined_title:
+            cmd.extend(["--title", predefined_title])
+
+        if is_sample:
+            cmd.append("--preview")
 
         if has_vocals:
             cmd.extend(["--lyrics", "[Verse]\nMmm ahh\n(breathy humming)"])
@@ -316,8 +1224,123 @@ def main():
         env["ALBUM_CONTEXT_FILE"] = ctx_file
         env["TRACK_PROGRESS_FILE"] = progress_file
 
-        timeout = 1800 if not is_sample else 600
-        result = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=timeout)
+        max_retries = 3
+        track_success = False
+
+        for attempt in range(1, max_retries + 1):
+            if attempt > 1:
+                log(f"  🔄 Retrying Track {track_num} (attempt {attempt}/{max_retries}) after backoff...")
+                time.sleep(5 * attempt)
+
+            timeout = 1800 if not is_sample else 600
+            result = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=timeout)
+
+            if result.returncode == 0:
+                try:
+                    rj = json.loads(result.stdout.strip().split("\n")[-1])
+                    cost = rj.get("cost_report", {}).get("total_usd", 0)
+                    mp3 = rj.get("files", {}).get("mp3", "")
+                    flac = rj.get("files", {}).get("flac", "")
+                    primary_out = rj.get("file", "")
+                    meta_path = rj.get("metadata", "")
+                    plan_path = meta_path.replace("production_metadata.json", "production_plan.json") if meta_path else ""
+                    prod_dir = os.path.dirname(meta_path) if meta_path else ""
+
+                    # Self-heal MP3/FLAC locally from premaster_mix.wav or primary_out rather than re-billing Venice!
+                    fallback_src = ""
+                    for cand_src in [primary_out, os.path.join(prod_dir, "premaster_mix.wav") if prod_dir else ""]:
+                        if cand_src and os.path.isfile(cand_src) and os.path.getsize(cand_src) > 10000:
+                            fallback_src = cand_src
+                            break
+                    if fallback_src and prod_dir:
+                        if not (flac and os.path.isfile(flac) and os.path.getsize(flac) > 1000):
+                            healed_flac = os.path.join(prod_dir, "master_recovered.flac")
+                            fb_dur = float(this_duration or 220.0)
+                            try:
+                                pr_d = subprocess.run(
+                                    ["ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", fallback_src],
+                                    capture_output=True, text=True, timeout=10,
+                                )
+                                fb_dur = float(json.loads(pr_d.stdout)["format"]["duration"])
+                            except Exception:
+                                pass
+                            fb_fade_d = round(min(15.0, max(11.5, fb_dur * 0.065)) if fb_dur >= 90 else max(0.4, fb_dur * 0.15), 3)
+                            fb_fade_st = round(max(0.0, fb_dur - fb_fade_d), 3)
+                            subprocess.run(
+                                [
+                                    "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", fallback_src,
+                                    "-af", f"afade=t=in:ss=0:d=0.25:curve=qsin,afade=t=out:st={fb_fade_st}:d={fb_fade_d}:curve=hsin",
+                                    "-ar", "48000", "-ac", "2", "-sample_fmt", "s32", healed_flac,
+                                ],
+                                timeout=120,
+                            )
+                            if os.path.isfile(healed_flac) and os.path.getsize(healed_flac) > 1000:
+                                flac = healed_flac
+                        if not (mp3 and os.path.isfile(mp3) and os.path.getsize(mp3) > 1000):
+                            healed_mp3 = os.path.join(prod_dir, "master_recovered.mp3")
+                            subprocess.run(
+                                ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", flac or fallback_src, "-b:a", "320k", healed_mp3],
+                                timeout=120,
+                            )
+                            if os.path.isfile(healed_mp3) and os.path.getsize(healed_mp3) > 1000:
+                                mp3 = healed_mp3
+
+                    # Verify that audio file actually exists and is non-empty
+                    if not (mp3 and os.path.isfile(mp3) and os.path.getsize(mp3) > 1000):
+                        log(f"    ⚠️ Attempt {attempt}: Audio file missing or empty, retrying...")
+                        continue
+
+                    total_cost += cost
+                    default_title = predefined_title or f"Track {track_num}"
+                    info = {"title": default_title, "bpm": None, "key": None,
+                            "genre": None, "has_vocals": has_vocals, "cost_usd": cost,
+                            "direction": variation["direction"], "production_dir": prod_dir}
+
+                    if plan_path and os.path.isfile(plan_path):
+                        with open(plan_path) as f:
+                            plan = json.load(f)
+                        if predefined_title:
+                            info["title"] = predefined_title
+                        else:
+                            plan_title = plan.get("title")
+                            if plan_title and not plan_title.lower().startswith("track "):
+                                info["title"] = plan_title
+                        info.update({"bpm": plan.get("bpm"), "key": plan.get("key"),
+                                     "genre": plan.get("genre")})
+                    elif predefined_title:
+                        info["title"] = predefined_title
+
+                    if not info.get("bpm") and variation.get("bpm"):
+                        info["bpm"] = str(variation.get("bpm"))
+                    if not info.get("key") and variation.get("key"):
+                        info["key"] = str(variation.get("key"))
+
+                    completed.append(info)
+                    track_files.append((info["title"], mp3, flac))
+                    log(f"    ✅ {info['title']} | {info.get('bpm','')} BPM | ${cost:.2f}")
+                    track_success = True
+                    break
+                except Exception as e:
+                    log(f"    ⚠️ Parse error on attempt {attempt}: {e}")
+                    if attempt == max_retries:
+                        default_fallback = predefined_title or f"Track {track_num}"
+                        completed.append({"title": default_fallback, "direction": variation["direction"]})
+                        track_success = True
+            else:
+                stderr_tail = (result.stderr or "").strip().split("\n")[-2:]
+                err_msg = " | ".join(l.strip() for l in stderr_tail if l.strip())
+                log(f"    ❌ Attempt {attempt} failed: {err_msg}")
+                if any(k in err_msg.lower() for k in ("402", "insufficient usd", "insufficient balance", "payment required")):
+                    v_post = _query_venice_budget(args.tracks - i)
+                    bal_str = (
+                        f"Remaining balance: ${v_post['total_usd']:.2f} USD | "
+                        f"Can complete: {min(v_post['completable_tracks'], args.tracks - i)}/{args.tracks - i} remaining tracks | "
+                        f"Shortfall: ${v_post.get('shortfall', 0.0):.2f} USD"
+                        if v_post.get("ok") else "Insufficient USD/DIEM balance"
+                    )
+                    log(f"    ⛔ Venice AI balance depleted (HTTP 402) — {bal_str} — halting retries until credits are added.")
+                    balance_depleted = True
+                    break
 
         # Stop progress thread
         stop_progress.set()
@@ -326,102 +1349,110 @@ def main():
         track_times.append(track_elapsed)
         avg_track_time = sum(track_times) / len(track_times)
 
-        if result.returncode == 0:
-            try:
-                rj = json.loads(result.stdout.strip().split("\n")[-1])
-                cost = rj.get("cost_report", {}).get("total_usd", 0)
-                total_cost += cost
-                mp3 = rj.get("files", {}).get("mp3", "")
-                flac = rj.get("files", {}).get("flac", "")
-                meta_path = rj.get("metadata", "")
-                plan_path = meta_path.replace("production_metadata.json", "production_plan.json") if meta_path else ""
-                prod_dir = os.path.dirname(meta_path) if meta_path else ""
-
-                info = {"title": f"Track {track_num}", "bpm": None, "key": None,
-                        "genre": None, "has_vocals": has_vocals, "cost_usd": cost,
-                        "direction": variation["direction"], "production_dir": prod_dir}
-
-                if plan_path and os.path.isfile(plan_path):
-                    with open(plan_path) as f:
-                        plan = json.load(f)
-                    info.update({"title": plan.get("title", info["title"]),
-                                 "bpm": plan.get("bpm"), "key": plan.get("key"),
-                                 "genre": plan.get("genre")})
-
-                completed.append(info)
-                # For full tracks, prefer FLAC; for samples, MP3 only
-                send_file = mp3
-                if mp3 and os.path.isfile(mp3):
-                    track_files.append((info["title"], mp3, flac))
-                log(f"    ✅ {info['title']} | {info.get('bpm','')} BPM | ${cost:.2f}")
-            except Exception as e:
-                log(f"    ✅ done (parse: {e})")
-                completed.append({"title": f"Track {track_num}", "direction": variation["direction"]})
-        else:
-            log(f"    ❌ failed")
-            stderr_tail = (result.stderr or "").strip().split("\n")[-2:]
-            for line in stderr_tail:
-                log(f"       {line.strip()}")
+        if not track_success:
             failed += 1
+            log(f"    ❌ Track {track_num} failed after {attempt} attempt(s).")
 
-        try:
-            os.remove(ctx_file)
-            os.remove(progress_file)
-        except Exception:
-            pass
+        for tmp_f in (ctx_file, progress_file, locked_plan_file):
+            if tmp_f:
+                try:
+                    os.remove(tmp_f)
+                except Exception:
+                    pass
+        if locals().get("balance_depleted"):
+            break
         if track_num < args.tracks:
             time.sleep(5)
 
     # ─── POST-HOC NAMING ────────────────────────────────────────────────
     # Generate names for any tracks where K3 failed to provide one
-    unnamed = [t for t in completed if t.get("title", "").startswith("Track ")]
+    unnamed = [t for t in completed if t.get("title", "").lower().startswith("track ") or t.get("title") in ("?", "Unknown", "")]
     if unnamed:
         log(f"  Naming {len(unnamed)} unnamed tracks...")
+        # Check predefined track names first
+        still_unnamed = []
+        for t in unnamed:
+            t_num = t.get("number", 0)
+            t_idx = (t_num - 1) if t_num > 0 else completed.index(t)
+            if t_idx < len(track_names) and track_names[t_idx] and not track_names[t_idx].lower().startswith("track "):
+                t["title"] = track_names[t_idx].strip().upper()
+                log(f"    Named from proposal track list: {t['title']}")
+            else:
+                still_unnamed.append(t)
+        unnamed = still_unnamed
+
+    if unnamed:
         api_key = os.environ.get("VENICE_API_KEY", "")
         directions = [t.get("direction", "dark phonk") for t in unnamed]
         album_short = args.brief.split(" - ")[0] if " - " in args.brief else args.brief[:30]
-        try:
-            prompt = (
-                f"Generate {len(unnamed)} dark, evocative 1-3 word track names for a "
-                f"nightride phonk album called '{album_short}'. "
-                f"Track directions: {', '.join(f'{i+1}) {d}' for i, d in enumerate(directions))}. "
-                f"Return ONLY a JSON array of strings. Example: [\"MIDNIGHT PULSE\", \"GHOST WIRE\"]"
-            )
-            payload = json.dumps({
-                "model": "qwen-3-7-plus",
-                "messages": [{"role": "user", "content": prompt}],
-                "temperature": 0.9, "max_tokens": 200,
-            }).encode()
-            req = urllib.request.Request(
-                "https://api.venice.ai/api/v1/chat/completions",
-                data=payload,
-                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            )
-            resp = urllib.request.urlopen(req, timeout=30)
-            raw = json.loads(resp.read())["choices"][0]["message"]["content"]
-            import re as _re
-            match = _re.search(r'\[.*\]', raw, _re.DOTALL)
-            if match:
-                names = json.loads(match.group())
-                for t, name in zip(unnamed, names):
-                    t["title"] = str(name).upper()
-                    log(f"    Named: {t['title']}")
-        except Exception as e:
-            log(f"    Venice naming failed ({e}), using fallback names")
-            # Fallback: generate from direction
-            FALLBACK_NAMES = {
-                "heavy instrumental opener": "IGNITION POINT",
-                "smooth groove": "VELVET UNDERTOW",
-                "different lead instrument": "CHROME SPECTRE",
-                "tempo shift banger": "REDLINE SHIFT",
-                "atmospheric closer": "DAWN EVAPORATE",
-                "subtle vocal texture": "PHANTOM WHISPER",
-                "experimental wildcard": "VOID FRACTURE",
-                "groove-driven": "NEON DRIFT",
-            }
-            for t in unnamed:
-                t["title"] = FALLBACK_NAMES.get(t.get("direction", ""), f"TRACK {t.get('number', '?')}")
-                log(f"    Fallback: {t['title']}")
+
+        FALLBACK_NAMES = {
+            "heavy instrumental opener": "IGNITION POINT",
+            "smooth groove": "VELVET UNDERTOW",
+            "different lead instrument": "CHROME SPECTRE",
+            "tempo shift banger": "REDLINE SHIFT",
+            "atmospheric closer": "DAWN EVAPORATE",
+            "subtle vocal texture": "PHANTOM WHISPER",
+            "experimental wildcard": "VOID FRACTURE",
+            "groove-driven": "NEON DRIFT",
+        }
+        CURATED_FALLBACKS = [
+            "MIDNIGHT RECKONING", "PHANTOM VOLTAGE", "SHADOW RUNNER",
+            "OBSIDIAN DRIFT", "STATIC VEIL", "NEON CATALYST",
+            "BLACK CHROME", "VOID SEQUENCE", "ECLIPSE DRIFT"
+        ]
+
+        names = []
+        if api_key:
+            try:
+                prompt = (
+                    f"Generate {len(unnamed)} dark, evocative 1-3 word track names for a "
+                    f"nightride phonk album called '{album_short}'. "
+                    f"Track directions: {', '.join(f'{i+1}) {d}' for i, d in enumerate(directions))}. "
+                    f"Return ONLY a JSON array of strings. Example: [\"MIDNIGHT PULSE\", \"GHOST WIRE\"]"
+                )
+                for model_cand in ["llama-3.3-70b", "deepseek-v4-flash"]:
+                    try:
+                        payload = json.dumps({
+                            "model": model_cand,
+                            "messages": [{"role": "user", "content": prompt}],
+                            "temperature": 0.8, "max_tokens": 200,
+                        }).encode()
+                        req = urllib.request.Request(
+                            "https://api.venice.ai/api/v1/chat/completions",
+                            data=payload,
+                            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                        )
+                        resp = urllib.request.urlopen(req, timeout=15)
+                        raw = json.loads(resp.read().decode())["choices"][0]["message"].get("content") or ""
+                        import re as _re
+                        match = _re.search(r'\[.*\]', raw, _re.DOTALL)
+                        if match:
+                            parsed_names = json.loads(match.group())
+                            if isinstance(parsed_names, list) and len(parsed_names) >= len(unnamed):
+                                valid = [str(n).strip().upper() for n in parsed_names if str(n).strip() and not str(n).lower().startswith("track ")]
+                                if len(valid) >= len(unnamed):
+                                    names = valid
+                                    break
+                    except Exception as me:
+                        log(f"    Model {model_cand} naming attempt failed: {me}")
+            except Exception as e:
+                log(f"    Venice naming failed ({e}), using fallback names")
+
+        for idx_u, t in enumerate(unnamed):
+            if idx_u < len(names) and names[idx_u] and not names[idx_u].lower().startswith("track "):
+                t["title"] = names[idx_u]
+                log(f"    Named via AI: {t['title']}")
+            else:
+                fallback = FALLBACK_NAMES.get(t.get("direction", ""))
+                existing_titles = [c.get("title") for c in completed if c.get("title")]
+                if not fallback or fallback in existing_titles:
+                    for cand in CURATED_FALLBACKS:
+                        if cand not in existing_titles:
+                            fallback = cand
+                            break
+                t["title"] = (fallback or f"PHANTOM SEQUENCE {idx_u+1}").upper()
+                log(f"    Fallback Name: {t['title']}")
 
         # Update track_files with new names
         new_files = []
@@ -460,24 +1491,6 @@ def main():
     if slug:
         save_batch(slug, batch_data)
 
-    # ─── METADATA TAGGING ───────────────────────────────────────────────
-    tag_candidates = [
-        os.path.join(os.environ.get("HERMES_HOME", "/opt/data"), "skills", "delivery-receipt", "delivery-receipt", "scripts", "tag_metadata.py"),
-        os.path.join(os.environ.get("HERMES_HOME", "/opt/data"), "skills", "delivery-receipt", "scripts", "tag_metadata.py"),
-        r"D:\sp2\data\skills\delivery-receipt\delivery-receipt\scripts\tag_metadata.py",
-        r"D:\sp2\data\skills\delivery-receipt\scripts\tag_metadata.py",
-    ]
-    tag_script = next((p for p in tag_candidates if os.path.isfile(p)), None)
-    if tag_script:
-        log("  🏷️ Stamping clean VØIDRIDE metadata on all generated tracks...")
-        prod_dirs = {t.get("production_dir") for t in completed if t.get("production_dir")}
-        for pdir in prod_dirs:
-            if os.path.isdir(pdir):
-                try:
-                    subprocess.run([sys.executable, tag_script, "--dir", pdir], capture_output=True, timeout=60)
-                except Exception as e:
-                    log(f"  ⚠️ Tagging failed for {pdir}: {e}")
-
     # ─── BATCH DELIVERY ─────────────────────────────────────────────────
     log(f"\n📀 COMPLETE — {len(track_files)}/{args.tracks} tracks, ${total_cost:.2f}")
 
@@ -488,25 +1501,26 @@ def main():
             tracklist += f" ({t['bpm']} BPM, {t.get('key', '?')})"
         tracklist += "\n"
 
-    tg_edit(progress_id,
-            f"📀 *{args.brief}*\n\n"
-            f"{tracklist}\n"
-            f"💰 ${total_cost:.2f} | Delivering {len(track_files)} {mode}...")
+    if not args.no_deliver and progress_id:
+        tg_edit(progress_id,
+                f"📀 *{args.brief}*\n\n"
+                f"{tracklist}\n"
+                f"💰 ${total_cost:.2f} | Delivering {len(track_files)} {mode}...")
 
-    sent = 0
-    for j, (title, mp3, flac) in enumerate(track_files, 1):
-        ok = tg_send_audio(mp3, title=f"{j}. {title}", performer=profile_name)
-        if ok:
-            sent += 1
-            log(f"  📤 {j}/{len(track_files)}: {title}")
-        time.sleep(1)
+        sent = 0
+        for j, (title, mp3, flac) in enumerate(track_files, 1):
+            ok = tg_send_audio(mp3, title=f"{j}. {title}", performer=profile_name)
+            if ok:
+                sent += 1
+                log(f"  📤 {j}/{len(track_files)}: {title}")
+            time.sleep(1)
 
-    tg_edit(progress_id,
-            f"📀 *{args.brief}*\n\n"
-            f"{tracklist}\n"
-            f"💰 ${total_cost:.2f} | ✅ {sent} {mode} delivered")
+        tg_edit(progress_id,
+                f"📀 *{args.brief}*\n\n"
+                f"{tracklist}\n"
+                f"💰 ${total_cost:.2f} | ✅ {sent} {mode} delivered")
 
-    log(f"✅ {sent}/{len(track_files)} delivered to Telegram")
+        log(f"✅ {sent}/{len(track_files)} delivered to Telegram")
 
     # Output batch JSON for upstream consumers
     print(json.dumps(batch_data))

@@ -93,12 +93,20 @@ PHASE 1: Stem Generation (Venice AI audio models)
   └─ PHASE 1b: B-Section Generation (Demucs separation + filtered breakdown)
   └─ PHASE 1c: Stem Analysis (BPM, key, spectral centroid, RMS)
   └─ PHASE 1d: Per-Stem Effects (Pedalboard processing)
-PHASE 2: Mixing (K3 Mix Engineer → ffmpeg)
-PHASE 3: Mastering (ffmpeg mastering chain)
+PHASE 2: Mixing (Post-FX 4-Tier Dynamic Stem Spacing + Spectral/M-S Pocket Carving + 2.8:1 Transient Sidechain)
+PHASE 3: Mastering (2-Pass Linear -11.5 LUFS / -1.0 dBTP / LRA 11.0 + Natural 8-Bar S-Curve Fade-Out `curve=hsin`)
   └─ PHASE 3b: Matchering (reference-based mastering, if reference available)
 PHASE 4: QC Analysis + K3 Quality Controller
 PHASE 5: Delivery (Telegram audio + batch tracking)
 ```
+
+## 🎚️ 4-Tier Dynamic Stem Space & Natural Song Fade-Out
+- **Distinct Stem Level Hierarchy**: `measure_post_fx_stem_levels()` + `compute_deterministic_mix_overrides()` calibrate every supporting stem after Pedalboard FX into 4 distinct, non-overlapping level & frequency tiers relative to `main` (`0 dB`):
+  - **Tier 1 (`main`, `0 dB`)**: Centered 808 sub-bass (`<90 Hz` mono), transient drums (`28 ms` slow-attack conditioning), and lead hook (`125 Hz+` carved above sub).
+  - **Tier 2 (`b_section` `-6.0 dB` in breakdown, `texture` `-7.5 dB`)**: Warm witch-house harmonic counter-layer (`185–5400 Hz`, `-2.2 dB @ 2.2 kHz` center pocket, `mlev=0.76:slev=1.24`).
+  - **Tier 3 (`ear_candy_bus` `-8.0 dB` active, `spatial` `-9.5 dB`)**: Outer 3D shimmer reflections (`420–13500 Hz`, `mlev=0.58:slev=1.46`) and turnaround risers/Doppler foley/chops.
+  - **Tier 4 (`atmosphere` `-11.0 dB`)**: Deep subterranean cavern wash (`105–3200 Hz`, `mlev=0.72:slev=1.30`).
+- **Natural Multi-Stage Fade-Out**: Every song resolves naturally with staggered sub-stem release in `sculpt_main_with_demucs()` (drums filter/taper first → 808 glide → echoing synth/pad tail) followed by an authoritative post-limiter **8-bar raised-cosine S-curve fade-out (`11.5–15.0s`, `curve=hsin`)** in both `auto_processor.py` and `master-producer.py`.
 
 ## Quality Tiers
 

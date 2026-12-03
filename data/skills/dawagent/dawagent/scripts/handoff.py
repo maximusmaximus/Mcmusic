@@ -105,7 +105,7 @@ def load_production_context(metadata_file=None, production_dir=None):
         context["mastering_profile"] = {
             "lufs": mastering.get("lufs", -11.5),
             "true_peak": mastering.get("true_peak", -1.0),
-            "lra": mastering.get("lra", 9.5),
+            "lra": mastering.get("lra", 11.0),
             "compression": mastering.get("compression", {}),
             "eq_bands": mastering.get("eq_bands", []),
             "stereo": mastering.get("stereo", {}),
@@ -216,7 +216,7 @@ def cmd_write(args):
     if context.get("mastering_profile"):
         manifest["mastering_profile"] = context["mastering_profile"]
     else:
-        manifest["mastering_profile"] = {"lufs": -11.5, "true_peak": -1.0, "lra": 9.5}
+        manifest["mastering_profile"] = {"lufs": -11.5, "true_peak": -1.0, "lra": 11.0}
     if context.get("stem_volumes"):
         manifest["stem_volumes"] = context["stem_volumes"]
     if context.get("stem_sources"):

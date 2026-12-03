@@ -322,7 +322,9 @@ def interpret_track_from_cover_and_theme(album_name, album_theme, cover_visual, 
                     f"gliding West Coast 808 slides with slow predatory pitch portamento, always centered and thundering. "
                     f"Punchy acoustic-sampled transient kicks, crisp snap snares thrown wide into metallic impulse reverb, rolling syncopated hi-hats. "
                     f"Detuned analog brass stabs and melancholic sine plucks trace dark minor-pentatonic motifs over predatory Reese bass growls "
-                    f"and spectral pitched-down witch house choir pads. Hyperspatial 3D binaural delay throws surround the listener while the 808 stays dominant. "
+                    f"and spectral pitched-down witch house choir pads with clear dynamic breathing space between the sub-bass, drums, foreground lead, and wide ambient layers. "
+                    f"Hyperspatial 3D binaural delay throws surround the listener while the 808 stays dominant, concluding with a natural gradual nocturnal fade-out "
+                    f"where percussion recedes and gliding sub-bass and reverb tails decay smoothly into silence. "
                     f"NO four-on-the-floor, NO EDM festival drops, NO cheerful G-funk, NO static loops, NO silence drops."
                 ),
                 "texture": (
@@ -375,10 +377,11 @@ def interpret_track_from_cover_and_theme(album_name, album_theme, cover_visual, 
         "   - NEVER use organic/woodland foley (NO 'snapping twigs', NO 'creaking wooden beams', NO acoustic folk/rock percussion).\n"
         "   - NEVER interpret words like 'HELIUM', 'BLEED', 'COLD', or 'SILENCE' as weak, thin, deflating, or drumless audio (NO 'helium-thin whistles', NO 'deflating bass', NO 'airy drumless verses', NO 'slow-burn ambient closer').\n"
         "   - Track 1 and Track 5 MUST hit with the same heavy sub-bass authority and nocturnal cruising groove as Tracks 2, 3, and 4.\n"
-        "6. SMOOTH SPECIAL EFFECTS RULE (CRITICAL FOR VØIDRIDE):\n"
-        "   - Any special effects (`accent_prompt`, `riser_prompt`, `foley_prompt`, or transition FX in `main_prompt`) MUST be velvet-smooth, warm, low-pass filtered on the high end, and drenched in lush dark reverb with gradual fade-ins and long decaying tails.\n"
-        "   - NEVER ask for jarring, harsh, piercing, clicky, clanky, or abrupt sound effects that poke out of the mix.\n"
-        "7. MAIN PROMPT FORMULA: `main_prompt` MUST begin with the genre, BPM, key, and the exact anchor phrase: 'California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento...'\n\n"
+        "6. SMOOTH SPECIAL EFFECTS & LAYERED DYNAMIC SPACE (CRITICAL FOR VØIDRIDE):\n"
+        "   - Leave clear dynamic breathing room between frequency & level tiers so centered 808 sub, crisp percussion, foreground lead motif, and wide harmonic pads each sound distinct yet cohesive.\n"
+        "   - Any special effects (`accent_prompt`, `riser_prompt`, `foley_prompt`, or transition FX in `main_prompt`) MUST be velvet-smooth, warm, low-pass filtered on the high end, and drenched in lush dark reverb with gradual fade-ins and long decaying tails — NEVER jarring, harsh, or abrupt.\n"
+        "7. NATURAL FADE-OUT ENDING (MANDATORY ON ALL TRACKS): Every `main_prompt` MUST end with a natural gradual nocturnal fade-out over the final bars — percussion easing back while the 808 sub sustains a final slow portamento decay and witch-house synth/reverb tails dissolve smoothly into silence (never cut off abruptly).\n"
+        "8. MAIN PROMPT FORMULA: `main_prompt` MUST begin with the genre, BPM, key, and the exact anchor phrase: 'California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento...'\n\n"
         "Return ONLY a valid JSON object (no markdown fences, no commentary):\n"
         "{\n"
         '  "direction": "One-sentence summary of how this track translates the visual cover into VØIDRIDE heavy nightride bass",\n'
@@ -506,6 +509,8 @@ def interpret_track_from_cover_and_theme(album_name, album_theme, cover_visual, 
                             f"massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento. "
                             f"{stems.get('main', '')}"
                         )
+                    if "fade" not in stems.get("main", "").lower() and "outro" not in stems.get("main", "").lower():
+                        stems["main"] = stems["main"].rstrip(". ") + ". Concludes with a natural gradual nocturnal fade-out where percussion recedes and gliding sub-bass and spectral reverb tails decay smoothly into silence."
                     for k in ("texture", "accent", "riser", "foley", "atmosphere", "spatial"):
                         if len(stems.get(k, "")) > 450:
                             stems[k] = stems[k][:445]
@@ -685,7 +690,8 @@ def plan_album_showrunner(album_name, album_theme, cover_visual, track_names, to
         "gliding West Coast 808 slides with slow predatory pitch portamento...'\n"
         "   - STRICTLY FORBIDDEN: NEVER use bracketed timestamps like `[0:00-0:14]`, NEVER use commercial pop/EDM buzzwords "
         "('earworm', 'singable hook', 'club weapon', 'festival drop', 'octave-lifted', 'moment of silence'), "
-        "NEVER ask for silence drops or bass dropouts, and NEVER use organic/woodland foley.\n"
+        "NEVER ask for mid-track silence drops or bass dropouts, and NEVER use organic/woodland foley.\n"
+        "   - DISTINCT DYNAMIC SPACE & NATURAL OUTRO FADE-OUT (MANDATORY ON ALL 5 TRACKS): Articulate clear dynamic separation between the centered 808 sub, crisp transient drums, foreground analog lead motif, and wide background choir/atmosphere beds so every element breathes distinctly yet glues together, AND conclude every track with a natural gradual nocturnal fade-out where percussion recedes and gliding sub-bass and reverb tails decay smoothly into silence (NEVER end abruptly).\n"
         "3. MULTI-STEM DARK DEPTH: For every track, write:\n"
         "   - `texture_prompt` (<420 chars, for `stable-audio-25`): dark witch-house spectral choir pad & detuned analog harmonic haze in the exact locked key and BPM (supporting role, no drums).\n"
         "   - `atmosphere_prompt` (<420 chars, for `stable-audio-25`): deep cavernous cyber-noir sub drone & nocturnal mist/rain reflection bed in the exact locked key and BPM (no drums, no melody).\n"
@@ -808,6 +814,8 @@ def plan_album_showrunner(album_name, album_theme, cover_visual, track_names, to
                     )
                 if "no silence drops" not in mp.lower():
                     mp = mp.rstrip(".") + ". NO four-on-the-floor, NO EDM festival drops, NO silence drops."
+                if "fade" not in mp.lower() and "outro" not in mp.lower():
+                    mp = mp.rstrip(". ") + ". Concludes with a natural gradual nocturnal fade-out where percussion recedes and gliding sub-bass and spectral reverb tails decay smoothly into silence."
 
                 tp = str(
                     item.get("texture_prompt")
@@ -1247,8 +1255,23 @@ def main():
                     if fallback_src and prod_dir:
                         if not (flac and os.path.isfile(flac) and os.path.getsize(flac) > 1000):
                             healed_flac = os.path.join(prod_dir, "master_recovered.flac")
+                            fb_dur = float(this_duration or 220.0)
+                            try:
+                                pr_d = subprocess.run(
+                                    ["ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", fallback_src],
+                                    capture_output=True, text=True, timeout=10,
+                                )
+                                fb_dur = float(json.loads(pr_d.stdout)["format"]["duration"])
+                            except Exception:
+                                pass
+                            fb_fade_d = round(min(15.0, max(11.5, fb_dur * 0.065)) if fb_dur >= 90 else max(0.4, fb_dur * 0.15), 3)
+                            fb_fade_st = round(max(0.0, fb_dur - fb_fade_d), 3)
                             subprocess.run(
-                                ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", fallback_src, "-ar", "48000", "-ac", "2", "-sample_fmt", "s32", healed_flac],
+                                [
+                                    "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", fallback_src,
+                                    "-af", f"afade=t=in:ss=0:d=0.25:curve=qsin,afade=t=out:st={fb_fade_st}:d={fb_fade_d}:curve=hsin",
+                                    "-ar", "48000", "-ac", "2", "-sample_fmt", "s32", healed_flac,
+                                ],
                                 timeout=120,
                             )
                             if os.path.isfile(healed_flac) and os.path.getsize(healed_flac) > 1000:

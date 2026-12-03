@@ -30,13 +30,13 @@
   "mastering": {
     "target_lufs": -11.5,
     "true_peak_db": -1.0,
-    "target_lra": 9.5,
+    "target_lra": 11.0,
     "bass_boost_db": 1.5,
-    "presence_boost_db": 1.6,
-    "air_boost_db": 1.3,
-    "compression_ratio": 2.2
+    "presence_boost_db": 1.4,
+    "air_boost_db": 1.1,
+    "compression_ratio": 1.6
   },
-  "prompt_prefix": "California bass and heavy West Coast bass mixed with melodic nightride vibes, nocturnal cruising atmosphere, massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, punchy acoustic-sampled transient kicks, crisp snap snares with wide stereo metallic reverb throws, rolling syncopated hi-hats. Melancholic detuned analog brass and dark minor-pentatonic sine plucks, coiling Reese bass growls, pitched-down spectral witch house choir pads, and holographic spatial sound design. HYPERSPATIAL & DYNAMIC SOUNDSTAGE: wide stereo panning, binaural delay throws, and 3D atmospheric movement that surrounds the listener while the 808 sub stays centered and thundering. SMOOTH ATMOSPHERIC BUILDUP: start eerie and atmospheric, gradually intensify with rising nocturnal pads, detuned plucks, and sub swells before the bass drops full force — a slow psychological descent into a thundering West Coast bassline. CRITICAL: 808 bass is ALWAYS the dominant force in the mix — heavy, resonant, gliding, never subordinate to pads or atmosphere. Dynamic contrast between atmospheric verses and crushing sub drops. Smooth, seamlessly blended spatial delay echoes, silky filtered swells, and lush reverb-washed atmospheric transitions as subtle background FX — any special effects must fade in and out gently and sit deep in the nocturnal mix, NEVER jarring, harsh, or abrupt. NO four-on-the-floor, NO cheerful G-funk cliches, NO EDM festival drops, NO galloping beats, NO static loops, NO silence drops, NO generic commercial pop-trap hooks, NO jarring SFX. Pure heavy California West Coast nightride bass: menacing, hypnotic, melodic, hyperspatial, thundering.",
+  "prompt_prefix": "California bass and heavy West Coast bass mixed with melodic nightride vibes, nocturnal cruising atmosphere, massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento, punchy acoustic-sampled transient kicks, crisp snap snares with wide stereo metallic reverb throws, rolling syncopated hi-hats. Melancholic detuned analog brass and dark minor-pentatonic sine plucks, coiling Reese bass growls, pitched-down spectral witch house choir pads, and holographic spatial sound design. HYPERSPATIAL & DYNAMIC SOUNDSTAGE: distinct dynamic level space and spectral separation between centered 808 sub-bass, crisp percussion, foreground melodic lead, and wide 3D harmonic/atmospheric beds so every stem breathes clearly yet locks cohesively into one groove. SMOOTH ATMOSPHERIC BUILDUP & NATURAL FADE-OUT: start eerie and atmospheric, descend into a thundering West Coast bassline with dynamic contrast between spacious verses/breakdowns and heavy sub drops, and conclude every song with a natural gradual nocturnal fade-out over the final bars where percussion recedes and gliding sub-bass and spectral reverb tails decay smoothly into silence (NEVER cut off abruptly). CRITICAL: 808 bass is ALWAYS the dominant force in the mix — heavy, resonant, gliding, never subordinate to pads or atmosphere. Smooth, seamlessly blended spatial delay echoes, silky filtered swells, and lush reverb-washed atmospheric transitions as subtle background FX — any special effects must fade in and out gently and sit deep in the nocturnal mix, NEVER jarring, harsh, or abrupt. NO four-on-the-floor, NO cheerful G-funk cliches, NO EDM festival drops, NO galloping beats, NO static loops, NO mid-track silence drops, NO abrupt endings, NO generic commercial pop-trap hooks, NO jarring SFX. Pure heavy California West Coast nightride bass: menacing, hypnotic, melodic, hyperspatial, thundering.",
   "catalog": [
     {
       "title": "GHOST CIRCUIT",
@@ -9277,8 +9277,9 @@
       "riser": "voidride-sfx-vault",
       "foley": "elevenlabs-sound-effects-v2"
     },
-    "sound_signature": "Dominant gliding California 808 sub-bass with slow predatory pitch portamento, coiling Reese bass undertones, pitched-down spectral witch-house choirs, melancholic detuned analog brass & minor-pentatonic sine plucks, and ultra-smooth, deeply reverb-blended nocturnal spatial transitions — menacing, hypnotic, cohesive, never generic or jarring.",
+    "sound_signature": "Dominant gliding California 808 sub-bass with slow predatory pitch portamento, coiling Reese bass undertones, pitched-down spectral witch-house choirs, melancholic detuned analog brass & minor-pentatonic sine plucks, distinct 4-tier dynamic stem spacing, and natural nocturnal S-curve fade-outs — menacing, hypnotic, spacious, cohesive, never generic or abrupt.",
     "anti_patterns": [
+      "NO abrupt track endings or hard cutoffs",
       "NO jarring or abrupt special effects",
       "NO harsh piercing transients or loud unblended SFX",
       "NO choppy glitch stutters that interrupt the nocturnal groove",

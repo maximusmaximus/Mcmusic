@@ -29,14 +29,53 @@ MANIFEST_NAME = "handoff.json"
 # ── VØIDRIDE Dark Sub-Heavy Nightride Mastering Targets ──
 DEFAULT_LUFS = -11.5
 DEFAULT_TRUE_PEAK = -1.0
-DEFAULT_LRA = 9.5
+DEFAULT_LRA = 11.0
 
 DEFAULT_VOLUMES = {
     "drums": 1.0,
-    "bass": 0.92,
-    "vocals": 1.05,
-    "other": 0.85,
+    "bass": 0.94,
+    "vocals": 1.02,
+    "other": 0.80,
 }
+
+
+def get_audio_duration(filepath):
+    """Probe exact duration in seconds via ffprobe."""
+    try:
+        res = subprocess.run(
+            ["ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", str(filepath)],
+            capture_output=True, text=True, timeout=15,
+        )
+        return float(json.loads(res.stdout)["format"]["duration"])
+    except Exception:
+        return None
+
+
+def compute_natural_fade_out_window(duration, bpm=134):
+    """Compute a musical, bar-proportioned raised-cosine S-curve fade-out window (fade_start, fade_dur).
+    - Full songs (>= 90s): ~8 musical bars (11.5s - 15.0s) so endings resolve naturally to -inf dB.
+    - Medium previews (20s - 89s): ~18% of duration (3.2s - 4.8s).
+    - Short test clips (< 20s): ~10% of duration (0.25s - 0.65s) so core LUFS stays accurate.
+    """
+    dur = float(duration or 0.0)
+    if dur <= 0.5:
+        return 0.0, 0.2
+    try:
+        bpm_val = float(bpm)
+    except Exception:
+        bpm_val = 134.0
+    if not (75.0 <= bpm_val <= 185.0):
+        bpm_val = 134.0
+    bar_sec = 4.0 * (60.0 / bpm_val)
+    if dur >= 90.0:
+        fade_dur = min(15.0, max(11.5, bar_sec * 8.0))
+    elif dur >= 20.0:
+        fade_dur = min(4.8, max(3.2, dur * 0.18))
+    else:
+        fade_dur = min(0.65, max(0.25, dur * 0.10))
+    fade_dur = round(min(fade_dur, dur * 0.45), 3)
+    fade_start = round(max(0.0, dur - fade_dur), 3)
+    return fade_start, fade_dur
 
 
 def log(msg):
@@ -134,8 +173,8 @@ def build_premix_from_stems(stems, manifest, premix_out, use_sidechain=True):
             filters.append(f"{bed_labels[0]}acopy[bed_bus]")
 
         filters.append("[core_bus]asplit=2[core_main][sc_raw]")
-        filters.append("[sc_raw]lowpass=f=135,highpass=f=30[sc_key]")
-        filters.append("[bed_bus][sc_key]sidechaincompress=threshold=0.04:ratio=3.2:attack=5:release=185:detection=peak:mix=0.68[bed_ducked]")
+        filters.append("[sc_raw]lowpass=f=115,highpass=f=32[sc_key]")
+        filters.append("[bed_bus][sc_key]sidechaincompress=threshold=0.055:ratio=2.8:attack=6:release=160:detection=peak:mix=0.56[bed_ducked]")
         filters.append("[core_main][bed_ducked]amix=inputs=2:duration=longest:normalize=0:weights=1.0 1.0[out]")
     else:
         mix_inputs = "".join(f"[s{i}]" for i in range(n))
@@ -179,16 +218,21 @@ def master_two_pass(input_wav, manifest, flac_output):
     air_gain = 1.1 if ("air" in plan_text or "spatial" in plan_text or "shimmer" in plan_text) else 0.9
     side_w = 1.12 if ("stereo" in plan_text or "wide" in plan_text or "haas" in plan_text) else 1.08
 
-    # Tone & spatial sculpt BEFORE loudness normalization (NO heavy compressor — preserves 808 sub & transient punch!)
+    # Tone & spatial sculpt BEFORE loudness normalization (NO heavy compressor — preserves 808 sub, crest factor & inter-stem level space!)
     pre_stages = [
         "highpass=f=24:p=2",
         f"equalizer=f=50:t=q:w=1.0:g={sub_gain}",
-        "equalizer=f=265:t=q:w=1.6:g=-1.3",
+        "equalizer=f=265:t=q:w=1.6:g=-1.5",
         "equalizer=f=3000:t=q:w=1.3:g=0.8",
         f"equalizer=f=10500:t=h:w=0.7:g={air_gain}",
         f"stereotools=mlev=1.0:slev={side_w}",
     ]
     pre_chain = ",".join(pre_stages)
+
+    # Compute natural raised-cosine S-curve fade-out window (applied AFTER alimiter so ending decays cleanly to -inf dB!)
+    dur_sec = get_audio_duration(input_wav) or 220.0
+    fade_start, fade_dur = compute_natural_fade_out_window(dur_sec, bpm=manifest.get("bpm", 134))
+    log(f"  🌅 Natural S-curve fade-out scheduled: start={fade_start:.2f}s, duration={fade_dur:.2f}s (total={dur_sec:.2f}s)")
 
     # Pass 1 measurement
     stats = measure_loudness(input_wav, pre_chain=pre_chain, lufs=lufs, tp=tp, lra=lra)
@@ -208,14 +252,17 @@ def master_two_pass(input_wav, manifest, flac_output):
     else:
         ln_filter = f"loudnorm=I={lufs}:TP={tp}:LRA={lra}"
 
-    # Sub-90Hz mono crossover + Pass 2 linear loudnorm + gentle harmonic soft-clip + brickwall true-peak ceiling
+    fade_tail = f"afade=t=in:ss=0:d=0.25:curve=qsin,afade=t=out:st={fade_start}:d={fade_dur}:curve=hsin"
+
+    # Sub-90Hz mono crossover + Pass 2 linear loudnorm + gentle harmonic soft-clip + brickwall true-peak ceiling + natural S-curve fade-out
     fc = (
         f"[0:a]{pre_chain},acrossover=split=90[low][high];"
         f"[low]pan=stereo|c0=0.5*c0+0.5*c1|c1=0.5*c0+0.5*c1[lowm];"
         f"[lowm][high]amix=inputs=2:duration=longest:normalize=0:weights=1 1,"
         f"{ln_filter},"
-        f"asoftclip=type=sin:param=0.65,"
-        f"alimiter=limit={tp}dB:level=false[out]"
+        f"asoftclip=type=sin:param=0.80,"
+        f"alimiter=limit={tp}dB:level=false,"
+        f"{fade_tail}[out]"
     )
 
     cmd = [
@@ -229,7 +276,7 @@ def master_two_pass(input_wav, manifest, flac_output):
     res = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
     if res.returncode != 0:
         # Clean fallback without acrossover if needed
-        fb_af = f"{pre_chain},{ln_filter},asoftclip=type=sin:param=0.65,alimiter=limit={tp}dB:level=false"
+        fb_af = f"{pre_chain},{ln_filter},asoftclip=type=sin:param=0.80,alimiter=limit={tp}dB:level=false,{fade_tail}"
         cmd_fb = [
             "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
             "-i", str(input_wav),

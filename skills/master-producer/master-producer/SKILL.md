@@ -24,19 +24,20 @@ python3 /opt/data/skills/master-producer/master-producer/scripts/master-producer
   [--chat-id TELEGRAM_CHAT_ID]
 ```
 
-### Album / Batch (PREFERRED for multiple tracks)
+### Album / Batch (PREFERRED for multiple tracks — Cohesive VØIDRIDE Nocturnal EP)
 ```bash
 python3 /opt/data/skills/master-producer/master-producer/scripts/produce-album.py \
   --brief "ALBUM BRIEF" \
   --tracks 5 \
-  --duration 180 \
-  --quality standard \
-  [--vocals-pct 5]
+  --duration 220 \
+  --closer-duration 236 \
+  --quality hyperspatial \
+  [--vocals-pct 0]
 ```
 
 **IMPORTANT RULES:**
 1. Use `terminal` tool, NOT `process` — this is a long-running multi-step pipeline
-2. Warn the user this takes **3-15 minutes per track** and costs ~$2.30/track
+2. Warn the user this takes **3-10 minutes per track** and costs **~$3.16/track** (~$15.80 audio + ~$0.52 covers = **~$16.32/album** in Cohesive VØIDRIDE `hyperspatial` mode)
 3. **ONLY send the final mastered file** to the user, NOT stems or intermediate files
 4. **Do NOT paste JSON output** in chat — parse it and respond naturally
 
@@ -92,29 +93,50 @@ PHASE 1: Stem Generation (Venice AI audio models)
   └─ PHASE 1b: B-Section Generation (Demucs separation + filtered breakdown)
   └─ PHASE 1c: Stem Analysis (BPM, key, spectral centroid, RMS)
   └─ PHASE 1d: Per-Stem Effects (Pedalboard processing)
-PHASE 2: Mixing (K3 Mix Engineer → ffmpeg)
-PHASE 3: Mastering (ffmpeg mastering chain)
+PHASE 2: Mixing (Post-FX 4-Tier Dynamic Stem Spacing + Spectral/M-S Pocket Carving + 2.8:1 Transient Sidechain)
+PHASE 3: Mastering (2-Pass Linear -11.5 LUFS / -1.0 dBTP / LRA 11.0 + Natural 8-Bar S-Curve Fade-Out `curve=hsin`)
   └─ PHASE 3b: Matchering (reference-based mastering, if reference available)
 PHASE 4: QC Analysis + K3 Quality Controller
 PHASE 5: Delivery (Telegram audio + batch tracking)
 ```
 
+## 🎚️ 4-Tier Dynamic Stem Space & Natural Song Fade-Out
+- **Distinct Stem Level Hierarchy**: `measure_post_fx_stem_levels()` + `compute_deterministic_mix_overrides()` calibrate every supporting stem after Pedalboard FX into 4 distinct, non-overlapping level & frequency tiers relative to `main` (`0 dB`):
+  - **Tier 1 (`main`, `0 dB`)**: Centered 808 sub-bass (`<90 Hz` mono), transient drums (`28 ms` slow-attack conditioning), and lead hook (`125 Hz+` carved above sub).
+  - **Tier 2 (`b_section` `-6.0 dB` in breakdown, `texture` `-7.5 dB`)**: Warm witch-house harmonic counter-layer (`185–5400 Hz`, `-2.2 dB @ 2.2 kHz` center pocket, `mlev=0.76:slev=1.24`).
+  - **Tier 3 (`ear_candy_bus` `-8.0 dB` active, `spatial` `-9.5 dB`)**: Outer 3D shimmer reflections (`420–13500 Hz`, `mlev=0.58:slev=1.46`) and turnaround risers/Doppler foley/chops.
+  - **Tier 4 (`atmosphere` `-11.0 dB`)**: Deep subterranean cavern wash (`105–3200 Hz`, `mlev=0.72:slev=1.30`).
+- **Natural Multi-Stage Fade-Out**: Every song resolves naturally with staggered sub-stem release in `sculpt_main_with_demucs()` (drums filter/taper first → 808 glide → echoing synth/pad tail) followed by an authoritative post-limiter **8-bar raised-cosine S-curve fade-out (`11.5–15.0s`, `curve=hsin`)** in both `auto_processor.py` and `master-producer.py`.
+
 ## Quality Tiers
 
 | Tier | Stems | Est. Time | Est. Cost | Best For |
 |------|-------|-----------|-----------|----------|
-| `quick` | 2 (main + texture) | 3-5 min | ~$1 | Demos, previews |
-| `standard` | 3 (main + texture + accent) | 5-10 min | ~$2.30 | Good quality tracks |
-| `premium` | 4 (main + texture + accent + atmosphere) | 8-15 min | ~$3 | Release-ready productions |
+| `quick` | 2 (main + dark witch-house texture) | 2-4 min | ~$2.95 | Demos, previews |
+| `standard` | 4 (main + texture + vault accent/riser) | 3-5 min | ~$2.95 | Solid dark nightride tracks |
+| `premium` | 6 (main + texture/atmosphere + vault SFX + foley) | 4-6 min | ~$3.16 | Rich layered nocturnal productions |
+| `hyperspatial` | 7 (main `elevenlabs-music` + `stable-audio-25` witch-house texture/atmosphere + Demucs 3D spatial + SFX vault riser/accent + foley) | 4-7 min | ~$3.16/track (~$16.32/album) | Default Cohesive VØIDRIDE Nocturnal Productions |
+
+## 💳 Live Venice AI Balance & Track Completion Capacity Check
+- Both `album_pipeline.py` and `produce-album.py` automatically query `GET https://api.venice.ai/api/v1/api_keys/rate_limits` (with `Authorization: Bearer $VENICE_API_KEY`) before starting production, before each track, and whenever an HTTP `402` or incomplete batch occurs.
+- Live balance and track capacity are persisted to `/opt/data/music/venice_balance_status.json` (and `/tmp/venice_balance_status.json`), containing:
+  - `total_usd` (`usd` + `diem`), `cost_per_track` (`~$3.16` in Cohesive VØIDRIDE `hyperspatial` mode: `216–224s` chapters + `236s` closer in the `<=240s` Venice bucket), `remaining_tracks`, `completable_tracks`, `tracks_needed_cost` (`~$15.80`), `cover_cost` (`~$0.52`), and `shortfall_total` (full album avg `~$16.32 USD`).
+- **Agent Directive**: Whenever inference runs out or a production pauses, ALWAYS inspect `/opt/data/music/venice_balance_status.json` (or query `/api/v1/api_keys/rate_limits`) and tell the user:
+  1. The exact **remaining Venice balance** (`$X.XX USD` / `DIEM`).
+  2. **How many tracks** the remaining balance can complete (`X/Y remaining tracks` at `~$3.16/track`).
+  3. The exact **shortfall** needed to finish all remaining tracks + covers (`$Z.ZZ USD`).
 
 ## Stem Model Selection
 
-| Stem | Default Model | Role |
-|------|--------------|------|
-| **Main** | `elevenlabs-music` (instrumental) / `ace-step-15` (structured vocals) | Core track |
-| **Texture** | `stable-audio-25` | Ambient harmonic support |
-| **Accent** | `elevenlabs-sound-effects-v2` | Short transition SFX |
-| **Atmosphere** | `stable-audio-25` | Wide ambient bed |
+| Stem | Default Model / Source | Role |
+|------|------------------------|------|
+| **Main** | `elevenlabs-music` (authentic VØIDRIDE flagship) / `ace-step-15` (vocals) | Core continuous West Coast 808 + dark nightride cruise |
+| **Texture** | `stable-audio-25` (`$0.19`, phase/key-locked to main) | Dark witch-house spectral choir pad & analog harmonic haze |
+| **Atmosphere** | `stable-audio-25` (`$0.19`, phase/key-locked to main) | Deep cavernous cyber-noir sub drone & rain reflection wash |
+| **Spatial** | `demucs-harmonic-synth` (derived from `main` Demucs `other`, `$0.00`) | 100% chord-locked 3D Haas & binaural reflection field |
+| **Riser** | `voidride-sfx-vault` (click-free filtered analog riser, `$0.00`) | Velvet-smooth non-jarring transition sweep |
+| **Accent** | `voidride-sfx-vault` (warm dark sub-impact bloom, `$0.00`) | Smooth low-passed section downbeat swell |
+| **Foley** | `elevenlabs-sound-effects-v2` (`$0.02`) | Bespoke warm low-passed cyber-noir environmental texture |
 
 ## DJ Profiles & Sonic DNA
 
@@ -130,25 +152,26 @@ Profile includes:
 For batch production of multiple tracks:
 - **One updating Telegram message** with phase, elapsed time, ETA, and cost
 - **HERMES_SILENT=1** propagated to all subprocesses — zero spam
-- **Per-track variation rules** (heavy opener, smooth groove, tempo shift, etc.)
+- **Strict album cohesion grid** (`derive_cohesive_album_grid`: unified subgenre, `>=4/5` home minor key, `<=10 BPM` cruising pocket, shared sonic palette)
 - **Post-hoc naming** via Venice text API for any tracks K3 didn't title
 - **Batch tracking** saved to `profiles/<slug>/batches/<timestamp>.json`
 
 ### Album Arguments
 ```
---brief TEXT       Album description
---tracks N         Number of tracks (default: 5)
---duration SECS    Per-track duration (default: 60)
---quality TIER     quick/standard/premium
---vocals-pct N     Percentage of tracks with vocals (default: 0)
---preview          Force MP3-only delivery (no FLAC)
+--brief TEXT             Album description
+--tracks N               Number of tracks (default: 5)
+--duration SECS          Nocturnal chapter duration for Tracks 1-4 (default: 220)
+--closer-duration SECS   Extended closer duration for final track (default: 236)
+--quality TIER           quick/standard/premium/hyperspatial
+--vocals-pct N           Percentage of tracks with vocals (default: 0)
+--preview                Force MP3-only delivery (no FLAC)
 ```
 
 ## Target Profiles
 
 | Profile | Loudness | Format | Use Case |
 |---------|----------|--------|----------|
-| `streaming` | -14 LUFS | MP3 320k / FLAC 48k-24bit | Spotify, Apple, YouTube |
+| `streaming` | -11.5 LUFS (-1.0 dBTP, LRA 9.5, 2-pass linear loudnorm) | MP3 320k / FLAC 48k-24bit | VØIDRIDE Dark Sub-Heavy Nightride Streaming & SoundCloud |
 | `l-acoustics` | -18 LUFS | AIFF 96k/24-bit + L-ISA stems | L-Acoustics PA rigs |
 | `club` | -8 LUFS | WAV 48k/24-bit | Club systems, DJ sets |
 | `headphones` | -16 LUFS | FLAC 48k/24-bit | Critical listening |

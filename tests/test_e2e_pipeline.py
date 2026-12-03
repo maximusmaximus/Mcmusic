@@ -550,11 +550,12 @@ class TestHermeticE2EPipeline(unittest.TestCase):
             mp_mod = _load_module("master_producer_e2e", mp_path)
 
             in_wav = tmp / "premaster_mix.wav"
+            # Generate 24s steady stereo mix so natural S-curve fade-out (~4.3s) is acoustically verifiable!
             subprocess.run(
                 [
                     "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-                    "-f", "lavfi", "-i", "sine=frequency=60:duration=6:sample_rate=48000",
-                    "-f", "lavfi", "-i", "sine=frequency=330:duration=6:sample_rate=48000",
+                    "-f", "lavfi", "-i", "sine=frequency=60:duration=24:sample_rate=48000",
+                    "-f", "lavfi", "-i", "sine=frequency=330:duration=24:sample_rate=48000",
                     "-filter_complex", "[0:a][1:a]amix=inputs=2:weights=0.8 0.5,aformat=channel_layouts=stereo,volume=0.35",
                     "-ar", "48000", "-ac", "2", str(in_wav),
                 ],
@@ -578,6 +579,35 @@ class TestHermeticE2EPipeline(unittest.TestCase):
             self.assertTrue(mp3_file and os.path.isfile(mp3_file), f"MP3 output missing: {res}")
             self.assertGreater(os.path.getsize(flac_file), 15_000, "FLAC output was empty/truncated")
             self.assertGreater(os.path.getsize(mp3_file), 15_000, "MP3 output was empty/truncated")
+
+            # Verify natural raised-cosine S-curve fade-out on BOTH master_producer FLAC AND auto_processor FLAC!
+            auto_proc_path = REPO_ROOT / "data" / "skills" / "dawagent" / "dawagent" / "scripts" / "auto_processor.py"
+            auto_mod = _load_module("auto_proc_fade_e2e", auto_proc_path)
+            auto_mod.LOG_FILE = tmp / "auto_fade.log"
+            daw_flac = tmp / "DAW_FADE_MASTER.flac"
+            daw_res = auto_mod.master_two_pass(
+                in_wav,
+                {"bpm": 136, "mastering_profile": {"lufs": -11.5, "true_peak": -1.0, "lra": 11.0}},
+                daw_flac,
+            )
+            self.assertEqual(daw_res.returncode, 0, daw_res.stderr)
+
+            import struct
+            for label, check_flac in (("master-producer", flac_file), ("auto_processor", str(daw_flac))):
+                pcm = subprocess.run(
+                    ["ffmpeg", "-v", "error", "-i", check_flac, "-f", "f32le", "-ac", "1", "-ar", "1000", "-"],
+                    capture_output=True, check=True, timeout=30,
+                ).stdout
+                samples = struct.unpack(f"<{len(pcm)//4}f", pcm)
+                # Body RMS (8s..14s) vs Final 250ms RMS -> must decay smoothly by > 35 dB to near-silence!
+                body_seg = samples[8000:14000]
+                mid_fade_seg = samples[-2200:-1700]
+                tail_seg = samples[-250:]
+                body_rms = (sum(x * x for x in body_seg) / len(body_seg)) ** 0.5
+                mid_rms = (sum(x * x for x in mid_fade_seg) / len(mid_fade_seg)) ** 0.5
+                tail_rms = (sum(x * x for x in tail_seg) / len(tail_seg)) ** 0.5
+                self.assertGreater(body_rms, mid_rms * 1.25, f"{label} fade-out did not begin smoothly before final 2s")
+                self.assertLess(tail_rms, body_rms * 0.015, f"{label} ended abruptly (tail_rms={tail_rms:.5f} vs body_rms={body_rms:.5f})")
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

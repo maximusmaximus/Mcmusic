@@ -66,6 +66,17 @@ def audit_and_heal():
     ok, msg = check_script_args(master_prod, ["--title", "--artist", "--album", "--plan", "hyperspatial"])
     if not ok:
         issues.append(f"master-producer.py invalid: {msg}")
+    else:
+        mp_txt = open(master_prod, "r", encoding="utf-8", errors="ignore").read()
+        if "compute_natural_fade_out_window" not in mp_txt or "STEM_TIER_OFFSET_DB" not in mp_txt:
+            issues.append("master-producer.py missing compute_natural_fade_out_window or 4-tier STEM_TIER_OFFSET_DB")
+
+    # 3a. Check auto_processor.py natural fade-out & LRA 11.0
+    auto_proc_script = "/opt/data/skills/dawagent/dawagent/scripts/auto_processor.py"
+    if os.path.exists(auto_proc_script):
+        ap_txt = open(auto_proc_script, "r", encoding="utf-8", errors="ignore").read()
+        if "compute_natural_fade_out_window" not in ap_txt or "curve=hsin" not in ap_txt:
+            issues.append("auto_processor.py missing compute_natural_fade_out_window or S-curve fade-out")
 
     # 3b. Check venice-music.py has elevenlabs-music-v2-5
     venice_music = "/opt/data/skills/venice-music/venice-music/scripts/venice-music.py"
@@ -186,6 +197,7 @@ def audit_and_heal():
                 or "REQUIRED_PROPOSAL_COUNT = 5" not in soul_txt
                 or "WEEKLY VENICE MODEL SCOUT" not in soul_txt
                 or "COHESIVE ALBUM COVER ART" not in soul_txt
+                or "4-TIER DYNAMIC STEM SPACING & NATURAL FADE-OUT" not in soul_txt
             ):
                 patch_soul = os.path.join(SCRIPTS_DIR, "patch_soul.py")
                 if os.path.exists(patch_soul):

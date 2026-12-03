@@ -218,14 +218,14 @@ STEM_CONFIG = {
         "fallback_model": "demucs-harmonic-synth",
         "prompt_template": "Dark witch house spectral choir pad and detuned analog harmonic haze for: {prompt}. Supporting nocturnal layer, no drums",
         "duration_override": None,
-        "mix_volume": 0.21,  # Dark witch-house harmonic pad depth
-        "pan": 0.0,          # Center (wide)
+        "mix_volume": 0.34,  # Tier 2: Foreground witch-house harmonic counter-layer (~ -7.5 dB below main)
+        "pan": 0.0,          # Wide M/S halo
     },
     "accent": {
         "model": "voidride-sfx-vault",
         "fallback_model": "elevenlabs-sound-effects-v2",
         "prompt_template": "Smooth warm sub-bass swell impact with soft low-passed resonance and lush dark cavernous reverb tail, rounded attack, no harsh transients or sharp clicks, blends seamlessly, 5 seconds",
-        "mix_volume": 0.24,  # Tucked smoothly into the mix at transitions
+        "mix_volume": 0.30,  # Tucked smoothly into the mix at transitions
         "pan": 0.0,          # Center for warm low-mid weight
         "placement": "transitions",
         "max_duration": 8,
@@ -234,7 +234,7 @@ STEM_CONFIG = {
         "model": "voidride-sfx-vault",
         "fallback_model": "elevenlabs-sound-effects-v2",
         "prompt_template": "Silky dark analog synth filter sweep and warm reversed reverb swell, gradual smooth crescendo with soft high-frequency roll-off, no harsh white noise or abrupt cutoff, 5 seconds",
-        "mix_volume": 0.22,
+        "mix_volume": 0.28,
         "pan": 0.0,
         "placement": "transitions",
         "max_duration": 8,
@@ -242,7 +242,7 @@ STEM_CONFIG = {
     "foley": {
         "model": _FOLEY_SFX_MODEL,
         "prompt_template": "Subtle nocturnal cyber-noir ambient texture: soft distant rain-slicked highway wash, warm low-passed analog hum, and deep velvet reverb reflections, smooth and understated, no sharp clicks, 6 seconds",
-        "mix_volume": 0.19,
+        "mix_volume": 0.25,
         "pan": -0.15,
         "placement": "transitions",
         "max_duration": 8,
@@ -251,27 +251,27 @@ STEM_CONFIG = {
         "model": _DARK_TEXTURE_MODEL,
         "fallback_model": "demucs-harmonic-synth",
         "prompt_template": "Deep cavernous cyber-noir sub-bass drone and nocturnal mist reflection wash for: {prompt}. Dark analog depth, no drums, no melody",
-        "mix_volume": 0.16,  # Cavernous nocturnal ambient bed
-        "pan": -0.25,
+        "mix_volume": 0.22,  # Tier 4: Deep subterranean nocturnal floor (~ -11 dB below main)
+        "pan": -0.22,
     },
     "spatial": {
         "model": "demucs-harmonic-synth",
         "fallback_model": "stable-audio-25",
         "prompt_template": "Hyperspatial 3D audio landscape, wide binaural stereo panning, holographic spatial delays, shimmering spectral echoes and dynamic sound design for: {prompt}. Immersive, wide-angle, cinematic depth",
-        "mix_volume": 0.19,  # Holographic 3D chord-locked spatial layer
-        "pan": 0.35,
+        "mix_volume": 0.42,  # Tier 3: Outer 3D crystalline shimmer reflections (~ -9.5 dB below main)
+        "pan": 0.32,
     },
     "b_section": {
         "model": "demucs-htdemucs",
         "fallback_model": "stable-audio-25",
         "prompt_template": "Atmospheric minimal breakdown version: {prompt}. Sparse, filtered, spacious",
-        "mix_volume": 0.34,  # Audible during breakdown pocket for dark depth
-        "pan": 0.15,
+        "mix_volume": 0.44,  # Tier 2b: Breakdown-exclusive harmonic contrast (muted 0.0 outside breakdown/outro)
+        "pan": 0.12,
     },
     "ear_candy_bus": {
         "model": "hybrid-sfx-bus",
         "prompt_template": "Velvet-smooth beat-locked spatial transition bus: gentle S-curve risers, warm low-passed sub swells, recessed ambient foley washes, and lush reverb-drenched harmonic echoes",
-        "mix_volume": 0.24,
+        "mix_volume": 0.38,  # Tier 3b: Audible turnaround risers, Doppler foley & witch-house sample chops
         "pan": 0.0,
     },
 }
@@ -280,17 +280,17 @@ STEM_CONFIG = {
 TARGET_PROFILES = {
     "streaming": {
         "description": "VØIDRIDE Dark Sub-Heavy Nightride Master (SoundCloud, Spotify, Apple Music)",
-        "lufs": -11.5, "true_peak": -1.0, "lra": 9.5,
+        "lufs": -11.5, "true_peak": -1.0, "lra": 11.0,
         "hp_freq": 24, "hp_order": 2,
         "mono_fold_below": 90,
-        "comp_threshold": -17, "comp_ratio": 2.0, "comp_attack": 22, "comp_release": 220, "comp_makeup": 1.0,
+        "comp_threshold": -14, "comp_ratio": 1.6, "comp_attack": 28, "comp_release": 240, "comp_makeup": 0.0,
         "eq": [
             {"f": 50, "w": 0.85, "g": 1.5},
-            {"f": 270, "w": 1.6, "g": -1.3},
-            {"f": 3000, "w": 1.4, "g": 1.2},
-            {"f": 10500, "w": 0.9, "g": 1.0},
+            {"f": 270, "w": 1.6, "g": -1.5},
+            {"f": 3000, "w": 1.4, "g": 1.1},
+            {"f": 10500, "w": 0.9, "g": 1.1},
         ],
-        "stereo_mid": 1.0, "stereo_side": 1.10,
+        "stereo_mid": 1.0, "stereo_side": 1.12,
         "sample_rate": 48000,
         "primary_format": "flac",
         "outputs": ["flac", "mp3"],
@@ -455,8 +455,8 @@ def compose_prompt(user_prompt, profile=None):
         "IMPORTANT: Use only music-production language. Avoid violent or aggressive words "
         "like 'assault', 'attack', 'brutal', 'destroy', 'violent', 'weapon', 'war', 'blood'. "
         "Instead use music terms: 'powerful', 'intense', 'heavy', 'massive', 'thundering'. "
-        "Include a suggested song structure at the end, like: "
-        "'Structure: 8-bar filtered intro, 16-bar main drop, 8-bar minimal breakdown, 16-bar final drop'. "
+        "Include a suggested song structure at the end with a smooth natural fade-out outro, like: "
+        "'Structure: 8-bar filtered intro, 16-bar main drop, 8-bar spacious breakdown, 16-bar final drop, 8-bar natural nocturnal fade-out outro where percussion recedes and synth/sub reverb tails decay smoothly to silence'. "
         "Just output the music description paragraph directly."
         f"{profile_hint}"
     )
@@ -793,8 +793,9 @@ CRITICAL RULES:
 1. Each stem gets its OWN prompt, tailored to that model's max_prompt length
 2. Main stem prompt ("{_MAIN_MUSIC_MODEL}", 110-185 words continuous dark prose): MUST start with exact subgenre, BPM (122-146), dark minor key (Cm/Dm/Fm/Ebm), and the VØIDRIDE anchor:
    "California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento..."
-   - Describe continuous centered 808 sub glides, coiling Reese undertones, punchy acoustic-sampled kicks, crisp metallic snap snares, rolling syncopated hi-hats, detuned analog brass/sine motifs, spectral witch-house choir pads, and 3D binaural delay throws.
-   - STRICTLY FORBIDDEN: NEVER use bracketed timestamps like [0:00-0:14], NEVER ask for silence drops or bass dropouts, and NEVER use commercial pop/EDM clichés ("earworm", "octave-lifted Climax Drop 2", "moment of silence").
+   - Describe continuous centered 808 sub glides, coiling Reese undertones, punchy acoustic-sampled kicks, crisp metallic snap snares, rolling syncopated hi-hats, detuned analog brass/sine motifs, spectral witch-house choir pads, and 3D binaural delay throws, with clear dynamic breathing space between the sub-bass, crisp percussion, foreground lead motif, and wide background pads.
+   - NATURAL OUTRO FADE-OUT (MANDATORY): End the final 8 bars with a smooth, natural nocturnal fade-out — percussion gradually strips back while the 808 sub sustains a final slow portamento decay and detuned synth/witch-house reverb tails dissolve smoothly into silence (NEVER end abruptly mid-bar).
+   - STRICTLY FORBIDDEN: NEVER use bracketed timestamps like [0:00-0:14], NEVER ask for mid-track silence drops or bass dropouts, and NEVER use commercial pop/EDM clichés ("earworm", "octave-lifted Climax Drop 2", "moment of silence").
 3. Dark harmonic & atmospheric beds (texture, atmosphere): Set model to "{_DARK_TEXTURE_MODEL}" (<440 chars) in the exact track key and BPM:
    - texture: dark witch-house spectral choir pad & detuned analog harmonic haze (supporting layer, no drums)
    - atmosphere: deep cavernous cyber-noir sub drone & nocturnal mist reflection wash (no drums, no melody)
@@ -1035,11 +1036,13 @@ OUTPUT VALID JSON (no markdown, no code fences):
                             mp = re.sub(re.escape(bad_phrase), "predatory West Coast nightride", mp, flags=re.IGNORECASE)
                         if "california bass" not in mp.lower() and "west coast" not in mp.lower():
                             mp = (
-                                f"Dynamic hit-arranged hyperspatial West Coast nightride trap & witch house bass, {plan_bpm} BPM, {plan.get('key', 'Dm')}. "
-                                f"Filtered haunted earworm synth hook intro building through a brief pre-drop breath into explosive California 808 sub-bass glides "
-                                f"with predatory pitch portamento, punchy transient kicks, crisp snap snares, stripped tension bridge, and octave-lifted climax final drop. "
+                                f"Dark nightride trap & witch house, {plan_bpm} BPM, {plan.get('key', 'Dm')}. "
+                                f"California bass and heavy West Coast bass mixed with melodic nightride vibes — massive continuous 808 sub-bass glides "
+                                f"with slow predatory pitch portamento, punchy transient kicks, crisp snap snares, distinct dynamic space between bass, drums, and detuned analog leads, "
                                 + mp
                             )
+                        if "fade" not in mp.lower() and "outro" not in mp.lower():
+                            mp = mp.rstrip(". ") + ". Concludes with a natural gradual nocturnal fade-out where percussion recedes and gliding sub-bass and spectral synth reverb tails decay smoothly into silence."
                         stem_info["prompt"] = mp
 
                     model = stem_info.get("model", "")
@@ -1378,37 +1381,63 @@ def update_sonic_dna(profile_path):
     log(f"  📊 Sonic DNA updated ({len(catalog)} tracks in history)")
 
 
-# ─── Arrangement Sections ───────────────────────────────────────────────
-# Define how stem volumes change over time to create song structure.
-# Volume floors raised to prevent jarring drops. Crossfade duration (XFADE_SEC)
-# smooths transitions between sections instead of hard cuts.
+# ─── Arrangement Sections & Natural Outro Window ────────────────────────
+# Define how stem volumes evolve across sections to create distinct dynamic breathing room
+# while preserving continuous VØIDRIDE low-end authority on 'main'.
 XFADE_SEC = 4.5  # seconds of smooth crossfade between sections (hypnotic nocturnal continuity)
-MIN_VOLUME_FLOOR = 0.55  # prevent jarring drops while letting atmospheric beds bloom smoothly
+MIN_VOLUME_FLOOR = 0.55  # floor applied ONLY to 'main' mid-track (supporting stems respect 0.0 & ducked pockets!)
+
+
+def compute_natural_fade_out_window(duration, bpm=134):
+    """Compute a musical, bar-proportioned raised-cosine S-curve fade-out window (fade_start, fade_dur).
+    - Full tracks (>= 90s): ~8 musical bars (11.5s - 15.0s) so songs resolve organically without abrupt cutoffs.
+    - Medium previews (20s - 89s): ~18% of duration (3.2s - 4.8s).
+    - Short test/SFX clips (< 20s): ~10% of duration (0.25s - 0.65s) to preserve core loudness measurement.
+    """
+    dur = float(duration or 0.0)
+    if dur <= 0.5:
+        return 0.0, 0.2
+    bpm_val = float(bpm) if (bpm and 75 <= float(bpm) <= 185) else 134.0
+    bar_sec = 4.0 * (60.0 / bpm_val)
+    if dur >= 90.0:
+        fade_dur = min(15.0, max(11.5, bar_sec * 8.0))
+    elif dur >= 20.0:
+        fade_dur = min(4.8, max(3.2, dur * 0.18))
+    else:
+        fade_dur = min(0.65, max(0.25, dur * 0.10))
+    fade_dur = round(min(fade_dur, dur * 0.45), 3)
+    fade_start = round(max(0.0, dur - fade_dur), 3)
+    return fade_start, fade_dur
+
 
 ARRANGEMENT = {
     # Each section: (start%, end%, {stem: volume_multiplier})
-    # Multipliers preserve continuous VØIDRIDE low-end authority while opening cavernous witch-house haze in the breakdown.
-    "intro":     (0.00, 0.14, {"main": 0.88, "texture": 1.00, "accent": 0.50, "riser": 0.72, "foley": 0.90, "atmosphere": 1.10, "b_section": 0.0, "spatial": 1.08, "ear_candy_bus": 0.82}),
-    "build":     (0.14, 0.36, {"main": 0.96, "texture": 0.88, "accent": 0.75, "riser": 0.92, "foley": 0.80, "atmosphere": 0.90, "b_section": 0.0, "spatial": 0.95, "ear_candy_bus": 0.88}),
-    "drop":      (0.36, 0.58, {"main": 1.00, "texture": 0.68, "accent": 0.88, "riser": 0.58, "foley": 0.60, "atmosphere": 0.66, "b_section": 0.0, "spatial": 0.78, "ear_candy_bus": 0.85}),
-    "breakdown": (0.58, 0.73, {"main": 0.84, "texture": 1.06, "accent": 0.68, "riser": 0.90, "foley": 0.92, "atmosphere": 1.15, "b_section": 1.00, "spatial": 1.18, "ear_candy_bus": 0.92}),
-    "drop2":     (0.73, 0.91, {"main": 1.03, "texture": 0.70, "accent": 0.92, "riser": 0.80, "foley": 0.62, "atmosphere": 0.68, "b_section": 0.0, "spatial": 0.85, "ear_candy_bus": 0.88}),
-    "outro":     (0.91, 1.00, {"main": 0.84, "texture": 0.95, "accent": 0.58, "riser": 0.50, "foley": 0.88, "atmosphere": 1.05, "b_section": 0.0, "spatial": 1.06, "ear_candy_bus": 0.80}),
+    # Supporting stems step back (-5 to -7 dB) in Drops so 808/drums/lead cut cleanly, and bloom (+2 dB) in Intro/Breakdown/Outro!
+    "intro":     (0.00, 0.14, {"main": 0.86, "texture": 1.18, "accent": 0.55, "riser": 0.80, "foley": 0.95, "atmosphere": 1.22, "b_section": 0.00, "spatial": 1.20, "ear_candy_bus": 0.95}),
+    "build":     (0.14, 0.36, {"main": 0.95, "texture": 0.92, "accent": 0.80, "riser": 1.00, "foley": 0.85, "atmosphere": 0.88, "b_section": 0.00, "spatial": 1.00, "ear_candy_bus": 1.05}),
+    "drop":      (0.36, 0.58, {"main": 1.00, "texture": 0.52, "accent": 0.92, "riser": 0.55, "foley": 0.52, "atmosphere": 0.46, "b_section": 0.00, "spatial": 0.68, "ear_candy_bus": 0.72}),
+    "breakdown": (0.58, 0.73, {"main": 0.82, "texture": 1.22, "accent": 0.72, "riser": 0.95, "foley": 1.00, "atmosphere": 1.25, "b_section": 1.00, "spatial": 1.28, "ear_candy_bus": 1.08}),
+    "drop2":     (0.73, 0.90, {"main": 1.03, "texture": 0.58, "accent": 0.95, "riser": 0.82, "foley": 0.56, "atmosphere": 0.50, "b_section": 0.00, "spatial": 0.76, "ear_candy_bus": 0.82}),
+    "outro":     (0.90, 1.00, {"main": 0.80, "texture": 1.15, "accent": 0.50, "riser": 0.40, "foley": 0.92, "atmosphere": 1.20, "b_section": 0.35, "spatial": 1.22, "ear_candy_bus": 0.85}),
 }
 
 
-def build_arrangement_volume(stem_role, duration):
+def build_arrangement_volume(stem_role, duration, base_vol_override=None):
     """Build an ffmpeg volume expression with smooth crossfades between sections.
 
-    Instead of hard if(lt(t,...)) cuts, uses linear interpolation across
-    XFADE_SEC-wide windows at each section boundary so volume changes
-    are gradual, not jarring. Enforces MIN_VOLUME_FLOOR.
+    Honors calibrated post-FX `base_vol_override` so multi-tier stem gain-staging is preserved,
+    and applies `MIN_VOLUME_FLOOR` strictly to 'main' so supporting stems genuinely duck in drops
+    and mute when inactive (e.g. b_section = 0.0 outside breakdown/outro).
     """
     if not duration or duration <= 0:
         return None
 
-    base_vol = STEM_CONFIG.get(stem_role, {}).get("mix_volume", 1.0)
-    vol_floor = base_vol * MIN_VOLUME_FLOOR  # absolute minimum
+    base_vol = (
+        float(base_vol_override)
+        if base_vol_override is not None
+        else float(STEM_CONFIG.get(stem_role, {}).get("mix_volume", 1.0))
+    )
+    vol_floor = (base_vol * MIN_VOLUME_FLOOR) if stem_role == "main" else 0.0
 
     # Collect (time_boundary, target_volume) pairs
     sections = sorted(ARRANGEMENT.values(), key=lambda x: x[0])
@@ -1416,7 +1445,7 @@ def build_arrangement_volume(stem_role, duration):
     for start_pct, end_pct, vols in sections:
         t_end = duration * end_pct
         mult = vols.get(stem_role, 1.0)
-        final_vol = max(base_vol * mult, vol_floor)  # enforce floor
+        final_vol = max(base_vol * mult, vol_floor)
         parts.append((t_end, final_vol))
 
     # Build expression with linear crossfades between sections.
@@ -1672,39 +1701,108 @@ def analyze_stem(filepath):
         return None
 
 
+def measure_post_fx_stem_levels(stems):
+    """Measure post-FX, post-alignment active RMS dB and peak amplitude for every stem
+    (including b_section and ear_candy_bus) so 4-tier level staging is exact regardless of source model loudness.
+    """
+    levels = {}
+    try:
+        import numpy as np
+        for stem in (stems or []):
+            role = stem.get("role")
+            fp = stem.get("file")
+            if not role or not fp or not os.path.isfile(fp):
+                continue
+            proc = subprocess.run(
+                ["ffmpeg", "-v", "error", "-i", fp, "-f", "f32le", "-ac", "1", "-ar", "22050", "-"],
+                capture_output=True, timeout=30,
+            )
+            if proc.returncode != 0 or not proc.stdout:
+                continue
+            y = np.frombuffer(proc.stdout, dtype=np.float32)
+            if len(y) < 2205:
+                continue
+            peak = float(np.max(np.abs(y)) + 1e-9)
+            win = 22050
+            n_w = max(1, len(y) // win)
+            win_rms = np.array([
+                float(np.sqrt(np.mean(y[k * win:(k + 1) * win] ** 2)))
+                for k in range(n_w)
+            ], dtype=np.float32)
+            # Filter out silent padding windows (> -52 dBFS) so episodic stems (ear_candy_bus) measure active events!
+            active = win_rms[win_rms > 0.0025]
+            if len(active) == 0:
+                eff_rms = float(np.sqrt(np.mean(y ** 2)) + 1e-9)
+            elif role in ("ear_candy_bus", "accent", "riser", "foley"):
+                eff_rms = float(np.percentile(active, 75))
+            else:
+                eff_rms = float(np.mean(active))
+            rms_db = round(20.0 * math.log10(max(eff_rms, 1e-7)), 2)
+            prev_analysis = stem.get("analysis") or {}
+            levels[role] = {
+                "rms_db": rms_db,
+                "peak_lin": round(peak, 4),
+                "spectral_centroid_hz": prev_analysis.get("spectral_centroid_hz", 1800),
+            }
+    except Exception as e:
+        log(f"  ⚠️ Post-FX stem level probe fallback: {e}")
+    return levels
+
+
+# Relative target offsets (dB below main RMS) creating 4 distinct, unmasked dynamic depth tiers:
+#   Tier 1 (0.0 dB):   main (808 sub + transient drums + foreground lead hook)
+#   Tier 2 (-6..-7.5): b_section (breakdown spotlight) & texture (witch-house harmonic counter-pad)
+#   Tier 3 (-8..-9.5): ear_candy_bus (turnaround risers/foley/chops) & spatial (outer 3D shimmer)
+#   Tier 4 (-11.0 dB): atmosphere (deep subterranean cavern floor)
+STEM_TIER_OFFSET_DB = {
+    "b_section": -6.0,
+    "texture": -7.5,
+    "ear_candy_bus": -8.0,
+    "spatial": -9.5,
+    "atmosphere": -11.0,
+    "accent": -8.5,
+    "riser": -8.5,
+    "foley": -9.5,
+}
+
+
 def compute_deterministic_mix_overrides(stems_analysis):
-    """Deterministic spectral & RMS gain-staging (replaces flaky LLM mix guesses at $0.00 cost).
-    Ensures supporting beds never mask the main 808 sub or lead hook, while keeping stereo separation clean.
+    """Calibrate post-FX stems into 4 distinct, non-overlapping dynamic level tiers relative to 'main' ($0.00 cost).
+    Prevents supporting stems from vanishing (e.g. -47 dB Demucs spatial) OR masking the main 808/lead hook,
+    while carving complementary frequency pockets so every stem sounds distinct yet cohesive.
     """
     overrides = {}
-    target_bed_rms_db = {
-        "texture": -19.5,
-        "atmosphere": -20.5,
-        "spatial": -21.0,
-        "b_section": -18.5,
-        "ear_candy_bus": -19.0,
-    }
+    main_info = (stems_analysis or {}).get("main") or {}
+    main_rms_db = float(main_info.get("rms_db", -15.5))
+    main_rms_db = max(-22.0, min(-11.0, main_rms_db))
+
     for role, analysis in (stems_analysis or {}).items():
         if role == "main" or not isinstance(analysis, dict):
             continue
-        base_vol = STEM_CONFIG.get(role, {}).get("mix_volume", 0.18)
+        base_vol = float(STEM_CONFIG.get(role, {}).get("mix_volume", 0.28))
         rms_db = analysis.get("rms_db")
-        centroid = analysis.get("spectral_centroid_hz", 1800)
+        peak_lin = float(analysis.get("peak_lin") or 0.5)
+        centroid = float(analysis.get("spectral_centroid_hz") or 1800)
         vol = base_vol
-        if rms_db is not None and role in target_bed_rms_db:
-            excess_db = float(rms_db) - target_bed_rms_db[role]
-            if excess_db > 1.5:
-                atten = 10.0 ** (-min(excess_db * 0.55, 8.0) / 20.0)
-                vol = round(max(base_vol * atten, 0.07), 3)
-            elif excess_db < -6.0:
-                boost = 10.0 ** (min(abs(excess_db) * 0.35, 3.5) / 20.0)
-                vol = round(min(base_vol * boost, base_vol * 1.35), 3)
+
+        if rms_db is not None and role in STEM_TIER_OFFSET_DB:
+            target_post_vol_db = main_rms_db + STEM_TIER_OFFSET_DB[role]
+            needed_gain_db = target_post_vol_db - float(rms_db)
+            # Clamp gain to safe musical bounds [-18 dB .. +9.5 dB]
+            clamped_gain_db = max(-18.0, min(9.5, needed_gain_db))
+            vol = 10.0 ** (clamped_gain_db / 20.0)
+            # Peak headroom guard so no supporting stem ever clips above -2.2 dBFS (0.78 linear)
+            if peak_lin > 0.01 and (vol * peak_lin) > 0.78:
+                vol = 0.78 / peak_lin
+            vol = round(max(0.06, min(vol, 2.80)), 3)
 
         eq_rule = "none"
-        if role in ("texture", "atmosphere") and centroid > 3400:
-            eq_rule = "lowpass_3800hz"
+        if role == "texture" and centroid > 3800:
+            eq_rule = "lowpass_4800hz"
+        elif role == "atmosphere":
+            eq_rule = "lowpass_3200hz"
         elif role == "spatial":
-            eq_rule = "highpass_260hz"
+            eq_rule = "highpass_420hz"
 
         overrides[role] = {
             "volume": vol,
@@ -2281,6 +2379,15 @@ def sculpt_main_with_demucs(main_path, separated_stems, grid, output_dir):
         beat_sec = grid["beat_sec"]
         bar_sec = grid["bar_sec"]
 
+        # 0. Internal Sub-Stem Spectral Pocket Carving (keeps drums, 808 bass & melodic synths distinct inside main!):
+        # - High-pass 'other' above 125 Hz so low synth rumble never clouds the 808 fundamental.
+        # - Gently attenuate 230-350 Hz boxiness on 'bass' (-18%) so snare body & lead motifs cut cleanly above the sub.
+        if sr >= 16000:
+            sos_hp_other = butter(2, 125, btype="highpass", fs=sr, output="sos")
+            other = sosfilt(sos_hp_other, other, axis=1)
+            sos_mud_bass = butter(2, [230, 350], btype="bandpass", fs=sr, output="sos")
+            bass = bass - 0.18 * sosfilt(sos_mud_bass, bass, axis=1)
+
         # 1. Breakdown Nocturnal Pocket (breakdown + 1 bar -> drop_2 - 1 bar):
         # Smoothly recess drums to 0.42x while keeping 808 sub-bass warm and dominant (1.08x)
         bd_start = int((grid["breakdown"] + bar_sec * 1.0) * sr)
@@ -2350,7 +2457,40 @@ def sculpt_main_with_demucs(main_path, separated_stems, grid, output_dir):
             bass[:, d2_start:d2_end] *= d2_env[None, :]
             log(f"  🔊 Added subtle +0.5 dB Drop 2 sub-bass & kick authority ({d2_start/sr:.1f}s–{d2_end/sr:.1f}s)")
 
-        sculpted = np.clip(drums + bass + other + vocals, -0.98, 0.98).astype(np.float32)
+        # 4. Natural Staggered Musical Outro Resolution (drums settle & warm-filter first, 808 glides down next,
+        #    melodic synths & echo reflections linger into the master raised-cosine S-curve fade-out):
+        total_sec = n_frames / float(sr)
+        _, fade_dur = compute_natural_fade_out_window(total_sec, bpm=grid.get("bpm", 134))
+        outro_span = min(total_sec * 0.25, fade_dur * 1.15)
+        outro_frames = int(round(outro_span * sr))
+        if outro_frames > int(2.0 * sr) and outro_frames < n_frames:
+            o_idx = n_frames - outro_frames
+            t_out = np.linspace(0.0, 1.0, outro_frames, dtype=np.float32)
+            # Drums warm-rolloff (blend toward 2.8 kHz LPF) and recede smoothly to 0.16x ahead of the master fade
+            drum_taper = 0.16 + 0.84 * (0.5 * (1.0 + np.cos(np.pi * t_out)))
+            if sr >= 16000:
+                drums_lp = sosfilt(butter(2, 2800, btype="lowpass", fs=sr, output="sos"), drums[:, o_idx:], axis=1)
+                lp_mix = np.clip(t_out * 1.25, 0.0, 1.0)[None, :]
+                drums[:, o_idx:] = (drums[:, o_idx:] * (1.0 - lp_mix) + drums_lp * lp_mix) * drum_taper[None, :]
+            else:
+                drums[:, o_idx:] *= drum_taper[None, :]
+
+            # 808 Sub sustains warm glide weight slightly longer before easing to 0.40x
+            bass_t = np.clip((t_out - 0.18) / 0.82, 0.0, 1.0)
+            bass_taper = 0.40 + 0.60 * (0.5 * (1.0 + np.cos(np.pi * bass_t)))
+            bass[:, o_idx:] *= bass_taper[None, :]
+
+            # Melodic 'other' adds a subtle echoing nocturnal tail so harmonic decay carries the final bars
+            echo_d = max(1, int(beat_sec * 0.75 * sr))
+            if outro_frames > echo_d * 2:
+                o_tail = sosfilt(sos_bp, other[:, o_idx:], axis=1)
+                other[:, o_idx + echo_d:] += 0.28 * o_tail[:, :-echo_d]
+            log(f"  🌅 Sculpted staggered musical outro resolution over final {outro_span:.1f}s (drums filter/recede -> 808 glide -> synth echo tail)")
+
+        sculpted = (drums + bass + other + vocals).astype(np.float32)
+        peak_val = float(np.max(np.abs(sculpted)))
+        if peak_val > 0.86:
+            sculpted *= (0.86 / peak_val)  # Preserve >= 1.3 dB true transient headroom (zero internal clipping!)
         sculpted_path = os.path.join(output_dir, "main_sculpted.wav")
         with AudioFile(sculpted_path, "w", sr, sculpted.shape[0]) as f:
             f.write(sculpted)
@@ -2417,15 +2557,17 @@ def build_ear_candy_bus(stems, separated_stems, grid, main_path, output_dir):
             c = clip.copy().astype(np.float32)
             # Soft RMS ceiling normalization so loud 0 dBFS SFX clips never poke out above the beat
             rms = float(np.sqrt(np.mean(c ** 2)) + 1e-8)
-            target_rms = 0.085
+            target_rms = 0.135
             if rms > target_rms:
                 c *= (target_rms / rms)
+            elif rms > 1e-5 and rms < target_rms * 0.45:
+                c *= min(2.4, (target_rms * 0.70) / rms)
             # Soft tanh transient rounding before filtering
-            c = np.tanh(c * 1.4) / 1.4
+            c = np.tanh(c * 1.25) / 1.25
             sfx_board = Pedalboard([
                 HighpassFilter(cutoff_frequency_hz=95),
                 LowpassFilter(cutoff_frequency_hz=float(lpf_hz)),
-                Compressor(threshold_db=-22, ratio=4.0, attack_ms=1.5, release_ms=180),
+                Compressor(threshold_db=-19, ratio=2.4, attack_ms=4.0, release_ms=170),
                 Chorus(rate_hz=0.24, depth=0.22, mix=0.25),
                 Reverb(room_size=0.88, damping=0.55, wet_level=float(reverb_wet), dry_level=1.0 - float(reverb_wet) * 0.65, width=1.0),
             ])
@@ -2597,9 +2739,9 @@ def build_ear_candy_bus(stems, separated_stems, grid, main_path, output_dir):
         # Final bus glue: smooth low-pass roll-off (6500Hz) + gentle glue compression + cohesive dark reverb
         bus_glue = Pedalboard([
             HighpassFilter(cutoff_frequency_hz=90),
-            LowpassFilter(cutoff_frequency_hz=6500),
-            Compressor(threshold_db=-20, ratio=3.0, attack_ms=5.0, release_ms=200),
-            Reverb(room_size=0.86, damping=0.52, wet_level=0.28, dry_level=0.72, width=1.0),
+            LowpassFilter(cutoff_frequency_hz=6800),
+            Compressor(threshold_db=-18, ratio=2.0, attack_ms=10.0, release_ms=180),
+            Reverb(room_size=0.86, damping=0.52, wet_level=0.26, dry_level=0.74, width=1.0),
         ])
         bus = bus_glue(bus, sr)
         bus = np.clip(bus, -0.95, 0.95).astype(np.float32)
@@ -2630,56 +2772,59 @@ def process_stem_effects(stem_path, stem_role, output_path=None):
 
     STEM_EFFECTS = {
         "main": Pedalboard([
-            HighpassFilter(cutoff_frequency_hz=28),
-            Compressor(threshold_db=-18, ratio=2.8, attack_ms=12, release_ms=140),
-            Gain(gain_db=1.8),
+            HighpassFilter(cutoff_frequency_hz=26),
+            PeakFilter(cutoff_frequency_hz=285, gain_db=-1.8, q=1.5),  # Clear low-mid mud between 808 & snare/lead
+            Compressor(threshold_db=-14, ratio=1.6, attack_ms=28, release_ms=180),  # Slow attack preserves transient snap & crest space!
+            Gain(gain_db=-0.5),
         ]),
         "texture": Pedalboard([
-            HighpassFilter(cutoff_frequency_hz=140),
-            PeakFilter(cutoff_frequency_hz=310, gain_db=-3.0, q=1.4),  # Unmask low-mid mud for 808 clarity
+            HighpassFilter(cutoff_frequency_hz=185),
+            PeakFilter(cutoff_frequency_hz=290, gain_db=-3.5, q=1.4),   # Unmask 808 upper harmonics
+            PeakFilter(cutoff_frequency_hz=2200, gain_db=-2.2, q=1.2),  # Carve vocal/lead hook presence window in center
             Chorus(rate_hz=0.42, depth=0.24, centre_delay_ms=7.0, feedback=0.1, mix=0.28),
-            Reverb(room_size=0.58, damping=0.4, wet_level=0.28, dry_level=0.72, width=0.95),
-            LowpassFilter(cutoff_frequency_hz=12500),
+            Reverb(room_size=0.58, damping=0.42, wet_level=0.28, dry_level=0.72, width=0.96),
+            LowpassFilter(cutoff_frequency_hz=5400),
         ]),
         "atmosphere": Pedalboard([
-            HighpassFilter(cutoff_frequency_hz=70),
-            PeakFilter(cutoff_frequency_hz=260, gain_db=-2.5, q=1.2),
+            HighpassFilter(cutoff_frequency_hz=105),
+            PeakFilter(cutoff_frequency_hz=250, gain_db=-3.2, q=1.3),
             Chorus(rate_hz=0.22, depth=0.30, centre_delay_ms=8.5, feedback=0.15, mix=0.32),
             Delay(delay_seconds=0.45, feedback=0.28, mix=0.22),
-            Reverb(room_size=0.88, damping=0.32, wet_level=0.44, dry_level=0.56, width=1.0),
-            LowpassFilter(cutoff_frequency_hz=11500),
+            Reverb(room_size=0.88, damping=0.38, wet_level=0.44, dry_level=0.56, width=1.0),
+            LowpassFilter(cutoff_frequency_hz=3200),  # Deep subterranean band, zero overlap with high spatial shimmer
         ]),
         "accent": Pedalboard([
             HighpassFilter(cutoff_frequency_hz=95),
             LowpassFilter(cutoff_frequency_hz=5800),
-            Compressor(threshold_db=-18, ratio=4.0, attack_ms=2.0, release_ms=160),
-            Reverb(room_size=0.82, damping=0.50, wet_level=0.48, dry_level=0.58, width=1.0),
-            Gain(gain_db=-1.5),
+            Compressor(threshold_db=-18, ratio=2.6, attack_ms=4.0, release_ms=160),
+            Reverb(room_size=0.82, damping=0.50, wet_level=0.46, dry_level=0.60, width=1.0),
+            Gain(gain_db=-0.5),
         ]),
         "riser": Pedalboard([
             HighpassFilter(cutoff_frequency_hz=110),
             LowpassFilter(cutoff_frequency_hz=6000),
             Phaser(rate_hz=0.25, depth=0.35, mix=0.30),
-            Reverb(room_size=0.86, damping=0.52, wet_level=0.50, dry_level=0.55, width=1.0),
-            Gain(gain_db=-1.5),
+            Reverb(room_size=0.86, damping=0.52, wet_level=0.48, dry_level=0.58, width=1.0),
+            Gain(gain_db=-0.5),
         ]),
         "foley": Pedalboard([
             HighpassFilter(cutoff_frequency_hz=160),
             LowpassFilter(cutoff_frequency_hz=5200),
-            Compressor(threshold_db=-20, ratio=3.5, attack_ms=2.5, release_ms=160),
-            Reverb(room_size=0.84, damping=0.55, wet_level=0.52, dry_level=0.54, width=1.0),
-            Gain(gain_db=-2.0),
+            Compressor(threshold_db=-19, ratio=2.5, attack_ms=4.0, release_ms=160),
+            Reverb(room_size=0.84, damping=0.55, wet_level=0.50, dry_level=0.56, width=1.0),
+            Gain(gain_db=-1.0),
         ]),
         "b_section": Pedalboard([
-            HighpassFilter(cutoff_frequency_hz=110),
+            HighpassFilter(cutoff_frequency_hz=130),
+            PeakFilter(cutoff_frequency_hz=280, gain_db=-2.5, q=1.3),
             Chorus(rate_hz=0.28, depth=0.32, mix=0.30),
             Delay(delay_seconds=0.375, feedback=0.32, mix=0.25),
             Reverb(room_size=0.86, wet_level=0.38, dry_level=0.62, width=1.0),
-            LowpassFilter(cutoff_frequency_hz=7500),
+            LowpassFilter(cutoff_frequency_hz=6800),
         ]),
         "spatial": Pedalboard([
-            HighpassFilter(cutoff_frequency_hz=175),
-            PeakFilter(cutoff_frequency_hz=340, gain_db=-3.5, q=1.3),  # Carve center pocket for main synths & 808
+            HighpassFilter(cutoff_frequency_hz=420),  # Dedicated upper crystalline halo (zero low-mid mud overlap!)
+            PeakFilter(cutoff_frequency_hz=1850, gain_db=-2.0, q=1.2),
             Mix([
                 # Core modulated 3D path
                 Chain([
@@ -2690,25 +2835,25 @@ def process_stem_effects(stem_path, stem_role, output_path=None):
                 ]),
                 # Holographic +12st Shimmer Octave Layer
                 Chain([
-                    HighpassFilter(cutoff_frequency_hz=380),
+                    HighpassFilter(cutoff_frequency_hz=520),
                     PitchShift(semitones=12),
                     LowpassFilter(cutoff_frequency_hz=10500),
                     Delay(delay_seconds=0.50, feedback=0.40, mix=0.55),
                     Reverb(room_size=0.96, damping=0.20, wet_level=0.75, dry_level=0.25, width=1.0),
-                    Gain(gain_db=-10.5),
+                    Gain(gain_db=-9.5),
                 ]),
                 # Dark -12st Sub-Octave Spectral Undertow
                 Chain([
-                    HighpassFilter(cutoff_frequency_hz=150),
+                    HighpassFilter(cutoff_frequency_hz=220),
                     PitchShift(semitones=-12),
                     LowpassFilter(cutoff_frequency_hz=1900),
                     Reverb(room_size=0.88, wet_level=0.55, dry_level=0.45, width=1.0),
-                    Gain(gain_db=-11.5),
+                    Gain(gain_db=-10.5),
                 ]),
             ]),
-            HighShelfFilter(cutoff_frequency_hz=6500, gain_db=2.0),
-            LowpassFilter(cutoff_frequency_hz=15000),
-            Gain(gain_db=1.2),
+            HighShelfFilter(cutoff_frequency_hz=6500, gain_db=2.2),
+            LowpassFilter(cutoff_frequency_hz=13500),
+            Gain(gain_db=4.5),
         ]),
     }
 
@@ -2994,33 +3139,42 @@ def export_daw_stems(active_stems, output_dir, main_duration):
         pan = stem.get("mix_pan_override", config.get("pan", 0.0))
 
         filters = []
-        arr_expr = build_arrangement_volume(role, main_duration)
+        arr_expr = build_arrangement_volume(role, main_duration, base_vol_override=volume)
         if arr_expr:
             filters.append(f"volume='{arr_expr}':eval=frame")
         else:
             filters.append(f"volume={volume}")
 
+        eq_override = stem.get("mix_eq_override", "")
+        if eq_override:
+            if eq_override.startswith("lowpass_"):
+                freq = eq_override.split("_")[1].replace("hz", "")
+                filters.append(f"lowpass=f={freq}")
+            elif eq_override.startswith("highpass_"):
+                freq = eq_override.split("_")[1].replace("hz", "")
+                filters.append(f"highpass=f={freq}")
+
         if role == "spatial":
             filters.append(
                 "haas=left_delay=2.1:right_delay=11.8:side_gain=1.38:middle_phase=0"
-                ",apulsator=mode=sine:timing=hz:hz=0.08:amount=0.52:offset_l=0.0:offset_r=0.5"
-                ",stereotools=mlev=0.82:slev=1.36"
+                ",apulsator=mode=sine:timing=hz:hz=0.08:amount=0.48:offset_l=0.0:offset_r=0.5"
+                ",stereotools=mlev=0.58:slev=1.46"
             )
         elif role == "atmosphere":
             filters.append(
                 "haas=left_delay=9.4:right_delay=2.3:side_gain=1.25:middle_phase=0"
-                ",apulsator=mode=triangle:timing=hz:hz=0.05:amount=0.42:offset_l=0.25:offset_r=0.75"
-                ",stereotools=mlev=0.88:slev=1.25"
+                ",apulsator=mode=triangle:timing=hz:hz=0.05:amount=0.38:offset_l=0.25:offset_r=0.75"
+                ",stereotools=mlev=0.72:slev=1.30"
             )
         elif role == "texture":
             filters.append(
-                "stereotools=mlev=0.92:slev=1.18"
-                ",apulsator=mode=sine:timing=hz:hz=0.11:amount=0.26:offset_l=0.1:offset_r=0.6"
+                "stereotools=mlev=0.76:slev=1.24"
+                ",apulsator=mode=sine:timing=hz:hz=0.11:amount=0.22:offset_l=0.1:offset_r=0.6"
             )
         elif role == "b_section":
             filters.append(
                 "haas=left_delay=6.0:right_delay=13.2:side_gain=1.30:middle_phase=0"
-                ",stereotools=mlev=0.85:slev=1.30"
+                ",stereotools=mlev=0.74:slev=1.32"
             )
         elif pan != 0.0:
             filters.append(f"stereotools=balance_out={pan}")
@@ -3100,7 +3254,7 @@ def mix_stems(stems, output_dir, target="streaming"):
             inputs.extend(["-i", stem["file"]])
             stem_dur = get_audio_duration(stem["file"])
 
-            arr_expr = build_arrangement_volume(role, main_duration)
+            arr_expr = build_arrangement_volume(role, main_duration, base_vol_override=volume)
             if arr_expr:
                 stem_filter = f"[{i}:a]volume='{arr_expr}':eval=frame"
             else:
@@ -3115,28 +3269,28 @@ def mix_stems(stems, output_dir, target="streaming"):
                     freq = eq_override.split("_")[1].replace("hz", "")
                     stem_filter += f",highpass=f={freq}"
 
-            # Pillar 2: True 3D Binaural Haas & Orbital LFO Spatial Movement
+            # Pillar 2: Distinct Mid/Side Depth Planes & 3D Orbital Movement (prevents center masking!)
             if role == "spatial":
                 stem_filter += (
                     ",haas=left_delay=2.1:right_delay=11.8:side_gain=1.38:middle_phase=0"
-                    ",apulsator=mode=sine:timing=hz:hz=0.08:amount=0.52:offset_l=0.0:offset_r=0.5"
-                    ",stereotools=mlev=0.82:slev=1.36"
+                    ",apulsator=mode=sine:timing=hz:hz=0.08:amount=0.48:offset_l=0.0:offset_r=0.5"
+                    ",stereotools=mlev=0.58:slev=1.46"
                 )
             elif role == "atmosphere":
                 stem_filter += (
                     ",haas=left_delay=9.4:right_delay=2.3:side_gain=1.25:middle_phase=0"
-                    ",apulsator=mode=triangle:timing=hz:hz=0.05:amount=0.42:offset_l=0.25:offset_r=0.75"
-                    ",stereotools=mlev=0.88:slev=1.25"
+                    ",apulsator=mode=triangle:timing=hz:hz=0.05:amount=0.38:offset_l=0.25:offset_r=0.75"
+                    ",stereotools=mlev=0.72:slev=1.30"
                 )
             elif role == "texture":
                 stem_filter += (
-                    ",stereotools=mlev=0.92:slev=1.18"
-                    ",apulsator=mode=sine:timing=hz:hz=0.11:amount=0.26:offset_l=0.1:offset_r=0.6"
+                    ",stereotools=mlev=0.76:slev=1.24"
+                    ",apulsator=mode=sine:timing=hz:hz=0.11:amount=0.22:offset_l=0.1:offset_r=0.6"
                 )
             elif role == "b_section":
                 stem_filter += (
                     ",haas=left_delay=6.0:right_delay=13.2:side_gain=1.30:middle_phase=0"
-                    ",stereotools=mlev=0.85:slev=1.30"
+                    ",stereotools=mlev=0.74:slev=1.32"
                 )
             elif pan != 0.0:
                 stem_filter += f",stereotools=balance_out={pan}"
@@ -3196,11 +3350,11 @@ def mix_stems(stems, output_dir, target="streaming"):
             else:
                 filter_parts.append(f"{bed_labels[0]}acopy[bed_bus]")
 
-            # Split core_bus -> [core_main] and [sc_raw], isolate 30-135Hz sub/kick transients as sidechain key
+            # Split core_bus -> [core_main] and [sc_raw], isolate 32-115Hz kick/sub transients as musical pocket key
             filter_parts.append("[core_bus]asplit=2[core_main][sc_raw]")
-            filter_parts.append("[sc_raw]lowpass=f=135,highpass=f=30[sc_key]")
+            filter_parts.append("[sc_raw]lowpass=f=115,highpass=f=32[sc_key]")
             filter_parts.append(
-                "[bed_bus][sc_key]sidechaincompress=threshold=0.035:ratio=4.5:attack=4:release=190:detection=peak:mix=0.72[bed_ducked]"
+                "[bed_bus][sc_key]sidechaincompress=threshold=0.055:ratio=2.8:attack=6:release=160:detection=peak:mix=0.56[bed_ducked]"
             )
             filter_parts.append(
                 "[core_main][bed_ducked]amix=inputs=2:duration=longest:normalize=0:weights=1.0 1.0[mixed]"
@@ -3268,8 +3422,8 @@ def master_audio(input_path, output_dir, skip_master=False, target="streaming",
     log("=" * 60)
 
     duration = get_audio_duration(input_path)
-    fade_out_dur = 4.5  # Clean DJ/streaming fade-out length
-    fade_out_start = max(0, (duration or 60) - fade_out_dur)
+    fade_out_start, fade_out_dur = compute_natural_fade_out_window(duration or 60.0)
+    log(f"  🌅 Natural raised-cosine S-curve fade-out: start={fade_out_start:.2f}s, duration={fade_out_dur:.2f}s")
 
     # Build pre-loudnorm analog tone & glue stages
     pre_filters = []
@@ -3322,13 +3476,13 @@ def master_audio(input_path, output_dir, skip_master=False, target="streaming",
     except Exception as ln_err:
         log(f"  ⚠️ 2-pass measure fallback to single-pass ({ln_err})")
 
-    # 7. Harmonic Soft-Clipper + Brickwall True-Peak Limiter + Fades
+    # 7. Harmonic Soft-Clipper + Brickwall True-Peak Limiter + Natural S-Curve Fades (post-limiter so tail decays to -inf dB!)
     filters = list(pre_filters)
     filters.append(loudnorm_stage)
-    filters.append("asoftclip=type=sin:param=0.65")
+    filters.append("asoftclip=type=sin:param=0.80")
     filters.append(f"alimiter=limit={profile['true_peak']}dB:level=false")
-    filters.append("afade=t=in:ss=0:d=0.4")
-    filters.append(f"afade=t=out:st={fade_out_start}:d={fade_out_dur}")
+    filters.append("afade=t=in:ss=0:d=0.25:curve=qsin")
+    filters.append(f"afade=t=out:st={fade_out_start}:d={fade_out_dur}:curve=hsin")
 
     mastering_filter = ",".join(filters)
     sr = str(profile["sample_rate"])
@@ -3388,10 +3542,10 @@ def master_audio(input_path, output_dir, skip_master=False, target="streaming",
             pre_chain_str = ",".join(pre_filters)
             post_chain_str = ",".join([
                 loudnorm_stage,
-                "asoftclip=type=sin:param=0.65",
+                "asoftclip=type=sin:param=0.80",
                 f"alimiter=limit={profile['true_peak']}dB:level=false",
-                "afade=t=in:ss=0:d=0.4",
-                f"afade=t=out:st={fade_out_start}:d={fade_out_dur}",
+                "afade=t=in:ss=0:d=0.25:curve=qsin",
+                f"afade=t=out:st={fade_out_start}:d={fade_out_dur}:curve=hsin",
             ])
             fc_primary = (
                 f"[0:a]{pre_chain_str},acrossover=split={int(mono_freq)}[low][high];"
@@ -4454,16 +4608,17 @@ def main():
                 "cost": {"cost_usd": 0, "credits": 0},
             })
 
-    # ─── Pass 2: Deterministic Spectral & RMS Mix Engineer ($0.00) ───────
+    # ─── Pass 2: Post-FX 4-Tier Dynamic Level Calibration ($0.00) ───────
     log("")
-    log("PHASE 2: MIXING (Deterministic Spectral/RMS Gain-Staging)")
+    log("PHASE 2: MIXING (Post-FX 4-Tier Dynamic Level Spacing & Spectral Carving)")
     log("-" * 60)
     report_progress("mixing")
 
-    stems_analysis_data = {}
-    for stem in generated_stems:
-        if stem.get("analysis"):
-            stems_analysis_data[stem["role"]] = stem["analysis"]
+    stems_analysis_data = measure_post_fx_stem_levels(generated_stems)
+    if not stems_analysis_data:
+        for stem in generated_stems:
+            if stem.get("analysis"):
+                stems_analysis_data[stem["role"]] = stem["analysis"]
 
     mix_overrides = None
     if stems_analysis_data and len(stems_analysis_data) >= 2:
@@ -4479,7 +4634,7 @@ def main():
                     stem["mix_pan_override"] = float(override["pan"])
                 if "eq" in override and override["eq"] != "none":
                     stem["mix_eq_override"] = override["eq"]
-        log(f"  🎚️ Applied deterministic RMS/spectral gain-staging to {len(mix_overrides)} supporting beds ($0.00)")
+        log(f"  🎚️ Calibrated 4-tier post-FX dynamic stem spacing across {len(mix_overrides)} supporting layers ($0.00)")
     else:
         log("  Using default mix parameters")
 
