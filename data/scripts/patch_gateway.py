@@ -947,12 +947,13 @@ PATCH_CODE = '''
                                 break
                     except Exception:
                         pass
-                _avg_track = 0.48 if _mode == "sample" else 3.16
+                _avg_track = 0.48 if _mode == "sample" else 3.29
                 _avg_tracks_total = round(_avg_track * 5, 2) if _mode == "sample" else 15.80
+                _opt_layers_buf = 0.0 if _mode == "sample" else 0.63
                 _avg_covers = 0.0 if _mode == "sample" else 0.52
-                _avg_album = round(_avg_tracks_total + _avg_covers, 2)
+                _avg_album = round(_avg_tracks_total + _opt_layers_buf + _avg_covers, 2)
                 if not _key:
-                    return {"ok": False, "total_usd": 0.0, "usd": 0.0, "diem": 0.0, "avg_track": _avg_track, "avg_album": _avg_album, "completable": 5, "shortfall": 0.0, "sufficient": True}
+                    return {"ok": False, "total_usd": 0.0, "usd": 0.0, "diem": 0.0, "avg_track": _avg_track, "avg_tracks_total": _avg_tracks_total, "optional_layers_buffer": _opt_layers_buf, "avg_covers": _avg_covers, "avg_album": _avg_album, "completable": 5, "shortfall": 0.0, "sufficient": True}
                 try:
                     _req = _ur.Request(
                         "https://api.venice.ai/api/v1/api_keys/rate_limits",
@@ -975,6 +976,7 @@ PATCH_CODE = '''
                         "diem": round(_diem, 2),
                         "avg_track": _avg_track,
                         "avg_tracks_total": _avg_tracks_total,
+                        "optional_layers_buffer": _opt_layers_buf,
                         "avg_covers": _avg_covers,
                         "avg_album": _avg_album,
                         "completable": _comp,
@@ -982,7 +984,7 @@ PATCH_CODE = '''
                         "sufficient": _suff,
                     }
                 except Exception as _e:
-                    return {"ok": False, "total_usd": 0.0, "usd": 0.0, "diem": 0.0, "avg_track": _avg_track, "avg_album": _avg_album, "completable": 5, "shortfall": 0.0, "sufficient": True, "error": str(_e)}
+                    return {"ok": False, "total_usd": 0.0, "usd": 0.0, "diem": 0.0, "avg_track": _avg_track, "avg_tracks_total": _avg_tracks_total, "optional_layers_buffer": _opt_layers_buf, "avg_covers": _avg_covers, "avg_album": _avg_album, "completable": 5, "shortfall": 0.0, "sufficient": True, "error": str(_e)}
 
             if choice == 'credit:added':
                 import json as _json
@@ -1006,7 +1008,8 @@ PATCH_CODE = '''
                 _check_mode = (_pending or {}).get("mode", "full")
                 _b = _query_venice_budget_live(_check_mode)
                 _tot = _b.get("total_usd", 0.0)
-                _avg_alb = _b.get("avg_album", 16.32)
+                _avg_alb = _b.get("avg_album", 16.95)
+                _opt_buf = _b.get("optional_layers_buffer", 0.63)
                 _comp = _b.get("completable", 0)
                 _short = _b.get("shortfall", 0.0)
 
@@ -1027,8 +1030,8 @@ PATCH_CODE = '''
                     except Exception: pass
                     return
 
-                # If sufficient (or can complete all 5 tracks) and a pending album was selected, launch it now!
-                if _b.get("sufficient") or _tot >= _b.get("avg_tracks_total", 15.80):
+                # If sufficient (or can complete all 5 tracks incl. optional extra layers) and a pending album was selected, launch it now!
+                if _b.get("sufficient") or _tot >= round(_b.get("avg_tracks_total", 15.80) + _opt_buf, 2):
                     await query.answer(text=f'✅ Verified: ${_tot:.2f} USD available!')
                     if _pending and _pending.get("idx"):
                         _p_idx = int(_pending["idx"])
@@ -1039,7 +1042,7 @@ PATCH_CODE = '''
                         try:
                             await query.message.reply_text(
                                 f"✅ <b>Venice Credits Verified: ${_tot:.2f} USD!</b>\\n"
-                                f"Avg Full Album Cost: <b>~${_avg_alb:.2f} USD</b> (5/5 tracks funded — Cohesive VØIDRIDE).\\n"
+                                f"Est. Full Album Cost: <b>~${_avg_alb:.2f} USD</b> (5/5 tracks + optional instruments/samples funded).\\n"
                                 f"🚀 Launching <b>{_p_album}</b> ({_p_mode} mode) now...",
                                 parse_mode="HTML",
                             )
@@ -1063,7 +1066,7 @@ PATCH_CODE = '''
                         try:
                             await query.message.reply_text(
                                 f"✅ <b>Venice Credits Verified: ${_tot:.2f} USD!</b>\\n"
-                                f"• Avg Full Album Cost: <b>~${_avg_alb:.2f} USD</b> ($15.80 tracks + $0.52 artwork)\\n"
+                                f"• Est. Full Album Cost: <b>~${_avg_alb:.2f} USD</b> ($15.80 base tracks + ${_opt_buf:.2f} extra instruments/samples + $0.52 artwork)\\n"
                                 f"• Capacity: <b>5/5 tracks funded</b>\\n\\n"
                                 f"👆 Tap any album proposal button above to begin production!",
                                 parse_mode="HTML",
@@ -1072,7 +1075,7 @@ PATCH_CODE = '''
                             pass
                         return
                 else:
-                    # Still below average album cost
+                    # Still below buffered full album cost
                     await query.answer(text=f'⚠️ Balance: ${_tot:.2f} USD (still need +${_short:.2f} USD)')
                     from telegram import InlineKeyboardButton, InlineKeyboardMarkup
                     _warn_btns = [
@@ -1092,7 +1095,7 @@ PATCH_CODE = '''
                         await query.message.reply_text(
                             f"⚠️ <b>Venice Credits Still Below Full Album Cost</b>\\n"
                             f"• Current Balance: <b>${_tot:.2f} USD</b> (${_b.get('usd', 0.0):.2f} USD / {_b.get('diem', 0.0):.2f} DIEM)\\n"
-                            f"• Avg Full Album Cost: <b>~${_avg_alb:.2f} USD</b> ($15.80 tracks + $0.52 covers)\\n"
+                            f"• Est. Full Album Cost: <b>~${_avg_alb:.2f} USD</b> ($15.80 base tracks + ${_opt_buf:.2f} extra instruments/samples + $0.52 covers)\\n"
                             f"• Capacity: Can complete <b>{_comp}/5 tracks</b> (shortfall: <b>${_short:.2f} USD</b>)\\n\\n"
                             f"Add at least <b>${_short:.2f} USD</b> and tap <b>💳 Credit Added</b>, or tap <b>⏸ Pause</b>.",
                             parse_mode="HTML",
@@ -1110,7 +1113,8 @@ PATCH_CODE = '''
                     _f.write('paused')
                 _b = _query_venice_budget_live("full")
                 _tot = _b.get("total_usd", 0.0)
-                _avg_alb = _b.get("avg_album", 16.32)
+                _avg_alb = _b.get("avg_album", 16.95)
+                _opt_buf = _b.get("optional_layers_buffer", 0.63)
                 _comp = _b.get("completable", 0)
                 _short = _b.get("shortfall", 0.0)
                 await query.answer(text='⏸ Production paused until credits are added.')
@@ -1122,7 +1126,7 @@ PATCH_CODE = '''
                     await query.message.reply_text(
                         f"⏸ <b>Paused — Waiting for Venice Credits</b>\\n"
                         f"• Available Balance: <b>${_tot:.2f} USD</b>\\n"
-                        f"• Avg Full Album Cost: <b>~${_avg_alb:.2f} USD</b> ($15.80 tracks + $0.52 covers)\\n"
+                        f"• Est. Full Album Cost: <b>~${_avg_alb:.2f} USD</b> ($15.80 base tracks + ${_opt_buf:.2f} extra instruments/samples + $0.52 covers)\\n"
                         f"• Current Capacity: <b>{_comp}/5 tracks</b> (shortfall: <b>${_short:.2f} USD</b>)\\n\\n"
                         f"Pipeline is safely paused. Once you add credits, tap <b>💳 Credit Added</b> below to verify and continue!",
                         parse_mode="HTML",
@@ -1172,6 +1176,17 @@ PATCH_CODE = '''
                     ])
                 mode_buttons.append([{"text": "↩️ Cancel", "callback_data": "ap:prod:cancel"}])
 
+                _pal_note = ""
+                _sig_inst = [str(x).replace("*", "").replace("_", "").replace("`", "").strip() for x in (chosen.get("signature_instruments") or [])[:2] if str(x).strip()]
+                _sig_samp = [str(x).replace("*", "").replace("_", "").replace("`", "").strip() for x in (chosen.get("signature_samples") or [])[:2] if str(x).strip()]
+                _pal_bits = []
+                if _sig_inst:
+                    _pal_bits.append(f"🎻 {', '.join(_sig_inst)}")
+                if _sig_samp:
+                    _pal_bits.append(f"🪘 {', '.join(_sig_samp)}")
+                if _pal_bits:
+                    _pal_note = f"\\n{' · '.join(_pal_bits)}"
+
                 _credit_note = ""
                 if _low:
                     # Save as pending selection so tapping "Credit Added" can launch it directly
@@ -1182,16 +1197,16 @@ PATCH_CODE = '''
                         pass
                     _credit_note = (
                         f"\\n\\n⚠️ *Low Venice Credits Warning:*\\n"
-                        f"• Available: *${_b['total_usd']:.2f} USD* vs Avg Full Album: *~${_b['avg_album']:.2f} USD*\\n"
+                        f"• Available: *${_b['total_usd']:.2f} USD* vs Est. Full Album: *~${_b['avg_album']:.2f} USD* _(incl. +${_b.get('optional_layers_buffer', 0.63):.2f} instruments/samples)_\\n"
                         f"• Capacity: *{_b['completable']}/5 tracks* (shortfall: *${_b['shortfall']:.2f} USD*)\\n"
                         f"Tap *💳 Credit Added* after topping up, or *⏸ Pause*."
                     )
                 elif _b.get("ok"):
-                    _credit_note = f"\\n\\n💳 *Venice Credits:* ${_b['total_usd']:.2f} USD _(Avg Album: ~${_b['avg_album']:.2f} — ✅ Ready)_"
+                    _credit_note = f"\\n\\n💳 *Venice Credits:* ${_b['total_usd']:.2f} USD _(Est. Album: ~${_b['avg_album']:.2f} incl. +${_b.get('optional_layers_buffer', 0.63):.2f} instruments/samples — ✅ Ready)_"
 
                 try:
                     await query.edit_message_text(
-                        text=f"📀 *{album_name}*\\n\\nChoose production mode:\\n• *Full Cohesive Album:* 4 nocturnal chapters (~3m40s) + ~4m closer (~$16.32 avg)\\n• *Sample Previews:* Quick snippets (20s per track, ~$2.40 avg){_credit_note}",
+                        text=f"📀 *{album_name}*{_pal_note}\\n\\nChoose production mode:\\n• *Full Cohesive Album:* 4 nocturnal chapters (~3m40s) + ~4m closer (~$16.95 buffered avg incl. optional instruments/samples)\\n• *Sample Previews:* Quick snippets (20s per track, ~$2.40 avg){_credit_note}",
                         parse_mode="Markdown",
                         reply_markup={"inline_keyboard": mode_buttons},
                     )
@@ -1267,7 +1282,7 @@ PATCH_CODE = '''
                                     f"⚠️ *Insufficient Venice Credits for {album_name}*\\n"
                                     f"━━━━━━━━━━━━━━━━━━━━━━\\n"
                                     f"• *Available Credits:* ${_b['total_usd']:.2f} USD (${_b['usd']:.2f} USD / {_b['diem']:.2f} DIEM)\\n"
-                                    f"• *Avg Full Album Cost:* ~${_b['avg_album']:.2f} USD (${_b['avg_tracks_total']:.2f} for 5 tracks + ${_b['avg_covers']:.2f} artwork)\\n"
+                                    f"• *Est. Full Album Cost:* ~${_b['avg_album']:.2f} USD (${_b['avg_tracks_total']:.2f} base tracks + ${_b.get('optional_layers_buffer', 0.63):.2f} extra instruments/samples + ${_b['avg_covers']:.2f} artwork)\\n"
                                     f"• *Track Capacity:* Can only complete *{_b['completable']}/5 tracks* (*${_b['shortfall']:.2f} USD needed*)\\n\\n"
                                     f"Top up credits at `venice.ai/settings/api` and tap *💳 Credit Added* to launch *{album_name}*, or tap *⏸ Pause*."
                                 ),

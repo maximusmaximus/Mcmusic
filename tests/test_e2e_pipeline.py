@@ -422,12 +422,21 @@ class TestHermeticE2EPipeline(unittest.TestCase):
             # Refuses incomplete batch of 3
             self.assertFalse(propose.send_proposals(proposals[:3], dry_run=True))
 
-            # Accepts full batch of 5 and records low-credit shortfall ($6.00 vs $16.32)
+            # Accepts full batch of 5 and records buffered low-credit shortfall ($6.00 vs $16.95 buffered = $16.32 base + $0.63 optional layers)
             self.assertTrue(propose.send_proposals(proposals, dry_run=True))
             saved = json.loads((propose.PROPOSALS_DIR / "current_proposals.json").read_text(encoding="utf-8"))
             self.assertEqual(len(saved["proposals"]), 5)
             self.assertFalse(saved["venice_budget"]["sufficient"])
-            self.assertAlmostEqual(saved["venice_budget"]["shortfall"], 10.32, places=2)
+            self.assertAlmostEqual(saved["venice_budget"]["avg_album_cost"], 16.32, places=2)
+            self.assertAlmostEqual(saved["venice_budget"]["optional_layers_buffer"], 0.63, places=2)
+            self.assertAlmostEqual(saved["venice_budget"]["avg_album_cost_buffered"], 16.95, places=2)
+            self.assertAlmostEqual(saved["venice_budget"]["shortfall"], 10.95, places=2)
+            rendered = propose.format_proposals_message(saved["proposals"], saved["venice_budget"])
+            self.assertIn("🎻", rendered)
+            self.assertIn("🪘", rendered)
+            self.assertIn("$16.95", rendered)
+            self.assertIn("$0.63", rendered)
+            self.assertLess(len(rendered), 4096)
         finally:
             for k, v in old_env.items():
                 if v is None:

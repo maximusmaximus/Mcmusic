@@ -154,6 +154,8 @@ class TestStaticAndContracts(unittest.TestCase):
         bp = model_registry.get_budget_policy(str(reg_path))
         self.assertLessEqual(float(bp["weekly_canary_cap_usd"]), 1.50)
         self.assertAlmostEqual(float(bp["estimated_costs_usd"]["album_total"]), 16.32, places=2)
+        self.assertAlmostEqual(float(bp["estimated_costs_usd"]["optional_layers_album_buffer"]), 0.63, places=2)
+        self.assertAlmostEqual(float(bp["estimated_costs_usd"]["album_total_buffered"]), 16.95, places=2)
 
         # Authentic VØIDRIDE audio model roles
         self.assertEqual(data["roles"]["music.main_instrumental"]["primary"], "elevenlabs-music")
@@ -178,6 +180,8 @@ class TestStaticAndContracts(unittest.TestCase):
             "VØIDRIDE strictly requires 5 proposals (never 3)",
         )
         self.assertAlmostEqual(propose_mod.AVG_ALBUM_COST_USD, 16.32, places=2)
+        self.assertAlmostEqual(propose_mod.OPTIONAL_EXTRA_LAYERS_BUFFER_USD, 0.63, places=2)
+        self.assertAlmostEqual(propose_mod.AVG_ALBUM_COST_BUFFERED_USD, 16.95, places=2)
 
         for rel_auto in (
             "data/skills/dawagent/dawagent/scripts/auto_processor.py",
@@ -597,6 +601,45 @@ class TestStaticAndContracts(unittest.TestCase):
         plan_str = pipe_mod.build_composer_daw_plan("CRYSTAL CUT", "witch-house bass", 136, "Fm", ["01_main", "07_extra_instrument", "08_custom_sample"])
         self.assertIn("Calf Exciter", plan_str)
         self.assertIn("Calf VintageDelay", plan_str)
+
+        # 5. Telegram proposal card renders planned instruments/samples & buffered credit check
+        propose_mod = _load_module_from_path("propose_albums_palette_contract", SCRIPTS_DIR / "propose_albums.py")
+        sample_props = [
+            {
+                "album": f"TEST ALBUM {idx}",
+                "subgenre": "witch-house bass / dark west coast 808",
+                "bpm": "134-140",
+                "key": "Fm",
+                "visual": "Wet dark concrete dock at midnight",
+                "signature_instruments": ["dark bowed_cello", "cold glass*marimba"],
+                "signature_samples": ["harbor mooring chain strike", "submarine sonar ping"],
+                "tracks": ["TRACK ONE", "TRACK TWO", "TRACK THREE", "TRACK FOUR", "TRACK FIVE"],
+            }
+            for idx in range(1, 6)
+        ]
+        sample_budget = {
+            "ok": True,
+            "usd": 12.0,
+            "diem": 0.0,
+            "total_usd": 12.0,
+            "avg_track_cost": 3.16,
+            "avg_track_cost_buffered": 3.29,
+            "avg_tracks_total": 15.80,
+            "avg_covers_cost": 0.52,
+            "optional_layers_buffer": 0.63,
+            "avg_album_cost": 16.32,
+            "avg_album_cost_buffered": 16.95,
+            "completable_tracks": 3,
+            "shortfall": 4.95,
+            "sufficient": False,
+        }
+        card_txt = propose_mod.format_proposals_message(sample_props, sample_budget)
+        self.assertIn("🎻", card_txt)
+        self.assertIn("🪘", card_txt)
+        self.assertIn("dark bowedcello", card_txt, "Markdown control chars must be sanitized from instrument names")
+        self.assertIn("$16.95", card_txt)
+        self.assertIn("$0.63", card_txt)
+        self.assertLess(len(card_txt), 4096, "Telegram proposal card must remain safely under 4096-char limit")
 
 
 if __name__ == "__main__":

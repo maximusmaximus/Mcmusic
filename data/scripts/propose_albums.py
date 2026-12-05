@@ -966,7 +966,9 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
     "key": "Fm",
     "subgenre": "witch-house bass / dark west coast 808",
     "visual": "Dark cinematic visual concept description",
-    "brief": "50-word production brief detailing Witch-House Bass synthesis, predatory West Coast 808 portamento sub glides, coiling Reese bass, detuned Hoover/supersaw leads, dragged gated ritual snares, and pure synth-and-bass instrumental focus."
+    "signature_instruments": ["dark bowed solo cello", "cold resonant glass marimba"],
+    "signature_samples": ["distant harbor mooring chain metallic strike", "cold submarine sonar ping"],
+    "brief": "50-word production brief detailing Witch-House Bass synthesis, predatory West Coast 808 portamento sub glides, coiling Reese bass, detuned Hoover/supersaw leads, dragged gated ritual snares, world-matched signature instruments & samples, and pure synth-and-bass instrumental focus."
   }}
 ]"""
 
@@ -1025,6 +1027,22 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
                             p["subgenre"] = sub_f
                             p["brief"] = br_f
                             p["max_vocal_tracks"] = 1
+                            rec_pal = _cr.recommend_world_instrumentation_and_samples(
+                                f"{alb_u} {br_f}",
+                                cover_visual=str(p.get("visual", "")),
+                                subgenre=sub_f,
+                            )
+                            if not isinstance(p.get("signature_instruments"), list) or not p["signature_instruments"]:
+                                p["signature_instruments"] = rec_pal["extra_instruments"][:2]
+                            else:
+                                p["signature_instruments"] = [
+                                    _cr.scrub_vocal_terms_from_prompt(str(x), allow_vocal_texture=False).split("Pure synth")[0].strip(" .")
+                                    for x in p["signature_instruments"][:3] if str(x).strip()
+                                ]
+                            if not isinstance(p.get("signature_samples"), list) or not p["signature_samples"]:
+                                p["signature_samples"] = rec_pal["custom_samples"][:2]
+                            else:
+                                p["signature_samples"] = [str(x).strip() for x in p["signature_samples"][:3] if str(x).strip()]
                         accepted_refined.append(p)
                         seen_refined_albums.add(alb_u)
                     if len(accepted_refined) >= REQUIRED_PROPOSAL_COUNT:
@@ -1043,13 +1061,63 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
 AVG_TRACK_COST_USD = 3.16      # $2.76 elevenlabs-music (<=240s) + $0.38 (2× stable-audio-25 witch-house texture & atmosphere) + $0.02 foley ($0.00 spatial/vault SFX)
 AVG_TRACKS_TOTAL_USD = 15.80   # 5 × $3.16 = $15.80 (4 chapters @ 216-224s + 1 closer @ 236s)
 AVG_COVERS_COST_USD = 0.52     # 6 covers ($0.24) + 6 post-approval upscales ($0.12) + $0.00 local 3K waveforms + ~$0.16 buffer
-AVG_ALBUM_COST_USD = 16.32     # Average total full cohesive VØIDRIDE album cost (~$16.32 USD)
+AVG_ALBUM_COST_USD = 16.32     # Average total full cohesive VØIDRIDE album cost (~$16.32 USD base)
+OPTIONAL_EXTRA_INSTRUMENT_COST_USD = 0.19  # stable-audio-25 adaptive solo extra instrument stem
+OPTIONAL_CUSTOM_SAMPLE_COST_USD = 0.02     # elevenlabs-sound-effects-v2 beat-locked custom sample/motif
+OPTIONAL_EXTRA_LAYERS_BUFFER_USD = 0.63    # ~3 chapters × ($0.19 extra_instrument + $0.02 custom_sample)
+AVG_ALBUM_COST_BUFFERED_USD = 16.95        # $16.32 base + $0.63 optional extra instruments & custom samples buffer
+AVG_TRACK_COST_BUFFERED_USD = round(AVG_TRACK_COST_USD + (OPTIONAL_EXTRA_LAYERS_BUFFER_USD / 5.0), 2)
+
+
+def _sanitize_tg_md(text):
+    """Strip legacy Telegram Markdown control chars so proposal cards never fail parse_mode='Markdown'."""
+    s = str(text or "").strip()
+    for ch in ("*", "_", "`", "[", "]"):
+        s = s.replace(ch, "")
+    return " ".join(s.split())
+
+
+def _shorten_palette_item(text, max_len=34):
+    s = _sanitize_tg_md(text)
+    if len(s) <= max_len:
+        return s
+    cut = s[: max_len - 1].rsplit(" ", 1)[0].strip(" ,;-&")
+    return (cut or s[: max_len - 1]).rstrip(".,;:& ") + "…"
+
+
+def _format_proposal_palette_line(proposal):
+    """Return concise Markdown-safe line showing planned extra instruments & custom samples for a proposal."""
+    insts = proposal.get("signature_instruments")
+    samps = proposal.get("signature_samples")
+    if (not isinstance(insts, list) or not insts or not isinstance(samps, list) or not samps) and _cr is not None:
+        try:
+            rec_pal = _cr.recommend_world_instrumentation_and_samples(
+                f"{proposal.get('album', '')} {proposal.get('brief', '')}",
+                cover_visual=str(proposal.get("visual", "")),
+                subgenre=str(proposal.get("subgenre", "")),
+            )
+            if not isinstance(insts, list) or not insts:
+                insts = rec_pal.get("extra_instruments", [])[:2]
+            if not isinstance(samps, list) or not samps:
+                samps = rec_pal.get("custom_samples", [])[:2]
+        except Exception:
+            pass
+    inst_clean = [_shorten_palette_item(x, 32) for x in (insts or [])[:2] if _sanitize_tg_md(x)]
+    samp_clean = [_shorten_palette_item(x, 32) for x in (samps or [])[:2] if _sanitize_tg_md(x)]
+    parts = []
+    if inst_clean:
+        parts.append(f"🎻 {', '.join(inst_clean)}")
+    if samp_clean:
+        parts.append(f"🪘 {', '.join(samp_clean)}")
+    if not parts:
+        return ""
+    return f"    {' · '.join(parts)}\n"
 
 
 def check_venice_album_budget():
     """
     Query live Venice AI balance via /api/v1/api_keys/rate_limits and compare
-    against the average full 5-track VØIDRIDE album cost (~$21.97 USD).
+    against the buffered full 5-track VØIDRIDE album cost (~$16.32 base + $0.63 optional instruments/samples = ~$16.95 USD).
     """
     if not VENICE_API_KEY:
         return {
@@ -1059,9 +1127,12 @@ def check_venice_album_budget():
             "bundled": 0.0,
             "total_usd": 0.0,
             "avg_track_cost": AVG_TRACK_COST_USD,
+            "avg_track_cost_buffered": AVG_TRACK_COST_BUFFERED_USD,
             "avg_tracks_total": AVG_TRACKS_TOTAL_USD,
             "avg_covers_cost": AVG_COVERS_COST_USD,
+            "optional_layers_buffer": OPTIONAL_EXTRA_LAYERS_BUFFER_USD,
             "avg_album_cost": AVG_ALBUM_COST_USD,
+            "avg_album_cost_buffered": AVG_ALBUM_COST_BUFFERED_USD,
             "completable_tracks": 5,
             "shortfall": 0.0,
             "sufficient": True,
@@ -1085,9 +1156,9 @@ def check_venice_album_budget():
             diem = float(balances.get("DIEM", 0.0) or 0.0)
             bundled = float(balances.get("BUNDLED_CREDITS", 0.0) or 0.0)
             total_usd = round(usd + diem + bundled, 2)
-            completable_tracks = min(5, int(total_usd // AVG_TRACK_COST_USD))
-            shortfall = round(max(0.0, AVG_ALBUM_COST_USD - total_usd), 2)
-            sufficient = total_usd >= AVG_ALBUM_COST_USD
+            completable_tracks = min(5, int(total_usd // AVG_TRACK_COST_BUFFERED_USD))
+            shortfall = round(max(0.0, AVG_ALBUM_COST_BUFFERED_USD - total_usd), 2)
+            sufficient = total_usd >= AVG_ALBUM_COST_BUFFERED_USD
 
             report = {
                 "timestamp": datetime.now().isoformat(),
@@ -1097,9 +1168,12 @@ def check_venice_album_budget():
                 "bundled": round(bundled, 2),
                 "total_usd": total_usd,
                 "avg_track_cost": AVG_TRACK_COST_USD,
+                "avg_track_cost_buffered": AVG_TRACK_COST_BUFFERED_USD,
                 "avg_tracks_total": AVG_TRACKS_TOTAL_USD,
                 "avg_covers_cost": AVG_COVERS_COST_USD,
+                "optional_layers_buffer": OPTIONAL_EXTRA_LAYERS_BUFFER_USD,
                 "avg_album_cost": AVG_ALBUM_COST_USD,
+                "avg_album_cost_buffered": AVG_ALBUM_COST_BUFFERED_USD,
                 "completable_tracks": completable_tracks,
                 "shortfall": shortfall,
                 "sufficient": sufficient,
@@ -1122,15 +1196,67 @@ def check_venice_album_budget():
                     "bundled": 0.0,
                     "total_usd": 0.0,
                     "avg_track_cost": AVG_TRACK_COST_USD,
+                    "avg_track_cost_buffered": AVG_TRACK_COST_BUFFERED_USD,
                     "avg_tracks_total": AVG_TRACKS_TOTAL_USD,
                     "avg_covers_cost": AVG_COVERS_COST_USD,
+                    "optional_layers_buffer": OPTIONAL_EXTRA_LAYERS_BUFFER_USD,
                     "avg_album_cost": AVG_ALBUM_COST_USD,
+                    "avg_album_cost_buffered": AVG_ALBUM_COST_BUFFERED_USD,
                     "completable_tracks": 5,
                     "shortfall": 0.0,
                     "sufficient": True,
                     "error": str(e),
                 }
             time.sleep(1.0)
+
+
+def format_proposals_message(proposals, budget, theme=None, is_refined=False):
+    """Build the Telegram Markdown proposal card showing planned extra instruments, custom samples & buffered credits."""
+    low_credits = bool(budget.get("ok") and not budget.get("sufficient"))
+    opt_buf = float(budget.get("optional_layers_buffer", OPTIONAL_EXTRA_LAYERS_BUFFER_USD))
+    avg_buffered = float(budget.get("avg_album_cost_buffered", AVG_ALBUM_COST_BUFFERED_USD))
+
+    if is_refined:
+        lines = ["🎵 *VØIDRIDE — Refined Proposals*\n"]
+    elif theme:
+        lines = [f"🎵 *VØIDRIDE — Album Proposals*\n🎯 Theme: _{_sanitize_tg_md(theme)}_\n"]
+    else:
+        lines = ["🎵 *VØIDRIDE — Fresh Album Proposals*\n"]
+
+    if low_credits:
+        lines.append(
+            f"⚠️ *INSUFFICIENT VENICE CREDITS FOR FULL ALBUM*\n"
+            f"• *Available Credits:* ${budget['total_usd']:.2f} USD (${budget['usd']:.2f} USD / {budget['diem']:.2f} DIEM)\n"
+            f"• *Est. Full Album Cost:* ~${avg_buffered:.2f} USD (${budget['avg_tracks_total']:.2f} base tracks + ${opt_buf:.2f} extra instruments/samples + ${budget['avg_covers_cost']:.2f} artwork)\n"
+            f"• *Current Capacity:* Only *{budget['completable_tracks']}/5 tracks* can be completed (*${budget['shortfall']:.2f} USD needed*)\n"
+            f"👉 _Top up Venice credits and tap_ *💳 Credit Added* _below, or tap_ *⏸ Pause* _to hold._\n"
+            f"─────────────────────\n"
+        )
+    elif budget.get("ok"):
+        lines.append(
+            f"💳 *Venice Credits:* ${budget['total_usd']:.2f} USD _(Est. Album: ~${avg_buffered:.2f} incl. +${opt_buf:.2f} instruments/samples — ✅ 5/5 funded)_\n"
+        )
+
+    for i, p in enumerate(proposals[:5], 1):
+        tracks = " · ".join(_sanitize_tg_md(t) for t in p.get("tracks", [])[:5])
+        palette_line = _format_proposal_palette_line(p)
+        lines.append(
+            f"*{i}️⃣  {_sanitize_tg_md(p['album'])}*\n"
+            f"    _{_sanitize_tg_md(p.get('subgenre', '?'))}_ · {p.get('bpm', '?')} BPM · {p.get('key', '?')}\n"
+            f"    🎨 {_sanitize_tg_md(p.get('visual', ''))}\n"
+            f"{palette_line}"
+            f"    🎶 {tracks}\n"
+        )
+
+    if low_credits:
+        lines.append(
+            f"\n─────────────────────\n"
+            f"⚠️ *Low Credits:* Need *+${budget['shortfall']:.2f} USD* to reach ~${avg_buffered:.2f} buffered album cost (incl. +${opt_buf:.2f} instruments/samples).\n"
+            f"👆 *Tap 💳 Credit Added after topping up, ⏸ Pause, or select an album below*"
+        )
+    else:
+        lines.append("\n─────────────────────\n👆 *Tap to produce, ❤️/👎 to train taste*")
+    return "\n".join(lines)
 
 
 def send_proposals(proposals, dry_run=False, theme=None, is_refined=False):
@@ -1145,49 +1271,12 @@ def send_proposals(proposals, dry_run=False, theme=None, is_refined=False):
         status_tag = "SUFFICIENT" if budget["sufficient"] else f"SHORTFALL ${budget['shortfall']:.2f}"
         log(
             f"Venice balance check: ${budget['total_usd']:.2f} USD available "
-            f"(avg full album cost: ~${budget['avg_album_cost']:.2f} USD | "
+            f"(buffered full album cost: ~${budget['avg_album_cost_buffered']:.2f} USD "
+            f"[${budget['avg_album_cost']:.2f} base + ${budget['optional_layers_buffer']:.2f} optional instruments/samples] | "
             f"can complete {budget['completable_tracks']}/5 tracks | {status_tag})"
         )
 
-    if is_refined:
-        lines = ["🎵 *VØIDRIDE — Refined Proposals*\n"]
-    elif theme:
-        lines = [f"🎵 *VØIDRIDE — Album Proposals*\n🎯 Theme: _{theme}_\n"]
-    else:
-        lines = ["🎵 *VØIDRIDE — Fresh Album Proposals*\n"]
-
-    if low_credits:
-        lines.append(
-            f"⚠️ *INSUFFICIENT VENICE CREDITS FOR FULL ALBUM*\n"
-            f"• *Available Credits:* ${budget['total_usd']:.2f} USD (${budget['usd']:.2f} USD / {budget['diem']:.2f} DIEM)\n"
-            f"• *Avg Full Album Cost:* ~${budget['avg_album_cost']:.2f} USD (${budget['avg_tracks_total']:.2f} for 5 tracks + ${budget['avg_covers_cost']:.2f} artwork)\n"
-            f"• *Current Capacity:* Only *{budget['completable_tracks']}/5 tracks* can be completed (*${budget['shortfall']:.2f} USD needed*)\n"
-            f"👉 _Top up Venice credits and tap_ *💳 Credit Added* _below, or tap_ *⏸ Pause* _to hold._\n"
-            f"─────────────────────\n"
-        )
-    elif budget.get("ok"):
-        lines.append(
-            f"💳 *Venice Credits:* ${budget['total_usd']:.2f} USD _(Avg Album: ~${budget['avg_album_cost']:.2f} — ✅ 5/5 tracks funded)_\n"
-        )
-
-    for i, p in enumerate(proposals[:5], 1):
-        tracks = " · ".join(p.get("tracks", [])[:5])
-        lines.append(
-            f"*{i}️⃣  {p['album']}*\n"
-            f"    _{p.get('subgenre', '?')}_ · {p.get('bpm', '?')} BPM · {p.get('key', '?')}\n"
-            f"    🎨 {p.get('visual', '')}\n"
-            f"    🎶 {tracks}\n"
-        )
-
-    if low_credits:
-        lines.append(
-            f"\n─────────────────────\n"
-            f"⚠️ *Low Credits:* Need *+${budget['shortfall']:.2f} USD* to reach ~${budget['avg_album_cost']:.2f} avg album cost.\n"
-            f"👆 *Tap 💳 Credit Added after topping up, ⏸ Pause, or select an album below*"
-        )
-    else:
-        lines.append("\n─────────────────────\n👆 *Tap to produce, ❤️/👎 to train taste*")
-    msg = "\n".join(lines)
+    msg = format_proposals_message(proposals, budget, theme=theme, is_refined=is_refined)
 
     buttons = []
     if low_credits:

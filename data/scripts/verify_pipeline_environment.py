@@ -110,6 +110,8 @@ def audit_and_heal():
             issues.append("propose_albums.py missing Venice credit check or ap:credit:added button")
         if "AVG_ALBUM_COST_USD = 16.32" not in txt:
             issues.append("propose_albums.py missing Cohesive VØIDRIDE AVG_ALBUM_COST_USD = 16.32")
+        if "OPTIONAL_EXTRA_LAYERS_BUFFER_USD" not in txt or "_format_proposal_palette_line" not in txt:
+            issues.append("propose_albums.py missing optional extra-layer credit buffer or Telegram palette line")
         if "REQUIRED_PROPOSAL_COUNT = 5" not in txt or "len(accepted_proposals) >= 3" in txt:
             issues.append("propose_albums.py missing strict REQUIRED_PROPOSAL_COUNT = 5 enforcement")
     else:
@@ -118,8 +120,8 @@ def audit_and_heal():
     pipeline_script = os.path.join(SCRIPTS_DIR, "album_pipeline.py")
     if os.path.exists(pipeline_script):
         txt = open(pipeline_script, "r", encoding="utf-8", errors="ignore").read()
-        if "evaluate_venice_budget" not in txt or "ap:credit:added" not in txt:
-            issues.append("album_pipeline.py missing evaluate_venice_budget or ap:credit:added button")
+        if "evaluate_venice_budget" not in txt or "ap:credit:added" not in txt or "optional_layers_buffer" not in txt:
+            issues.append("album_pipeline.py missing evaluate_venice_budget, optional_layers_buffer, or ap:credit:added button")
         if "--closer-duration" not in txt:
             issues.append("album_pipeline.py missing --closer-duration handoff")
         if "plan_album_visual_showrunner" not in txt or "--redo-cover" not in txt or "_is_cover_3k_ready" not in txt:

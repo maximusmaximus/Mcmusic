@@ -1101,18 +1101,25 @@ def main():
         album_theme = f"{args.album_theme.rstrip('. ')}. {brief_head}"
     cover_visual = args.cover_visual or ""
 
-    def _track_est_cost(dur_sec):
+    def _track_est_cost(dur_sec, track_num=None, plans=None):
         if is_sample:
             return 0.48
         # elevenlabs-music ($2.08 <=180s, $2.76 <=240s) + 2x stable-audio-25 ($0.38 texture+atmosphere) + $0.02 foley + $0.00 spatial/vault SFX
-        return 2.48 if dur_sec <= 180 else (3.16 if dur_sec <= 240 else 3.85)
+        base_cost = 2.48 if dur_sec <= 180 else (3.16 if dur_sec <= 240 else 3.85)
+        if plans and track_num is not None and track_num in plans:
+            stems_d = plans[track_num].get("stems") or {}
+            extra_cost = (0.19 if "extra_instrument" in stems_d else 0.0) + (0.02 if "custom_sample" in stems_d else 0.0)
+            return round(base_cost + extra_cost, 2)
+        # Conservative average optional extra-layer buffer (~$0.63 / 5 tracks = +$0.13/track) when Showrunner plan unavailable
+        return round(base_cost + 0.13, 2)
 
-    def _query_venice_budget(start_idx):
+    def _query_venice_budget(start_idx, plans=None):
         api_key = os.environ.get("VENICE_API_KEY", "")
         rem_durs = track_durations[start_idx:]
-        next_cost = _track_est_cost(rem_durs[0]) if rem_durs else 3.16
-        rem_total_cost = round(sum(_track_est_cost(d) for d in rem_durs), 2)
-        avg_cost = round(rem_total_cost / max(len(rem_durs), 1), 2)
+        rem_costs = [_track_est_cost(d, track_num=start_idx + offset + 1, plans=plans) for offset, d in enumerate(rem_durs)]
+        next_cost = rem_costs[0] if rem_costs else 3.29
+        rem_total_cost = round(sum(rem_costs), 2)
+        avg_cost = round(rem_total_cost / max(len(rem_costs), 1), 2)
         if not api_key:
             return {"ok": False, "total_usd": 0.0, "cost_per_track": next_cost, "completable_tracks": len(rem_durs)}
         try:
@@ -1128,8 +1135,7 @@ def main():
             tot = usd + diem + bundled
             running = 0.0
             comp = 0
-            for d in rem_durs:
-                c = _track_est_cost(d)
+            for c in rem_costs:
                 if running + c <= tot + 0.05:
                     running += c
                     comp += 1
@@ -1200,9 +1206,9 @@ def main():
             predefined_title = track_names[i].strip().upper()
         current_title = predefined_title or f"Track {track_num}"
 
-        # Live Venice balance check before starting track
+        # Live Venice balance check before starting track (factors in Showrunner-planned extra_instrument/custom_sample stems)
         rem_tracks = args.tracks - i
-        v_budget = _query_venice_budget(i)
+        v_budget = _query_venice_budget(i, plans=showrunner_plans)
         if v_budget.get("ok"):
             cap_t = min(v_budget["completable_tracks"], rem_tracks)
             log(
@@ -1489,7 +1495,7 @@ def main():
                 err_msg = " | ".join(l.strip() for l in stderr_tail if l.strip())
                 log(f"    ❌ Attempt {attempt} failed: {err_msg}")
                 if any(k in err_msg.lower() for k in ("402", "insufficient usd", "insufficient balance", "payment required")):
-                    v_post = _query_venice_budget(args.tracks - i)
+                    v_post = _query_venice_budget(i, plans=showrunner_plans)
                     bal_str = (
                         f"Remaining balance: ${v_post['total_usd']:.2f} USD | "
                         f"Can complete: {min(v_post['completable_tracks'], args.tracks - i)}/{args.tracks - i} remaining tracks | "

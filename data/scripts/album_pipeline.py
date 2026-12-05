@@ -715,15 +715,19 @@ def evaluate_venice_budget(remaining_tracks, mode="full", quality="hyperspatial"
     is_sample = str(mode).lower() in ("sample", "samples")
     if is_sample:
         cost_per_track = 0.48
-        tracks_needed_cost = round(remaining_tracks * cost_per_track, 2)
+        base_tracks_cost = round(remaining_tracks * cost_per_track, 2)
+        optional_layers_buffer = 0.0
+        tracks_needed_cost = base_tracks_cost
     else:
         # Cohesive VØIDRIDE Nocturnal Architecture:
         # 5 tracks @ $3.16 ($2.76 elevenlabs-music <=240s + $0.38 2× stable-audio-25 witch-house texture & atmosphere + $0.02 foley + $0.00 spatial/vault SFX)
-        # = $15.80 audio + $0.52 covers = $16.32 total ($3.16/track)
+        # = $15.80 base audio + $0.63 optional extra instruments/samples buffer (~3 chapters × [$0.19 + $0.02]) + $0.52 covers = $16.95 buffered ($16.32 base)
         slot_costs = [3.16, 3.16, 3.16, 3.16, 3.16]
         rem_slice = slot_costs[max(0, 5 - remaining_tracks):] if remaining_tracks <= 5 else ([3.16] * remaining_tracks)
-        tracks_needed_cost = round(sum(rem_slice), 2)
-        cost_per_track = round(tracks_needed_cost / max(remaining_tracks, 1), 2) if remaining_tracks > 0 else 3.16
+        base_tracks_cost = round(sum(rem_slice), 2)
+        optional_layers_buffer = round(0.63 * min(max(remaining_tracks, 0), 5) / 5.0, 2) if remaining_tracks > 0 else 0.0
+        tracks_needed_cost = round(base_tracks_cost + optional_layers_buffer, 2)
+        cost_per_track = round(tracks_needed_cost / max(remaining_tracks, 1), 2) if remaining_tracks > 0 else 3.29
 
     cover_cost = 0.52 if include_covers and not is_sample else 0.0
     total_needed_cost = round(tracks_needed_cost + cover_cost, 2)
@@ -745,6 +749,8 @@ def evaluate_venice_budget(remaining_tracks, mode="full", quality="hyperspatial"
         "access_permitted": bal.get("access_permitted", True),
         "remaining_tracks": remaining_tracks,
         "cost_per_track": cost_per_track,
+        "base_tracks_cost": base_tracks_cost,
+        "optional_layers_buffer": optional_layers_buffer,
         "tracks_needed_cost": tracks_needed_cost,
         "cover_cost": cover_cost,
         "total_needed_cost": total_needed_cost,
@@ -1321,9 +1327,13 @@ def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode
     )
     if budget.get("ok"):
         cap_tracks = min(budget["completable_tracks"], remaining_to_produce)
+        opt_note = (
+            f" [incl. +${budget['optional_layers_buffer']:.2f} optional instruments/samples]"
+            if budget.get("optional_layers_buffer", 0.0) > 0 else ""
+        )
         logger.info(
             f"Venice Balance Pre-Flight: ${budget['total_usd']:.2f} USD "
-            f"(need ~${budget['tracks_needed_cost']:.2f} for {remaining_to_produce} tracks @ ~${budget['cost_per_track']:.2f}/track, "
+            f"(need ~${budget['tracks_needed_cost']:.2f} for {remaining_to_produce} tracks @ ~${budget['cost_per_track']:.2f}/track{opt_note}, "
             f"+ ~${budget['cover_cost']:.2f} covers | can complete {cap_tracks}/{remaining_to_produce} tracks)"
         )
         if budget["completable_tracks"] == 0 and remaining_to_produce > 0:
