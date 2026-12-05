@@ -272,7 +272,7 @@ def enforce_album_vocal_cap(
                 if isinstance(s_cfg, dict) and isinstance(s_cfg.get("prompt"), str):
                     sc = dict(s_cfg)
                     stem_allow = allow_tex and s_name in ("main", "texture", "atmosphere")
-                    if s_name in ("main", "texture", "atmosphere", "b_section"):
+                    if s_name in ("main", "texture", "atmosphere", "b_section", "extra_instrument", "custom_sample"):
                         sc["prompt"] = scrub_vocal_terms_from_prompt(sc["prompt"], allow_vocal_texture=stem_allow)
                     new_stems[s_name] = sc
                 else:
@@ -280,6 +280,87 @@ def enforce_album_vocal_cap(
             updated["stems"] = new_stems
         out.append(updated)
     return out
+
+
+# ── Cohesive World-Matched Extra Instruments & Custom Samples Palette ────────
+
+_WORLD_INSTRUMENT_PALETTES: Tuple[Tuple[Tuple[str, ...], Dict[str, Any]], ...] = (
+    (
+        ("pier", "harbor", "marina", "ocean", "pacific", "sea", "tide", "coast", "salt", "abyss", "trench", "ship", "hull", "dock", "fog"),
+        {
+            "world_archetype": "maritime_abyssal_nocturne",
+            "extra_instruments": ["dark bowed solo cello", "pitched-down muted low brass foghorn swell", "cold underwater FM glass bell"],
+            "custom_samples": ["wet rusted iron mooring chain strike", "distant sonar hull ping reverberation", "muffled timber pier creak & surf mist"],
+            "default_placement": "breakdown_drop2",
+            "daw_focus": "Calf Saturator warmth + BPM-locked Calf VintageDelay tape dub + dark Calf Hall Reverb",
+        },
+    ),
+    (
+        ("glass", "quarry", "crystal", "ice", "frost", "mirror", "prism", "lens", "optic", "glacier", "quartz", "vitreous"),
+        {
+            "world_archetype": "crystalline_obsidian_chamber",
+            "extra_instruments": ["cold resonant glass marimba harmonics", "bowed steel cello overtone", "haunted minor-key celesta & FM ice pluck"],
+            "custom_samples": ["resonant struck crystal chime one-shot", "fracturing obsidian glass harmonic shimmer", "metallic quarry stone echo strike"],
+            "default_placement": "breakdown_drop2",
+            "daw_focus": "Calf Exciter crystalline air + stereo Calf MultiChorus + BPM-locked VintageDelay",
+        },
+    ),
+    (
+        ("basalt", "industrial", "reactor", "dam", "turbine", "refinery", "smelter", "vault", "bunker", "steel", "iron", "forge", "foundry", "concrete", "sluice"),
+        {
+            "world_archetype": "brutalist_industrial_ritual",
+            "extra_instruments": ["distorted bowed metal & industrial guitar harmonic lead", "dark Gothic pipe organ minor chord drone", "detuned brass horn stab"],
+            "custom_samples": ["heavy damped anvil & iron pipe hit", "low-passed hydraulic valve hiss & steel clank", "cavernous turbine sub-impact thump"],
+            "default_placement": "build_drop2",
+            "daw_focus": "Calf Saturator console drive + Calf Exciter mid-bite + gated Calf Reverb hall",
+        },
+    ),
+    (
+        ("fiber", "voltage", "static", "signal", "circuit", "grid", "plasma", "neon", "cyber", "server", "laser", "ridge", "highway", "radar", "tower"),
+        {
+            "world_archetype": "cyber_nocturne_voltage",
+            "extra_instruments": ["acid 303 dark resonant counter-arpeggio", "tape-warped analog polysynth lead", "detuned FM metallic bell sequence"],
+            "custom_samples": ["high-voltage transformer hum & crisp relay click", "analog tape-stop cassette mech snap", "filtered radio static sweep accent"],
+            "default_placement": "call_response",
+            "daw_focus": "Calf Exciter transient sheen + BPM-locked VintageDelay ping-pong + Calf StereoTools width",
+        },
+    ),
+    (
+        ("desert", "canyon", "mirage", "dune", "alkali", "ash", "volcanic", "crypt", "catacomb", "occult", "eclipse", "shadow", "moon", "witch"),
+        {
+            "world_archetype": "occult_desert_catacomb",
+            "extra_instruments": ["dark bowed solo viola lament", "haunted detuned harpsichord minor arpeggio", "ominous low church organ reed"],
+            "custom_samples": ["distant ritual iron bell toll", "dry wind-swept metallic wind-chime resonance", "muffled ceremonial frame-drum strike"],
+            "default_placement": "verse_outro",
+            "daw_focus": "Calf Saturator dark tape warmth + Calf MultiChorus + cavernous Calf Hall Reverb",
+        },
+    ),
+)
+
+_DEFAULT_WORLD_PALETTE: Dict[str, Any] = {
+    "world_archetype": "midnight_witchhouse_bass",
+    "extra_instruments": ["dark bowed solo cello", "detuned analog brass horn motif", "cold haunted FM bell pluck"],
+    "custom_samples": ["damped metallic ritual percussion strike", "analog tape-reel stop & dark mechanical click", "cavernous sub-resonance iron chime"],
+    "default_placement": "breakdown_drop2",
+    "daw_focus": "Calf Saturator warmth + Calf Exciter presence + BPM-locked Calf VintageDelay + Calf Hall Reverb",
+}
+
+
+def recommend_world_instrumentation_and_samples(
+    album_theme: str,
+    cover_visual: str = "",
+    subgenre: str = "",
+) -> Dict[str, Any]:
+    """Select a cohesive, world-matched extra-instrument and custom-sample palette for an album/track prompt."""
+    blob = f"{album_theme or ''} {cover_visual or ''} {subgenre or ''}".lower()
+    best_score = 0
+    best_palette = _DEFAULT_WORLD_PALETTE
+    for keywords, palette in _WORLD_INSTRUMENT_PALETTES:
+        score = sum(1 for kw in keywords if kw in blob)
+        if score > best_score:
+            best_score = score
+            best_palette = palette
+    return json.loads(json.dumps(best_palette))
 
 
 def has_witchhouse_bass_dna(subgenre: str, brief: str = "") -> bool:
@@ -1021,6 +1102,10 @@ def run_main_production_research(
         )
     )
 
+    inst_palette = recommend_world_instrumentation_and_samples(album_theme, cover_visual=cover_visual)
+    inst_list_str = ", ".join(inst_palette["extra_instruments"])
+    samp_list_str = ", ".join(inst_palette["custom_samples"])
+
     blueprint = (
         f"MAIN PRODUCTION RESEARCH BLUEPRINT — {album_name} ({target_bpm} BPM, {root_key}):\n"
         f"• Cumulative Catalog Grounding: Informed by {totals['catalog_songs']} prior VØIDRIDE tracks & "
@@ -1030,6 +1115,11 @@ def run_main_production_research(
         f"and coiling detuned Reese bass (75–175 Hz) with authentic Witch-House synthesis — detuned analog Hoover & supersaw leads, "
         f"tape-warped dark minor synth strings, cold haunted FM plucks, dragged half-time ritual snares with cavernous gated plate reverb, "
         f"and velvet-smooth filtered dark transitions.\n"
+        f"• Cohesive Extra Instruments & Custom Samples (World: {inst_palette['world_archetype']}): Select ONLY as fit per chapter from this "
+        f"unified album palette — Extra Instruments (`music.extra_instrument` via `stable-audio-25`, solo in {root_key} @ {target_bpm} BPM, no drums/vocals): "
+        f"[{inst_list_str}]; World-Matched Custom Samples (`music.custom_sample` via `elevenlabs-sound-effects-v2`): [{samp_list_str}]. "
+        f"Place extra instruments in contrasting arrangement pockets (`{inst_palette['default_placement']}`, Breakdown/Drop 2/Outro) so Drop 1 stays massive and uncluttered.\n"
+        f"• Studio DAW Enhancement ({inst_palette['daw_focus']}): Discrete stems (`07_extra_instrument`, `08_custom_sample`) are processed inside DAWAGENT with native Calf/x42/LSP LV2 chains.\n"
         f"• HITL Quality Guardrails (from human review & redo history): {redo_guardrails}.\n"
         f"• Strict Vocal Minimization (`max_vocal_tracks={cap}`): {vocal_plan_line}\n"
         f"• Dynamic Stem Space & Natural Ending: Engineer clear spectral/level contrast across all 4 stem tiers and end every track "
@@ -1041,10 +1131,10 @@ def run_main_production_research(
         sys_p = (
             "You are the Lead Witch-House Bass Sound Designer & Showrunner Researcher for VØIDRIDE. "
             "Given the cumulative catalog research digest and target album concept, write crisp, actionable production "
-            "engineering notes for stem prompt generation (`elevenlabs-music` main + `stable-audio-25` dark synth beds). "
+            "engineering notes for stem prompt generation (`elevenlabs-music` main + `stable-audio-25` dark synth beds & optional solo extra instruments + `elevenlabs-sound-effects-v2` bespoke world samples). "
             "Strictly forbid choir/vocal-chop leads (4+/5 tracks must be 100% pure synth & bass instrumental; <= 1 track may have "
             "recessed wordless breath pad only). Emphasize detuned Hoover/supersaw/FM witch-house synthesis, dragged gated ritual snares, "
-            "and dominant gliding 808 + Reese bass. Under 180 words."
+            "dominant gliding 808 + Reese bass, and where optional extra instruments/samples enter for maximum cohesion. Under 200 words."
         )
         usr_p = (
             f"{blueprint}\n"
@@ -1052,9 +1142,9 @@ def run_main_production_research(
             f"Cover Visual World: {cover_visual[:300]}\n"
             f"Tracks: {track_names or []}\n\n"
             "Output concise sound-design directives for: (1) 808 + Reese interaction, (2) Witch-House lead & pad synthesis "
-            "without vocals/choirs, and (3) cohesive 5-track tension arc."
+            "without vocals/choirs, (3) which tracks should weave the world-matched extra instruments & custom samples and in which sections (Breakdown/Drop 2/Outro/Turnarounds), and (4) cohesive 5-track tension arc."
         )
-        llm_production_notes = _call_venice_research_llm(sys_p, usr_p, max_tokens=420) or ""
+        llm_production_notes = _call_venice_research_llm(sys_p, usr_p, max_tokens=450) or ""
         if llm_production_notes:
             llm_production_notes = scrub_vocal_terms_from_prompt(llm_production_notes, allow_vocal_texture=False)
 
@@ -1072,6 +1162,7 @@ def run_main_production_research(
         "totals": totals,
         "closest_witchhouse_exemplars": scored_ex[:4],
         "hitl_redo_guardrails": hitl.get("redo_directives", [])[-6:],
+        "instrumentation_palette": inst_palette,
         "blueprint": blueprint,
         "llm_production_notes": llm_production_notes,
         "prompt_context": full_context,

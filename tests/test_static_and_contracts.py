@@ -83,6 +83,8 @@ class TestStaticAndContracts(unittest.TestCase):
             CONFIG_DIR / "model_registry.json",
             REPO_ROOT / "data" / "music" / "profiles" / "vidride" / "profile.json",
             REPO_ROOT / "data" / "skills" / "master-producer" / "master-producer" / "SKILL.md",
+            REPO_ROOT / "data" / "skills" / "dawagent" / "dawagent" / "SKILL.md",
+            REPO_ROOT / "data" / "skills" / "venice-music" / "venice-music" / "SKILL.md",
             REPO_ROOT / "data" / "skills" / "creative" / "artwork" / "SKILL.md",
             REPO_ROOT / "data" / "skills" / "creative" / "cover-title-overlay" / "SKILL.md",
             REPO_ROOT / "skills" / "creative" / "cover-title-overlay" / "SKILL.md",
@@ -532,6 +534,69 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertIn("0.06", sculpt_src)
         self.assertIn("0.28", sculpt_src)
         self.assertIn("2600", sculpt_src)
+
+    def test_10_adaptive_extra_instruments_custom_samples_and_lv2_daw_contracts(self):
+        """Verify Venice extra_instrument/custom_sample model roles, world palettes, section-gated placement & Calf LV2 DAW chains."""
+        # 1. Governed Venice model roles & live specs
+        reg = model_registry.load_registry(str(CONFIG_DIR / "model_registry.json"))
+        self.assertIn("music.extra_instrument", model_registry.REQUIRED_ROLES)
+        self.assertIn("music.custom_sample", model_registry.REQUIRED_ROLES)
+        self.assertEqual(reg["roles"]["music.extra_instrument"]["primary"], "stable-audio-25")
+        self.assertIn("sonilo-v1-1-music", reg["roles"]["music.extra_instrument"]["fallbacks"])
+        self.assertEqual(reg["roles"]["music.custom_sample"]["primary"], "elevenlabs-sound-effects-v2")
+        self.assertIn("sonilo-v1-1-sound-effects", reg["roles"]["music.custom_sample"]["fallbacks"])
+
+        vm_path = REPO_ROOT / "data" / "skills" / "venice-music" / "venice-music" / "scripts" / "venice-music.py"
+        vm_mod = _load_module_from_path("venice_music_extra_contract", vm_path)
+        self.assertIn("sonilo-v1-1-music", vm_mod.MODEL_CONSTRAINTS)
+        self.assertIn("sonilo-v1-1-sound-effects", vm_mod.MODEL_CONSTRAINTS)
+        self.assertTrue(vm_mod.MODEL_CONSTRAINTS["elevenlabs-sound-effects-v2"]["supports_duration"])
+        self.assertLessEqual(vm_mod.MODEL_CONSTRAINTS["elevenlabs-sound-effects-v2"]["max_prompt"], 450)
+
+        # 2. World-matched cohesive instrumentation & custom sample palettes
+        cr_mod = _load_module_from_path("catalog_research_inst_contract", SCRIPTS_DIR / "catalog_research.py")
+        pal_pier = cr_mod.recommend_world_instrumentation_and_samples("COLD PIER", cover_visual="Wet harbor pier in dense fog")
+        pal_quarry = cr_mod.recommend_world_instrumentation_and_samples("GLASS QUARRY", cover_visual="Obsidian crystal glass quarry")
+        self.assertNotEqual(pal_pier["world_archetype"], pal_quarry["world_archetype"])
+        self.assertTrue(len(pal_pier["extra_instruments"]) >= 2 and len(pal_quarry["custom_samples"]) >= 2)
+
+        # 3. master-producer.py placement-gated envelopes, 4-tier mix calibration & harmonic alignment
+        mp_path = REPO_ROOT / "data" / "skills" / "master-producer" / "master-producer" / "scripts" / "master-producer.py"
+        mp_mod = _load_module_from_path("master_producer_extra_contract", mp_path)
+        self.assertIn("extra_instrument", mp_mod.STEM_CONFIG)
+        self.assertIn("custom_sample", mp_mod.STEM_CONFIG)
+        self.assertIn("extra_instrument", mp_mod.STEM_TIER_OFFSET_DB)
+        self.assertIn("custom_sample", mp_mod.STEM_TIER_OFFSET_DB)
+
+        expr_bd2 = mp_mod.build_arrangement_volume("extra_instrument", 220.0, base_vol_override=0.50, placement="breakdown_drop2")
+        self.assertIn("0.000", expr_bd2, "breakdown_drop2 extra_instrument must stay muted in intro")
+        self.assertIn("0.575", expr_bd2, "breakdown_drop2 extra_instrument must bloom (1.15x = 0.575) in breakdown")
+
+        ov = mp_mod.compute_deterministic_mix_overrides({
+            "main": {"rms_db": -15.0, "peak_lin": 0.84, "spectral_centroid_hz": 1650},
+            "extra_instrument": {"rms_db": -22.0, "peak_lin": 0.35, "spectral_centroid_hz": 2400},
+            "custom_sample": {"rms_db": -24.0, "peak_lin": 0.30, "spectral_centroid_hz": 2800},
+            "atmosphere": {"rms_db": -22.0, "peak_lin": 0.35, "spectral_centroid_hz": 1200},
+        })
+        self.assertEqual(ov["extra_instrument"]["eq"], "highpass_210hz")
+        self.assertEqual(ov["custom_sample"]["eq"], "highpass_140hz")
+        self.assertGreater(ov["extra_instrument"]["volume"], ov["atmosphere"]["volume"])
+
+        # 4. DAWAGENT auto_processor.py Calf LV2 + fallback chains & album_pipeline DAW plan
+        ap_daw_path = REPO_ROOT / "data" / "skills" / "dawagent" / "dawagent" / "scripts" / "auto_processor.py"
+        auto_mod = _load_module_from_path("auto_proc_lv2_contract", ap_daw_path)
+        lv2_inst_chain = auto_mod.build_stem_daw_chain("07_extra_instrument", bpm=138, use_lv2=True)
+        self.assertIn("calf.sourceforge.net/plugins/Exciter", lv2_inst_chain)
+        self.assertIn("calf.sourceforge.net/plugins/VintageDelay", lv2_inst_chain)
+        self.assertIn("bpm=138.0", lv2_inst_chain)
+        fb_inst_chain = auto_mod.build_stem_daw_chain("07_extra_instrument", bpm=138, use_lv2=False)
+        self.assertIn("highpass=f=210", fb_inst_chain)
+        self.assertNotIn("lv2=", fb_inst_chain)
+
+        pipe_mod = _load_module_from_path("album_pipeline_daw_contract", SCRIPTS_DIR / "album_pipeline.py")
+        plan_str = pipe_mod.build_composer_daw_plan("CRYSTAL CUT", "witch-house bass", 136, "Fm", ["01_main", "07_extra_instrument", "08_custom_sample"])
+        self.assertIn("Calf Exciter", plan_str)
+        self.assertIn("Calf VintageDelay", plan_str)
 
 
 if __name__ == "__main__":

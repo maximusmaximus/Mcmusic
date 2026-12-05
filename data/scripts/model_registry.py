@@ -15,6 +15,8 @@ from typing import Any, Dict, List, Optional, Tuple
 REQUIRED_ROLES = {
     "music.main_instrumental",
     "music.dark_texture",
+    "music.extra_instrument",
+    "music.custom_sample",
     "music.main_vocal",
     "music.foley_sfx",
     "llm.proposals",
@@ -55,6 +57,18 @@ DEFAULT_REGISTRY: Dict[str, Any] = {
             "fallbacks": ["mmaudio-v2-text-to-audio"],
             "modality": "music",
             "params": {"max_prompt_chars": 500, "supports_duration": True, "supports_instrumental": False},
+        },
+        "music.extra_instrument": {
+            "primary": "stable-audio-25",
+            "fallbacks": ["sonilo-v1-1-music", "lyria-3-pro"],
+            "modality": "music",
+            "params": {"max_prompt_chars": 500, "supports_duration": True, "supports_instrumental": False, "max_duration": 180},
+        },
+        "music.custom_sample": {
+            "primary": "elevenlabs-sound-effects-v2",
+            "fallbacks": ["sonilo-v1-1-sound-effects", "mmaudio-v2-text-to-audio"],
+            "modality": "music",
+            "params": {"max_prompt_chars": 450, "supports_duration": True, "max_duration": 22},
         },
         "music.main_vocal": {
             "primary": "ace-step-15",

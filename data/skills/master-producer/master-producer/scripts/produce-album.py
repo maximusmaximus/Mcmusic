@@ -736,13 +736,19 @@ def plan_album_showrunner(
         "4. MULTI-STEM DARK DEPTH: For every track, write:\n"
         "   - `texture_prompt` (<420 chars, for `stable-audio-25`): dark witch-house detuned analog Hoover & tape-warped minor synth pad haze in the exact locked key and BPM (supporting role, no vocals, no choir, no drums).\n"
         "   - `atmosphere_prompt` (<420 chars, for `stable-audio-25`): deep cavernous cyber-noir sub drone & nocturnal mist/rain reflection bed in the exact locked key and BPM (no drums, no melody, no vocals).\n"
-        "   - `foley_prompt` (<380 chars, for `elevenlabs-sound-effects-v2`): subtle, warm, low-pass filtered cyber-noir environmental air from the cover visual, drenched in dark velvet reverb (smooth, non-jarring, no sharp clicks).\n\n"
+        "   - `foley_prompt` (<380 chars, for `elevenlabs-sound-effects-v2`): subtle, warm, low-pass filtered cyber-noir environmental air from the cover visual, drenched in dark velvet reverb (smooth, non-jarring, no sharp clicks).\n"
+        "5. ADAPTIVE EXTRA INSTRUMENTS & WORLD-MATCHED CUSTOM SAMPLES (COHESIVE & FIT-AS-NEEDED):\n"
+        "   - In `album_sonic_palette`, define `extra_instrument_family` (1–2 cohesive world-matched solo instruments shared across the EP — e.g. dark bowed cello, cold glass marimba, muted low brass horn, Gothic pipe organ, distorted industrial guitar harmonic, haunted harpsichord, or acid 303 counter-arp — NEVER vocals/choirs) and `custom_sample_family` (1–2 bespoke mechanical/acoustic/ritual sample textures matching the cover world).\n"
+        "   - For EACH track, selectively include `extra_instrument_prompt` (<420 chars, for `stable-audio-25`, strictly SOLO instrument in the exact locked key & BPM, no drums, no bass, no vocals) + `extra_instrument_placement` (`breakdown_drop2` | `verse_outro` | `build_drop2` | `call_response`) ONLY on tracks where an extra melodic/harmonic voice deepens cohesion & contrast (leave empty string `\"\"` on stripped-back tracks where it isn't needed!).\n"
+        "   - Similarly, selectively include `custom_sample_prompt` (<360 chars, for `elevenlabs-sound-effects-v2`, crisp world-matched one-shot/percussive/mechanical sample hit with natural decay, no speech/vocals) + `custom_sample_placement` (`turnarounds` | `breakdown_accent` | `drop_punctuate` | `intro_outro`) when it enhances that track's sonic world (or `\"\"` if unnecessary).\n\n"
         "Return ONLY valid JSON matching this exact structure (no markdown fences):\n"
         "{\n"
         '  "album_sonic_palette": {\n'
         '    "signature_808_glide": "Shared West Coast 808 sub-bass & coiling Reese character across all chapters",\n'
         '    "recurring_lead_motifs": "Shared detuned analog Hoover/supersaw & tape-warped minor synth family binding the EP",\n'
-        '    "witch_house_pad_and_space": "Shared dark analog synth pad & cavernous gated plate reverb space"\n'
+        '    "witch_house_pad_and_space": "Shared dark analog synth pad & cavernous gated plate reverb space",\n'
+        '    "extra_instrument_family": "1-2 cohesive world-matched solo extra instruments shared across the EP (NO vocals)",\n'
+        '    "custom_sample_family": "1-2 world-matched bespoke acoustic/mechanical/ritual sample motifs"\n'
         "  },\n"
         '  "tracks": [\n'
         "    {\n"
@@ -757,7 +763,11 @@ def plan_album_showrunner(
         '      "main_prompt": "110-185 word continuous dark VØIDRIDE Witch-House Bass prose prompt for elevenlabs-music (pure synth & bass instrumental, NO timestamps)...",\n'
         '      "texture_prompt": "Dark witch-house detuned analog synth pad prompt for stable-audio-25 (<420 chars, exact key & BPM, no vocals, no drums)...",\n'
         '      "atmosphere_prompt": "Cavernous cyber-noir ambient drone prompt for stable-audio-25 (<420 chars, exact key & BPM, no vocals, no drums)...",\n'
-        '      "foley_prompt": "Warm low-passed cyber-noir scene texture (<380 chars, smooth & reverb-washed)..."\n'
+        '      "foley_prompt": "Warm low-passed cyber-noir scene texture (<380 chars, smooth & reverb-washed)...",\n'
+        '      "extra_instrument_prompt": "Optional solo world-matched instrument in exact locked key & BPM (<420 chars, no drums/bass/vocals) — or empty string if not needed on this chapter",\n'
+        '      "extra_instrument_placement": "breakdown_drop2",\n'
+        '      "custom_sample_prompt": "Optional world-matched bespoke percussive/mechanical/ritual sample (<360 chars, no speech/vocals) — or empty string if not needed",\n'
+        '      "custom_sample_placement": "turnarounds"\n'
         "    }\n"
         "  ]\n"
         "}"
@@ -766,6 +776,8 @@ def plan_album_showrunner(
     _sr_chain = ["deepseek-v4-flash", "qwen-3-7-plus", "qwen-3-8-flash"]
     _main_music_model = "elevenlabs-music"
     _dark_tex_model = "stable-audio-25"
+    _extra_inst_model = "stable-audio-25"
+    _custom_sample_model = "elevenlabs-sound-effects-v2"
     _sfx_model = "elevenlabs-sound-effects-v2"
     for _sd in [os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "scripts")), "/opt/data/scripts"]:
         if os.path.isdir(_sd) and _sd not in sys.path:
@@ -775,7 +787,9 @@ def plan_album_showrunner(
         _sr_chain = _mr.get_role_chain("llm.showrunner", _sr_chain)
         _main_music_model = _mr.get_primary_model("music.main_instrumental", "elevenlabs-music")
         _dark_tex_model = _mr.get_primary_model("music.dark_texture", "stable-audio-25")
-        _sfx_model = _mr.get_primary_model("audio.sfx_foley", "elevenlabs-sound-effects-v2")
+        _extra_inst_model = _mr.get_primary_model("music.extra_instrument", "stable-audio-25")
+        _custom_sample_model = _mr.get_primary_model("music.custom_sample", "elevenlabs-sound-effects-v2")
+        _sfx_model = _mr.get_primary_model("music.foley_sfx", "elevenlabs-sound-effects-v2")
     except Exception:
         pass
 
@@ -879,6 +893,70 @@ def plan_album_showrunner(
                     or f"Subtle warm low-passed cyber-noir nocturnal highway wash and velvet reverb reflections for {t_title}, smooth and understated."
                 )[:420]
 
+                extra_inst_p = str(item.get("extra_instrument_prompt") or "").strip()[:440]
+                extra_inst_place = str(item.get("extra_instrument_placement") or "breakdown_drop2").strip().lower()
+                if extra_inst_place not in ("breakdown_drop2", "verse_outro", "build_drop2", "call_response"):
+                    extra_inst_place = "breakdown_drop2"
+
+                custom_samp_p = str(item.get("custom_sample_prompt") or "").strip()[:400]
+                custom_samp_place = str(item.get("custom_sample_placement") or "turnarounds").strip().lower()
+                if custom_samp_place not in ("turnarounds", "breakdown_accent", "drop_punctuate", "intro_outro"):
+                    custom_samp_place = "turnarounds"
+
+                stems_dict = {
+                    "main": {
+                        "model": _main_music_model,
+                        "prompt": mp[:1950],
+                        "instrumental": True,
+                    },
+                    "texture": {
+                        "model": _dark_tex_model,
+                        "prompt": tp,
+                    },
+                    "atmosphere": {
+                        "model": _dark_tex_model,
+                        "prompt": ap,
+                    },
+                    "spatial": {
+                        "model": "demucs-harmonic-synth",
+                        "prompt": f"Hyperspatial 3D binaural side-shimmer reflections in {key_val} at {bpm_val} BPM for {t_title}.",
+                    },
+                    "accent": {
+                        "model": "voidride-sfx-vault",
+                        "prompt": f"Warm rounded subterranean sub-bass impact swell in {key_val} for {t_title}.",
+                    },
+                    "riser": {
+                        "model": "voidride-sfx-vault",
+                        "prompt": f"Silky dark analog synth filter sweep in {key_val} for {t_title}.",
+                    },
+                    "foley": {
+                        "model": _sfx_model,
+                        "prompt": fp,
+                    },
+                }
+
+                # Adaptive fit-as-needed Extra Instrument stem (solo harmonic layer locked to album key & BPM)
+                if len(extra_inst_p) >= 18:
+                    if key_val.lower() not in extra_inst_p.lower():
+                        extra_inst_p = f"{extra_inst_p.rstrip('. ')}, {key_val}, {bpm_val} BPM."
+                    if "no drums" not in extra_inst_p.lower():
+                        extra_inst_p = f"{extra_inst_p.rstrip('. ')}. Solo instrument layer only, no drums, no sub-bass, no vocals."
+                    stems_dict["extra_instrument"] = {
+                        "model": _extra_inst_model,
+                        "prompt": extra_inst_p[:445],
+                        "placement": extra_inst_place,
+                    }
+
+                # Adaptive fit-as-needed World-Matched Custom Sample stem (bespoke one-shot / percussive / ritual sample)
+                if len(custom_samp_p) >= 15:
+                    if "no speech" not in custom_samp_p.lower() and "no vocals" not in custom_samp_p.lower():
+                        custom_samp_p = f"{custom_samp_p.rstrip('. ')}. Crisp cinematic one-shot sample, no speech, no vocals."
+                    stems_dict["custom_sample"] = {
+                        "model": _custom_sample_model,
+                        "prompt": custom_samp_p[:420],
+                        "placement": custom_samp_place,
+                    }
+
                 plans_by_num[t_num] = {
                     "title": t_title,
                     "genre": slot["subgenre"],
@@ -889,37 +967,7 @@ def plan_album_showrunner(
                     "direction": str(item.get("direction") or f"{slot['chapter']}: {slot['brief']}"),
                     "rules": list(item.get("rules") or [slot["brief"]]),
                     "album_sonic_palette": palette,
-                    "stems": {
-                        "main": {
-                            "model": _main_music_model,
-                            "prompt": mp[:1950],
-                            "instrumental": True,
-                        },
-                        "texture": {
-                            "model": _dark_tex_model,
-                            "prompt": tp,
-                        },
-                        "atmosphere": {
-                            "model": _dark_tex_model,
-                            "prompt": ap,
-                        },
-                        "spatial": {
-                            "model": "demucs-harmonic-synth",
-                            "prompt": f"Hyperspatial 3D binaural side-shimmer reflections in {key_val} at {bpm_val} BPM for {t_title}.",
-                        },
-                        "accent": {
-                            "model": "voidride-sfx-vault",
-                            "prompt": f"Warm rounded subterranean sub-bass impact swell in {key_val} for {t_title}.",
-                        },
-                        "riser": {
-                            "model": "voidride-sfx-vault",
-                            "prompt": f"Silky dark analog synth filter sweep in {key_val} for {t_title}.",
-                        },
-                        "foley": {
-                            "model": _sfx_model,
-                            "prompt": fp,
-                        },
-                    },
+                    "stems": stems_dict,
                 }
 
             # Enforce strict album-wide <= 1 vocal-texture cap & scrub vocal/choir words across pure-instrumental tracks
@@ -930,16 +978,20 @@ def plan_album_showrunner(
                     ep = enforced_plans[idx_p]
                     if "main" in ep.get("stems", {}):
                         ep["stems"]["main"]["prompt"] = ep["stems"]["main"]["prompt"][:1950]
-                    for bed_k in ("texture", "atmosphere"):
+                    for bed_k in ("texture", "atmosphere", "extra_instrument", "custom_sample"):
                         if bed_k in ep.get("stems", {}):
-                            ep["stems"][bed_k]["prompt"] = ep["stems"][bed_k]["prompt"][:445]
+                            lim = 420 if bed_k == "custom_sample" else 445
+                            ep["stems"][bed_k]["prompt"] = ep["stems"][bed_k]["prompt"][:lim]
                     plans_by_num[k_num] = ep
 
             vocal_tex_count = sum(1 for v in plans_by_num.values() if v.get("allow_vocal_texture"))
+            extra_inst_count = sum(1 for v in plans_by_num.values() if "extra_instrument" in v.get("stems", {}))
+            custom_samp_count = sum(1 for v in plans_by_num.values() if "custom_sample" in v.get("stems", {}))
             log(
                 f"  🎬 Cohesive Showrunner planned all {len(plans_by_num)} VØIDRIDE Witch-House Bass chapters in 1 pass "
                 f"({model_name} | {album_subgenre} | {pocket_lo}-{pocket_hi} BPM | home key {root_key} | "
-                f"vocal-texture tracks: {vocal_tex_count}/{len(plans_by_num)} [cap <= {cap_vocals}])"
+                f"vocal-texture: {vocal_tex_count}/{len(plans_by_num)} [cap <= {cap_vocals}] | "
+                f"extra_instruments: {extra_inst_count}/{len(plans_by_num)} | custom_samples: {custom_samp_count}/{len(plans_by_num)})"
             )
             return plans_by_num
         except Exception as e:

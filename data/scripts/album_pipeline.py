@@ -1995,6 +1995,16 @@ def build_composer_daw_plan(title, subgenre, bpm, key, stems):
                 f"{s_name}: Calf 8-Band EQ (high-pass 120Hz, presence boost 3.2kHz) + LSP Compressor (smooth 2.5:1) + "
                 f"Dragonfly Hall Reverb (2.4s decay, 25% wet)"
             )
+        elif "extra_instrument" in s_lower:
+            plan_parts.append(
+                f"{s_name}: High-Pass 210Hz + Calf Saturator (warm harmonic body) + Calf Exciter (3.8kHz presence) + "
+                f"BPM-Locked Calf VintageDelay (tape dub) + Calf Hall Reverb + 808 Sidechain Ducking"
+            )
+        elif "custom_sample" in s_lower:
+            plan_parts.append(
+                f"{s_name}: High-Pass 125Hz + Calf Saturator + BPM-Locked Calf VintageDelay (dotted-eighth tape dub) + "
+                f"Calf Hall Reverb (2.6s dark tail) + 808 Sidechain Ducking"
+            )
         elif any(k in s_lower for k in ["spatial", "3d"]):
             plan_parts.append(
                 f"{s_name}: 3D Binaural Haas + Orbital LFO Panning + x42 M/S Widening (136% side) + 808 Sub Sidechain Ducking"

@@ -65,16 +65,15 @@ python3 /opt/data/skills/venice-music/venice-music/scripts/venice-music.py \
 - **Use:** `ace-step-15` — Best for long-form structure, FLAC output
 - **⛔ ace-step-15 ONLY accepts durations:** 60, 90, 120, 150, 180, or 210 seconds
 
-### 5. Ambient / Soundscapes / Loops
-**User says:** "ambient", "background music", "soundscape", "loop"
-- **Use:** `stable-audio-25` — Max 180 seconds, WAV output
-- **Note:** This model is slow (~3-4 min generation time)
+### 5. Ambient / Soundscapes / Loops & Solo Extra Instruments (`music.extra_instrument`)
+**User says:** "ambient", "background music", "soundscape", "loop", or adaptive solo extra instrument (`bowed cello`, `pipe organ`, `glass marimba`, `acid 303 arp`, `muted brass`)
+- **Primary:** `stable-audio-25` — Max 180 seconds, uncompressed WAV output, best for isolated solo instruments (`no drums, no bass, no vocals`)
+- **Fallbacks (per `model_registry.json`):** `sonilo-v1-1-music` (`1–600s`, 4096-char prompt, `m4a`) → `lyria-3-pro` (`mp3`, no `--duration`)
 
-### 6. Sound Effects / Foley
-**User says:** "sound effect", "foley", specific sounds
-- **Use:** `elevenlabs-sound-effects-v2` (fast, realistic)
-- **Fallback:** `mmaudio-v2-text-to-audio` (diverse but slow)
-- **⛔ Do NOT pass `--duration`** — auto-determined
+### 6. Sound Effects / Foley & Bespoke World Custom Samples (`music.custom_sample`)
+**User says:** "sound effect", "foley", "custom sample", "one-shot percussion", specific mechanical/ritual sounds
+- **Primary:** `elevenlabs-sound-effects-v2` (fast, ultra-crisp, `1–22s`, max 450-char prompt)
+- **Fallbacks (per `model_registry.json`):** `sonilo-v1-1-sound-effects` (`1–180s`, 4096-char prompt) → `mmaudio-v2-text-to-audio` (`1–30s`, WAV output)
 
 ### 7. Cinematic Audio Cues
 **User says:** "cinematic", "movie score", "transition", "whoosh"

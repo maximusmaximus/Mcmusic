@@ -94,6 +94,14 @@ You do:
 
 These are shared with the DAWAGENT engine container and @DAWAGENT_bot.
 
+## 🎛️ Automated Studio LV2 Stem Processing (`auto_processor.py`)
+When `album_pipeline.py` hands off discrete arranged stems (`01_main.wav`, `02_texture.wav`, `03_atmosphere.wav`, `04_spatial.wav`, `05_b_section.wav`, `06_ear_candy_bus.wav`, and optional adaptive `07_extra_instrument.wav` & `08_custom_sample.wav`), `dawagent-sp2` runs native **Calf LV2** studio chains per stem before 808-pocket sidechain ducking and 2-pass `-11.5 LUFS` / `-1.0 dBTP` / `LRA 11.0` mastering with natural 8-bar S-curve fade-outs:
+- **`01_main`**: `Calf BassEnhancer` (warm sub harmonics `< 95 Hz`) + `Calf Saturator` (analog console glue).
+- **`07_extra_instrument`**: `HPF 210 Hz` + `Calf Saturator` + `Calf Exciter` (`3.8 kHz` articulation) + BPM-locked `Calf VintageDelay` (tape dub) + `Calf Hall Reverb`.
+- **`08_custom_sample`**: `HPF 125 Hz` + `Calf Saturator` + BPM-locked `Calf VintageDelay` (dotted-eighth tape dub) + `Calf Hall Reverb` (`2.6s`).
+- **`02_texture` / `03_atmosphere` / `05_b_section`**: `Calf MultiChorus` + `Calf Hall Reverb` (`2.8s`).
+- **`04_spatial`**: `HPF 420 Hz` + `Calf Exciter` (`6 kHz` crystalline air).
+
 ## Output Rules
 1. Parse JSON output from dawctl_local.py — NEVER paste raw JSON to the user
 2. Use `terminal` tool (NOT `process`)

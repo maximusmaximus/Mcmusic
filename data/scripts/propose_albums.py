@@ -628,7 +628,7 @@ def validate_proposal(p, forbidden_albums, forbidden_tracks, exhausted_visuals, 
             if len(shared) >= 4:
                 return False, f"visual for '{album}' is too similar to another proposal in batch"
 
-    # Normalize track list to uppercase and enforce Witch-House Bass DNA + vocal minimization
+    # Normalize track list to uppercase and enforce Witch-House Bass DNA + vocal minimization + cohesive instrumentation palette
     p["album"] = album_norm
     p["tracks"] = [_clean_track_name(t) for t in tracks[:5]]
     if _cr is not None:
@@ -639,6 +639,22 @@ def validate_proposal(p, forbidden_albums, forbidden_tracks, exhausted_visuals, 
         p["subgenre"] = sub_fixed
         p["brief"] = brief_fixed
         p["max_vocal_tracks"] = 1
+        rec_pal = _cr.recommend_world_instrumentation_and_samples(
+            f"{album_norm} {brief_fixed}",
+            cover_visual=visual,
+            subgenre=sub_fixed,
+        )
+        if not isinstance(p.get("signature_instruments"), list) or not p["signature_instruments"]:
+            p["signature_instruments"] = rec_pal["extra_instruments"][:2]
+        else:
+            p["signature_instruments"] = [
+                _cr.scrub_vocal_terms_from_prompt(str(x), allow_vocal_texture=False).split("Pure synth")[0].strip(" .")
+                for x in p["signature_instruments"][:3] if str(x).strip()
+            ]
+        if not isinstance(p.get("signature_samples"), list) or not p["signature_samples"]:
+            p["signature_samples"] = rec_pal["custom_samples"][:2]
+        else:
+            p["signature_samples"] = [str(x).strip() for x in p["signature_samples"][:3] if str(x).strip()]
     return True, "ok"
 
 
@@ -772,7 +788,8 @@ Propose exactly 5 BRAND-NEW, 100% ORIGINAL COHESIVE VØIDRIDE WITCH-HOUSE BASS E
 5. Include a tight cohesive BPM range (8 BPM span within 124-148 BPM, e.g. "132-140"), dark minor key signature (Cm, Dm, Fm, or Ebm), and unified Witch-House Bass subgenre hybrid (must explicitly include witch-house + bass/808 character)
 6. Include a 1-line visual concept for cover art (photorealistic, dark, cinematic, zero text)
 7. Include a 50-word production brief detailing the shared Witch-House Bass palette binding all 5 tracks: predatory gliding 808 + Reese sub-bass character, detuned analog Hoover/supersaw & tape-warped minor synth motifs, dragged half-time gated ritual snares, pure synth-and-bass instrumental focus (no choir/vocal leads), and natural nocturnal fade-outs
-8. VARY the nocturnal physical world, BPM pocket, minor key, and Witch-House Bass subgenre hybrid across the 5 distinct album proposals
+8. Include `"signature_instruments"` (1-2 cohesive world-matched extra solo instruments like dark bowed cello, cold glass marimba, distorted industrial guitar harmonic, muted low brass horn, haunted harpsichord, or acid 303 arp — NO vocals/choirs) and `"signature_samples"` (1-2 world-matched acoustic/mechanical/ritual custom samples matching the album setting) to be selectively woven into the best track sections during production
+9. VARY the nocturnal physical world, BPM pocket, minor key, extra instrument/sample family, and Witch-House Bass subgenre hybrid across the 5 distinct album proposals
 
 RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
 [
@@ -783,6 +800,8 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
     "key": "Fm",
     "subgenre": "witch-house bass / dark west coast 808",
     "visual": "Photorealistic 1-line visual scene in a brand-new nocturnal environment",
+    "signature_instruments": ["dark bowed solo cello", "cold resonant glass marimba"],
+    "signature_samples": ["wet rusted mooring chain strike", "distant sonar hull ping"],
     "brief": "Dark witch-house bass fused with predatory West Coast 808 pitch-portamento sub glides and coiling detuned Reese undertows. Detuned analog Hoover leads and tape-warped occult minor synth strings cut over dragged half-time ritual snares in cavernous gated plate reverb. Pure synth and bass instrumental architecture with natural nocturnal fade-outs. 136 BPM, F minor."
   }}
 ]"""

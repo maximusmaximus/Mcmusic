@@ -61,6 +61,10 @@ EXTRA_RULES = r"""7. **NEVER rename file extensions for Telegram** (.m3u8, .flac
 27. **WITCH-HOUSE BASS ANCHOR, <=1 VOCAL TRACK CAP & CUMULATIVE HITL CATALOG RESEARCH**:
     - **Two-Stage Cumulative Research (`catalog_research.py`)**: Every proposal batch (`propose_albums.py` -> `run_initial_proposal_research`) and every album/track production run (`produce-album.py` & `master-producer.py` -> `run_main_production_research`) analyzes the cumulative sum of all `418+` previous songs, `28+` releases, and human-in-the-loop approvals/redos (`record_hitl_feedback` in `album_pipeline.py`).
     - **Hard `<= 1` Vocal Track Cap**: `produce-album.py` enforces `--max-vocal-tracks 1` and `enforce_album_vocal_cap()`, scrubbing all vocal/choir/chop terms on `>= 4/5` pure-instrumental tracks while `master-producer.py` suppresses Demucs `vocals` to `0.06x` (`-24 dB`) on pure-instrumental tracks and caps `--allow-vocal-texture` at `0.28x` (`2.6 kHz` LPF) on at most 1 track per album.
+28. **ADAPTIVE EXTRA INSTRUMENTS, WORLD SAMPLES & REAL STUDIO LV2 DAW CHAINS**:
+    - **Fit-As-Needed Cohesive Layers**: `catalog_research.py` (`recommend_world_instrumentation_and_samples`), `propose_albums.py` (`signature_instruments` / `signature_samples`), `produce-album.py` (`plan_album_showrunner`), and `master-producer.py` (`creative_director`) selectively add optional solo `extra_instrument` stems and world-matched `custom_sample` one-shots ONLY when warranted by the album or song prompt — locked to the album's key/BPM, scrubbed of vocal bleed, and placed in optimal contrasting sections (`breakdown_drop2`, `verse_outro`, `build_drop2`, `call_response`, `turnarounds`) so Drop 1 stays uncluttered and tracks feel deeply cohesive.
+    - **Governed Venice Audio Models**: `model_registry.json` routes `music.extra_instrument` to `stable-audio-25` -> `sonilo-v1-1-music` -> `lyria-3-pro`, and `music.custom_sample` to `elevenlabs-sound-effects-v2` -> `sonilo-v1-1-sound-effects` -> `mmaudio-v2-text-to-audio`.
+    - **Native Studio LV2 DAW Enhancement (`dawagent-sp2`)**: `auto_processor.py` detects native Calf LV2 plugin support (`probe_lv2_support`) and processes discrete stems (`01_main` through `07_extra_instrument` & `08_custom_sample`) through tailored studio LV2 chains (`Calf BassEnhancer`, `Calf Saturator`, `Calf Exciter`, BPM-locked `Calf VintageDelay`, `Calf MultiChorus`, `Calf Reverb`) before 808-pocket sidechain glue and transparent 2-pass `-11.5 LUFS` / `-1.0 dBTP` / `LRA 11.0` mastering with natural 8-bar S-curve fade-outs.
 """
 
 FILE_DELIVERY_BLOCK = """
@@ -106,6 +110,7 @@ if (
     or "COHESIVE ALBUM COVER ART" not in content
     or "4-TIER DYNAMIC STEM SPACING & NATURAL FADE-OUT" not in content
     or "WITCH-HOUSE BASS ANCHOR" not in content
+    or "ADAPTIVE EXTRA INSTRUMENTS" not in content
 ):
     if "7. **NEVER rename file extensions" in content:
         start_r = content.find("7. **NEVER rename file extensions")

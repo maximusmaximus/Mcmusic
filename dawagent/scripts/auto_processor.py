@@ -36,7 +36,116 @@ DEFAULT_VOLUMES = {
     "bass": 0.94,
     "vocals": 1.02,
     "other": 0.80,
+    "extra_instrument": 1.0,
+    "custom_sample": 1.0,
 }
+
+# Verified studio LV2 plugin URIs installed inside dawagent-sp2 (Calf + x42 + LSP)
+LV2_PLUGINS = {
+    "calf_saturator": "http://calf.sourceforge.net/plugins/Saturator",
+    "calf_exciter": "http://calf.sourceforge.net/plugins/Exciter",
+    "calf_reverb": "http://calf.sourceforge.net/plugins/Reverb",
+    "calf_vintage_delay": "http://calf.sourceforge.net/plugins/VintageDelay",
+    "calf_multi_chorus": "http://calf.sourceforge.net/plugins/MultiChorus",
+    "calf_bass_enhancer": "http://calf.sourceforge.net/plugins/BassEnhancer",
+    "calf_stereo_tools": "http://calf.sourceforge.net/plugins/StereoTools",
+}
+
+_LV2_SUPPORTED_CACHE = None
+
+
+def _lv2_filter(plugin_key, controls=None):
+    """Build an ffmpeg `lv2=...` filter expression with properly escaped plugin URI."""
+    uri = LV2_PLUGINS[plugin_key].replace(":", "\\\\:")
+    if controls:
+        ctrl_str = "|".join(f"{k}={v}" for k, v in controls.items())
+        return f"lv2=p={uri}:c={ctrl_str}"
+    return f"lv2=p={uri}"
+
+
+def probe_lv2_support(force_refresh=False):
+    """Detect whether the active ffmpeg binary can instantiate Calf LV2 plugins cleanly."""
+    global _LV2_SUPPORTED_CACHE
+    if _LV2_SUPPORTED_CACHE is not None and not force_refresh:
+        return _LV2_SUPPORTED_CACHE
+    try:
+        r = subprocess.run(
+            [
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                "-f", "lavfi", "-i", "sine=frequency=220:duration=0.2:sample_rate=48000",
+                "-ac", "2", "-af", _lv2_filter("calf_saturator", {"drive": 1.2, "mix": 0.2}),
+                "-f", "null", "-",
+            ],
+            capture_output=True, text=True, timeout=15,
+        )
+        _LV2_SUPPORTED_CACHE = (r.returncode == 0)
+    except Exception:
+        _LV2_SUPPORTED_CACHE = False
+    return _LV2_SUPPORTED_CACHE
+
+
+def build_stem_daw_chain(stem_name, bpm=134, use_lv2=False):
+    """Build a composition-enhancing per-stem DAW DSP chain tailored to each stem role.
+    Uses real Calf LV2 studio plugins inside dawagent-sp2 (analog tape saturation, harmonic exciter,
+    BPM-locked VintageDelay tape dub, MultiChorus, BassEnhancer, Hall Reverb) with graceful native FFmpeg fallback.
+    """
+    sname = str(stem_name or "").lower()
+    try:
+        bpm_val = max(75.0, min(185.0, float(bpm or 134)))
+    except Exception:
+        bpm_val = 134.0
+
+    if "extra_instrument" in sname:
+        if use_lv2:
+            return ",".join([
+                "highpass=f=210",
+                _lv2_filter("calf_saturator", {"drive": 1.55, "blend": 0.0, "mix": 0.26}),
+                _lv2_filter("calf_exciter", {"amount": 0.45, "drive": 4.5, "freq": 3800, "ceil_active": 1, "ceil": 11500}),
+                _lv2_filter("calf_vintage_delay", {"bpm": f"{bpm_val:.1f}", "subdiv": 4, "time_l": 3, "time_r": 5, "feedback": 0.28, "amount": 0.18, "dry": 1.0, "medium": 1}),
+                _lv2_filter("calf_reverb", {"decay_time": 2.2, "room_size": 2, "amount": 0.18, "dry": 0.96, "bass_cut": 280, "treble_cut": 5600}),
+            ])
+        return "highpass=f=210,equalizer=f=2800:t=q:w=1.2:g=1.4,aecho=0.8:0.84:280|420:0.18|0.12"
+
+    if "custom_sample" in sname:
+        if use_lv2:
+            return ",".join([
+                "highpass=f=125",
+                _lv2_filter("calf_saturator", {"drive": 1.45, "blend": 0.0, "mix": 0.22}),
+                _lv2_filter("calf_vintage_delay", {"bpm": f"{bpm_val:.1f}", "subdiv": 4, "time_l": 3, "time_r": 6, "feedback": 0.32, "amount": 0.22, "dry": 0.95, "medium": 1}),
+                _lv2_filter("calf_reverb", {"decay_time": 2.6, "room_size": 3, "amount": 0.24, "dry": 0.88, "bass_cut": 240, "treble_cut": 4800}),
+            ])
+        return "highpass=f=125,lowpass=f=6800,aecho=0.8:0.86:310|465:0.24|0.16"
+
+    if any(k in sname for k in ("texture", "atmosphere", "b_section")):
+        if use_lv2:
+            return ",".join([
+                _lv2_filter("calf_multi_chorus", {"voices": 4, "mod_depth": 4.5, "mod_rate": 0.14, "amount": 0.20, "dry": 0.88}),
+                _lv2_filter("calf_reverb", {"decay_time": 2.8, "room_size": 3, "amount": 0.22, "dry": 0.90, "bass_cut": 260, "treble_cut": 4600}),
+            ])
+        return "stereotools=mlev=0.85:slev=1.18"
+
+    if "spatial" in sname:
+        if use_lv2:
+            return ",".join([
+                "highpass=f=420",
+                _lv2_filter("calf_exciter", {"amount": 0.35, "drive": 3.5, "freq": 6000, "ceil_active": 1, "ceil": 13500}),
+            ])
+        return "highpass=f=420,stereotools=mlev=0.75:slev=1.28"
+
+    if "ear_candy" in sname:
+        if use_lv2:
+            return _lv2_filter("calf_reverb", {"decay_time": 2.4, "room_size": 2, "amount": 0.18, "dry": 0.92, "bass_cut": 260, "treble_cut": 5200})
+        return "highpass=f=110,lowpass=f=6800"
+
+    if any(k in sname for k in ("main", "bass", "drum")):
+        if use_lv2:
+            return ",".join([
+                _lv2_filter("calf_bass_enhancer", {"amount": 0.32, "drive": 2.0, "freq": 95, "floor_active": 1, "floor": 30}),
+                _lv2_filter("calf_saturator", {"drive": 1.30, "blend": 0.0, "mix": 0.20}),
+            ])
+        return "equalizer=f=52:t=q:w=1.1:g=0.6"
+
+    return ""
 
 
 def get_audio_duration(filepath):
@@ -139,8 +248,15 @@ def get_stem_volume(stem_path, manifest):
     return 1.0
 
 
-def build_premix_from_stems(stems, manifest, premix_out, use_sidechain=True):
-    """Sum discrete stems cleanly to a 32-bit float premaster WAV without double-compression."""
+def build_premix_from_stems(stems, manifest, premix_out, use_sidechain=True, use_lv2=None):
+    """Sum discrete stems cleanly to a 32-bit float premaster WAV with per-stem studio DAW chains
+    (Calf Saturator / Exciter / BPM-locked VintageDelay / MultiChorus / BassEnhancer / Reverb when LV2 is active)
+    and transparent 808-pocket sidechain ducking without double-compression.
+    """
+    if use_lv2 is None:
+        use_lv2 = probe_lv2_support()
+
+    bpm_val = manifest.get("bpm", 134)
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]
     for stem in stems:
         cmd.extend(["-i", str(stem)])
@@ -153,8 +269,15 @@ def build_premix_from_stems(stems, manifest, premix_out, use_sidechain=True):
     for i, stem in enumerate(stems):
         vol = get_stem_volume(stem, manifest)
         sname = stem.stem.lower()
-        filters.append(f"[{i}:a]volume={vol}[s{i}]")
-        if any(k in sname for k in ("texture", "atmosphere", "spatial", "b_section", "ear_candy", "other", "instrument")):
+        stem_chain = build_stem_daw_chain(sname, bpm=bpm_val, use_lv2=use_lv2)
+        if stem_chain:
+            filters.append(f"[{i}:a]volume={vol},{stem_chain}[s{i}]")
+        else:
+            filters.append(f"[{i}:a]volume={vol}[s{i}]")
+        if any(k in sname for k in (
+            "texture", "atmosphere", "spatial", "b_section", "ear_candy",
+            "other", "instrument", "extra_instrument", "custom_sample",
+        )):
             bed_labels.append(f"[s{i}]")
         else:
             core_labels.append(f"[s{i}]")
@@ -319,6 +442,8 @@ def write_notification(export_dir, session_name, manifest, flac_path, mp3_path, 
             {"type": "flac", "path": str(flac_path), "filename": flac_path.name},
         ],
         "stems_processed": manifest.get("stem_count", 0),
+        "daw_processing_mode": manifest.get("daw_processing_mode", "unknown"),
+        "daw_lv2_active": bool(manifest.get("daw_lv2_active", False)),
         "mastering_profile": master_prof,
         "measured_master": post_stats or {},
     }
@@ -373,26 +498,47 @@ def process_job(session_dir, manifest_path):
         return True
 
     temp_premix = None
+    lv2_active = probe_lv2_support()
+    daw_mode = "single_stem"
     try:
-        if premaster_local and premaster_local.exists():
-            log(f"  🎚️ Using unmastered 3D sidechain premaster: {premaster_local.name}")
-            master_input = premaster_local
-        elif len(stems) == 1:
-            log(f"  🎚️ Mastering single stem: {stems[0].name}")
-            master_input = stems[0]
-        else:
-            log(f"  🎚️ Summing {len(stems)} discrete stems: {[s.name for s in stems]}")
+        # Prefer discrete arranged stems (`daw_stems/*.wav`, including `07_extra_instrument` & `08_custom_sample`)
+        # so real per-stem studio DAW/LV2 chains (Calf Saturator/Exciter/VintageDelay/Reverb/BassEnhancer) enhance the mix!
+        if len(stems) >= 2:
+            log(f"  🎚️ Mixing {len(stems)} discrete stems through studio DAW chains (LV2={lv2_active}): {[s.name for s in stems]}")
             temp_premix = session_dir / "_daw_premix_tmp.wav"
-            mix_cmd = build_premix_from_stems(stems, manifest, temp_premix, use_sidechain=True)
+            mix_cmd = build_premix_from_stems(stems, manifest, temp_premix, use_sidechain=True, use_lv2=lv2_active)
             m_res = subprocess.run(mix_cmd, capture_output=True, text=True, timeout=300)
-            if m_res.returncode != 0:
-                mix_cmd = build_premix_from_stems(stems, manifest, temp_premix, use_sidechain=False)
+            if m_res.returncode != 0 and lv2_active:
+                log(f"  ⚠ LV2 stem chain fallback to native FFmpeg DSP: {m_res.stderr[-180:]}")
+                lv2_active = False
+                mix_cmd = build_premix_from_stems(stems, manifest, temp_premix, use_sidechain=True, use_lv2=False)
                 m_res = subprocess.run(mix_cmd, capture_output=True, text=True, timeout=300)
-            if m_res.returncode != 0 or not temp_premix.exists():
+            if m_res.returncode != 0:
+                mix_cmd = build_premix_from_stems(stems, manifest, temp_premix, use_sidechain=False, use_lv2=False)
+                m_res = subprocess.run(mix_cmd, capture_output=True, text=True, timeout=300)
+            if m_res.returncode == 0 and temp_premix.exists():
+                master_input = temp_premix
+                daw_mode = "discrete_lv2_daw" if lv2_active else "discrete_ffmpeg_daw"
+            elif premaster_local and premaster_local.exists():
+                log(f"  ⚠ Discrete premix fallback to unmastered premaster: {premaster_local.name}")
+                master_input = premaster_local
+                daw_mode = "premaster_fallback"
+            else:
                 log(f"  ✗ Premix failed: {m_res.stderr[-250:]}")
                 update_manifest_status(manifest_path, "failed", {"error": f"Premix failed: {m_res.stderr[-200:]}"})
                 return False
-            master_input = temp_premix
+        elif premaster_local and premaster_local.exists():
+            log(f"  🎚️ Using unmastered 3D sidechain premaster: {premaster_local.name}")
+            master_input = premaster_local
+            daw_mode = "premaster"
+        else:
+            log(f"  🎚️ Mastering single stem: {stems[0].name}")
+            master_input = stems[0]
+            daw_mode = "single_stem"
+
+        manifest["daw_processing_mode"] = daw_mode
+        manifest["daw_lv2_active"] = bool(lv2_active)
+        manifest["stems_processed_names"] = [s.name for s in stems]
 
         log(f"  🚀 Running 2-pass linear VØIDRIDE dark nightride mastering...")
         result = master_two_pass(master_input, manifest, flac_output)

@@ -242,12 +242,26 @@ class _StrictVeniceMockHandler(BaseHTTPRequestHandler):
                         "texture_prompt": "Dark witch house spectral choir pad and vocal chops in Cm at 136 BPM, supporting layer, no drums.",
                         "atmosphere_prompt": "Deep cavernous cyber-noir sub-bass ambient drone in Cm at 136 BPM, no drums, no melody.",
                         "foley_prompt": "Warm low-passed cyber-noir rain-slicked vault air drenched in dark velvet reverb.",
+                        "extra_instrument_prompt": (
+                            "Dark bowed solo cello weaving haunting minor counter-melody and choir whispers"
+                            if idx_sr in (2, 3, 5)
+                            else ""
+                        ),
+                        "extra_instrument_placement": "breakdown_drop2" if idx_sr in (2, 3) else "verse_outro",
+                        "custom_sample_prompt": (
+                            "Resonant struck basalt iron chain hit with cavernous tail"
+                            if idx_sr in (1, 3, 4)
+                            else ""
+                        ),
+                        "custom_sample_placement": "turnarounds" if idx_sr != 4 else "breakdown_accent",
                     })
                 content = json.dumps({
                     "album_sonic_palette": {
                         "signature_808_glide": "Predatory 95ms portamento 808 + coiling Reese",
                         "recurring_lead_motifs": "Detuned analog Hoover & tape-warped minor synth strings",
                         "witch_house_pad_and_space": "Cavernous gated plate reverb",
+                        "extra_instrument_family": "Dark bowed solo cello & cold glass marimba harmonics",
+                        "custom_sample_family": "Resonant struck basalt & wet iron chain percussion hits",
                     },
                     "tracks": sr_tracks,
                 })
@@ -926,6 +940,39 @@ class TestHermeticE2EPipeline(unittest.TestCase):
                 tx_txt = plans[num]["stems"]["texture"]["prompt"]
                 self.assertFalse(cr.contains_unscrubbed_vocal_terms(mp_txt), f"Track {num} main leaked vocals: {mp_txt}")
                 self.assertFalse(cr.contains_unscrubbed_vocal_terms(tx_txt), f"Track {num} texture leaked vocals: {tx_txt}")
+
+            # 5. Adaptive extra_instrument & custom_sample selectively attached ONLY on warranted chapters & vocal-scrubbed!
+            self.assertIn("extra_instrument", plans[2]["stems"])
+            self.assertIn("extra_instrument", plans[3]["stems"])
+            self.assertIn("extra_instrument", plans[5]["stems"])
+            self.assertNotIn("extra_instrument", plans[1]["stems"], "Stripped-back chapter must not force extra_instrument")
+            self.assertNotIn("extra_instrument", plans[4]["stems"], "Stripped-back chapter must not force extra_instrument")
+            self.assertEqual(plans[2]["stems"]["extra_instrument"]["model"], "stable-audio-25")
+            self.assertEqual(plans[2]["stems"]["extra_instrument"]["placement"], "breakdown_drop2")
+            self.assertFalse(cr.contains_unscrubbed_vocal_terms(plans[2]["stems"]["extra_instrument"]["prompt"]))
+
+            self.assertIn("custom_sample", plans[1]["stems"])
+            self.assertIn("custom_sample", plans[3]["stems"])
+            self.assertIn("custom_sample", plans[4]["stems"])
+            self.assertNotIn("custom_sample", plans[2]["stems"])
+            self.assertEqual(plans[1]["stems"]["custom_sample"]["model"], "elevenlabs-sound-effects-v2")
+            self.assertEqual(plans[4]["stems"]["custom_sample"]["placement"], "breakdown_accent")
+
+            # 6. DAWAGENT discrete multi-stem premix command routes 07_extra_instrument & 08_custom_sample through DAW DSP + sidechain
+            auto_path = REPO_ROOT / "data" / "skills" / "dawagent" / "dawagent" / "scripts" / "auto_processor.py"
+            auto_mod = _load_module("auto_proc_extra_e2e", auto_path)
+            stems_mock = [
+                tmp / "01_main.wav",
+                tmp / "02_texture.wav",
+                tmp / "07_extra_instrument.wav",
+                tmp / "08_custom_sample.wav",
+            ]
+            cmd_lv2 = auto_mod.build_premix_from_stems(stems_mock, {"bpm": 136}, tmp / "premix.wav", use_sidechain=True, use_lv2=True)
+            fc_str = cmd_lv2[cmd_lv2.index("-filter_complex") + 1]
+            self.assertIn("calf.sourceforge.net/plugins/Exciter", fc_str)
+            self.assertIn("calf.sourceforge.net/plugins/VintageDelay", fc_str)
+            self.assertIn("sidechaincompress", fc_str)
+            self.assertIn("[s2][s3]", fc_str, "07_extra_instrument & 08_custom_sample must route into bed_bus under 808 sidechain")
         finally:
             for k, v in old_env.items():
                 if v is None:

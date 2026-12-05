@@ -41,7 +41,9 @@ except Exception:
     _cr = None
 _MAIN_MUSIC_MODEL = _mr.get_primary_model("music.main_instrumental", "elevenlabs-music") if _mr else "elevenlabs-music"
 _DARK_TEXTURE_MODEL = _mr.get_primary_model("music.dark_texture", "stable-audio-25") if _mr else "stable-audio-25"
-_FOLEY_SFX_MODEL = _mr.get_primary_model("audio.sfx_foley", "elevenlabs-sound-effects-v2") if _mr else "elevenlabs-sound-effects-v2"
+_EXTRA_INSTRUMENT_MODEL = _mr.get_primary_model("music.extra_instrument", "stable-audio-25") if _mr else "stable-audio-25"
+_CUSTOM_SAMPLE_MODEL = _mr.get_primary_model("music.custom_sample", "elevenlabs-sound-effects-v2") if _mr else "elevenlabs-sound-effects-v2"
+_FOLEY_SFX_MODEL = _mr.get_primary_model("music.foley_sfx", "elevenlabs-sound-effects-v2") if _mr else "elevenlabs-sound-effects-v2"
 _DIRECTOR_CHAIN = _mr.get_role_chain("llm.creative_director", ["deepseek-v4-flash", "qwen-3-7-plus", "qwen-3-8-flash"]) if _mr else ["deepseek-v4-flash", "qwen-3-7-plus", "qwen-3-8-flash"]
 
 # Telegram progress notifications
@@ -277,6 +279,22 @@ STEM_CONFIG = {
         "prompt_template": "Velvet-smooth beat-locked spatial transition bus: gentle S-curve risers, warm low-passed sub swells, recessed ambient foley washes, and lush reverb-drenched harmonic echoes",
         "mix_volume": 0.38,  # Tier 3b: Audible turnaround risers, Doppler foley & witch-house sample chops
         "pan": 0.0,
+    },
+    "extra_instrument": {
+        "model": _EXTRA_INSTRUMENT_MODEL,
+        "fallback_model": "sonilo-v1-1-music",
+        "prompt_template": "Solo dark witch-house counter-melody instrument matching: {prompt}. Strictly solo instrument, no drums, no bass, no vocals",
+        "mix_volume": 0.40,  # Tier 2a: Prompt-fit extra solo instrument (~ -6.5 dB below main, section-gated)
+        "pan": -0.14,
+    },
+    "custom_sample": {
+        "model": _CUSTOM_SAMPLE_MODEL,
+        "fallback_model": "sonilo-v1-1-sound-effects",
+        "prompt_template": "Crisp world-matched acoustic or metallic one-shot sample matching: {prompt}. Clean natural decay, no speech, no vocals",
+        "mix_volume": 0.34,  # Tier 3a: Beat-locked bespoke sample accents (~ -8.0 dB below main)
+        "pan": 0.16,
+        "placement": "transitions",
+        "max_duration": 10,
     },
 }
 
@@ -836,7 +854,10 @@ CRITICAL RULES:
 4. Spatial 3D reflection stem (spatial): Set model to "demucs-harmonic-synth" (<360 chars) in the exact track key and BPM.
 5. Curated smooth transition SFX (accent, riser): Set model to "voidride-sfx-vault" with velvet-smooth, warm low-passed descriptions (<260 chars).
 6. Bespoke foley stem: Set model to "{_FOLEY_SFX_MODEL}" (<420 chars) — subtle, warm low-passed cyber-noir ambient texture inspired by the album cover scene and track title (smooth, NO harsh clanks/clicks).
-7. Model assignment rules:
+7. OPTIONAL ADAPTIVE EXTRA INSTRUMENTS & CUSTOM SAMPLES (include ONLY when musically warranted by the song prompt or album world — omit if stripped-back is stronger):
+   - extra_instrument: Set model to "{_EXTRA_INSTRUMENT_MODEL}" (<440 chars) for a solo world-matched counter-melody instrument in the exact track key & BPM (e.g. dark bowed cello, cold glass marimba, muted low brass horn, Gothic pipe organ, distorted industrial guitar harmonic, acid 303 arp — strictly solo instrument, NO drums, NO bass, NO vocals) with `"placement"` set to `"breakdown_drop2"` | `"verse_outro"` | `"build_drop2"` | `"call_response"`.
+   - custom_sample: Set model to "{_CUSTOM_SAMPLE_MODEL}" (<380 chars) for a bespoke world-matched acoustic/mechanical/ritual one-shot sample (NO speech/vocals) with `"placement"` set to `"turnarounds"` | `"breakdown_accent"` | `"drop_punctuate"` | `"intro_outro"`.
+8. Model assignment rules:
    - main: "{_MAIN_MUSIC_MODEL}" (for all instrumental VØIDRIDE tracks)
    - texture: "{_DARK_TEXTURE_MODEL}"
    - atmosphere: "{_DARK_TEXTURE_MODEL}"
@@ -844,12 +865,14 @@ CRITICAL RULES:
    - accent: "voidride-sfx-vault"
    - riser: "voidride-sfx-vault"
    - foley: "{_FOLEY_SFX_MODEL}"
-8. BPM and dark minor key MUST appear explicitly in main, texture, and atmosphere prompts
-9. If lyrics are provided, main model MUST support lyrics
-10. For instrumental tracks, set "instrumental": true on main stem
-11. TITLE must be a unique creative 1-3 word name — NOT the album name, NOT the user's request, NOT generic
-12. NEVER use placeholder text like "..." or "etc" in ANY field.
-13. NEVER use organic/woodland foley ("snapping twigs", "wooden beams") or thin novelty whistles.
+   - extra_instrument (optional): "{_EXTRA_INSTRUMENT_MODEL}"
+   - custom_sample (optional): "{_CUSTOM_SAMPLE_MODEL}"
+9. BPM and dark minor key MUST appear explicitly in main, texture, atmosphere, and optional extra_instrument prompts
+10. If lyrics are provided, main model MUST support lyrics
+11. For instrumental tracks, set "instrumental": true on main stem
+12. TITLE must be a unique creative 1-3 word name — NOT the album name, NOT the user's request, NOT generic
+13. NEVER use placeholder text like "..." or "etc" in ANY field.
+14. NEVER use organic/woodland foley ("snapping twigs", "wooden beams") or thin novelty whistles.
 
 OUTPUT VALID JSON (no markdown, no code fences):
 {{
@@ -1447,21 +1470,29 @@ def compute_natural_fade_out_window(duration, bpm=134):
 ARRANGEMENT = {
     # Each section: (start%, end%, {stem: volume_multiplier})
     # Supporting stems step back (-5 to -7 dB) in Drops so 808/drums/lead cut cleanly, and bloom (+2 dB) in Intro/Breakdown/Outro!
-    "intro":     (0.00, 0.14, {"main": 0.86, "texture": 1.18, "accent": 0.55, "riser": 0.80, "foley": 0.95, "atmosphere": 1.22, "b_section": 0.00, "spatial": 1.20, "ear_candy_bus": 0.95}),
-    "build":     (0.14, 0.36, {"main": 0.95, "texture": 0.92, "accent": 0.80, "riser": 1.00, "foley": 0.85, "atmosphere": 0.88, "b_section": 0.00, "spatial": 1.00, "ear_candy_bus": 1.05}),
-    "drop":      (0.36, 0.58, {"main": 1.00, "texture": 0.52, "accent": 0.92, "riser": 0.55, "foley": 0.52, "atmosphere": 0.46, "b_section": 0.00, "spatial": 0.68, "ear_candy_bus": 0.72}),
-    "breakdown": (0.58, 0.73, {"main": 0.82, "texture": 1.22, "accent": 0.72, "riser": 0.95, "foley": 1.00, "atmosphere": 1.25, "b_section": 1.00, "spatial": 1.28, "ear_candy_bus": 1.08}),
-    "drop2":     (0.73, 0.90, {"main": 1.03, "texture": 0.58, "accent": 0.95, "riser": 0.82, "foley": 0.56, "atmosphere": 0.50, "b_section": 0.00, "spatial": 0.76, "ear_candy_bus": 0.82}),
-    "outro":     (0.90, 1.00, {"main": 0.80, "texture": 1.15, "accent": 0.50, "riser": 0.40, "foley": 0.92, "atmosphere": 1.20, "b_section": 0.35, "spatial": 1.22, "ear_candy_bus": 0.85}),
+    "intro":     (0.00, 0.14, {"main": 0.86, "texture": 1.18, "accent": 0.55, "riser": 0.80, "foley": 0.95, "atmosphere": 1.22, "b_section": 0.00, "spatial": 1.20, "ear_candy_bus": 0.95, "extra_instrument": 0.00, "custom_sample": 0.92}),
+    "build":     (0.14, 0.36, {"main": 0.95, "texture": 0.92, "accent": 0.80, "riser": 1.00, "foley": 0.85, "atmosphere": 0.88, "b_section": 0.00, "spatial": 1.00, "ear_candy_bus": 1.05, "extra_instrument": 0.38, "custom_sample": 1.00}),
+    "drop":      (0.36, 0.58, {"main": 1.00, "texture": 0.52, "accent": 0.92, "riser": 0.55, "foley": 0.52, "atmosphere": 0.46, "b_section": 0.00, "spatial": 0.68, "ear_candy_bus": 0.72, "extra_instrument": 0.28, "custom_sample": 0.78}),
+    "breakdown": (0.58, 0.73, {"main": 0.82, "texture": 1.22, "accent": 0.72, "riser": 0.95, "foley": 1.00, "atmosphere": 1.25, "b_section": 1.00, "spatial": 1.28, "ear_candy_bus": 1.08, "extra_instrument": 1.15, "custom_sample": 1.08}),
+    "drop2":     (0.73, 0.90, {"main": 1.03, "texture": 0.58, "accent": 0.95, "riser": 0.82, "foley": 0.56, "atmosphere": 0.50, "b_section": 0.00, "spatial": 0.76, "ear_candy_bus": 0.82, "extra_instrument": 1.05, "custom_sample": 0.90}),
+    "outro":     (0.90, 1.00, {"main": 0.80, "texture": 1.15, "accent": 0.50, "riser": 0.40, "foley": 0.92, "atmosphere": 1.20, "b_section": 0.35, "spatial": 1.22, "ear_candy_bus": 0.85, "extra_instrument": 0.90, "custom_sample": 0.85}),
+}
+
+# Placement-specific section envelopes so adaptive extra instruments enter in the best parts for cohesive contrast:
+EXTRA_INSTRUMENT_PLACEMENTS = {
+    "breakdown_drop2": {"intro": 0.00, "build": 0.38, "drop": 0.28, "breakdown": 1.15, "drop2": 1.05, "outro": 0.90},
+    "verse_outro":     {"intro": 0.65, "build": 1.00, "drop": 0.22, "breakdown": 1.10, "drop2": 0.42, "outro": 1.12},
+    "build_drop2":     {"intro": 0.25, "build": 0.95, "drop": 0.40, "breakdown": 0.75, "drop2": 1.15, "outro": 0.65},
+    "call_response":   {"intro": 0.45, "build": 0.85, "drop": 0.68, "breakdown": 1.05, "drop2": 0.95, "outro": 0.85},
 }
 
 
-def build_arrangement_volume(stem_role, duration, base_vol_override=None):
+def build_arrangement_volume(stem_role, duration, base_vol_override=None, placement=None):
     """Build an ffmpeg volume expression with smooth crossfades between sections.
 
     Honors calibrated post-FX `base_vol_override` so multi-tier stem gain-staging is preserved,
-    and applies `MIN_VOLUME_FLOOR` strictly to 'main' so supporting stems genuinely duck in drops
-    and mute when inactive (e.g. b_section = 0.0 outside breakdown/outro).
+    applies placement-specific dynamic envelopes for `extra_instrument`, and applies `MIN_VOLUME_FLOOR`
+    strictly to 'main' so supporting stems genuinely duck in drops and mute when inactive.
     """
     if not duration or duration <= 0:
         return None
@@ -1472,13 +1503,18 @@ def build_arrangement_volume(stem_role, duration, base_vol_override=None):
         else float(STEM_CONFIG.get(stem_role, {}).get("mix_volume", 1.0))
     )
     vol_floor = (base_vol * MIN_VOLUME_FLOOR) if stem_role == "main" else 0.0
+    place_map = (
+        EXTRA_INSTRUMENT_PLACEMENTS.get(str(placement or "").lower())
+        if stem_role == "extra_instrument"
+        else None
+    )
 
     # Collect (time_boundary, target_volume) pairs
-    sections = sorted(ARRANGEMENT.values(), key=lambda x: x[0])
+    sections = sorted(ARRANGEMENT.items(), key=lambda x: x[1][0])
     parts = []
-    for start_pct, end_pct, vols in sections:
+    for sec_name, (start_pct, end_pct, vols) in sections:
         t_end = duration * end_pct
-        mult = vols.get(stem_role, 1.0)
+        mult = place_map.get(sec_name, vols.get(stem_role, 1.0)) if place_map else vols.get(stem_role, 1.0)
         final_vol = max(base_vol * mult, vol_floor)
         parts.append((t_end, final_vol))
 
@@ -1790,8 +1826,10 @@ def measure_post_fx_stem_levels(stems):
 #   Tier 4 (-11.0 dB): atmosphere (deep subterranean cavern floor)
 STEM_TIER_OFFSET_DB = {
     "b_section": -6.0,
+    "extra_instrument": -6.5,
     "texture": -7.5,
     "ear_candy_bus": -8.0,
+    "custom_sample": -8.0,
     "spatial": -9.5,
     "atmosphere": -11.0,
     "accent": -8.5,
@@ -1837,6 +1875,10 @@ def compute_deterministic_mix_overrides(stems_analysis):
             eq_rule = "lowpass_3200hz"
         elif role == "spatial":
             eq_rule = "highpass_420hz"
+        elif role == "extra_instrument":
+            eq_rule = "highpass_210hz"
+        elif role == "custom_sample":
+            eq_rule = "highpass_140hz"
 
         overrides[role] = {
             "volume": vol,
@@ -1909,7 +1951,7 @@ def align_stem_to_main(stem_path, stem_role, stem_analysis, main_bpm, main_key, 
     """Pillar 3: Phase-lock supporting stem BPM and key to main stem using pedalboard.time_stretch,
     and extend to full main_duration using a bar-aligned equal-power cosine crossfade (eliminating hard 180s loop cuts).
     """
-    if stem_role not in ("texture", "atmosphere", "spatial", "b_section"):
+    if stem_role not in ("texture", "atmosphere", "spatial", "b_section", "extra_instrument"):
         return stem_path
     if not os.path.isfile(stem_path):
         return stem_path
@@ -2818,6 +2860,133 @@ def build_ear_candy_bus(stems, separated_stems, grid, main_path, output_dir):
         return None
 
 
+def build_custom_sample_track(custom_sample_stem, grid, output_dir):
+    """Arrange a bespoke world-matched `custom_sample` stem beat-locked across the song's
+    highest-cohesion transition/breakdown pockets (`turnarounds`, `breakdown_accent`, `drop_punctuate`, `intro_outro`)
+    with raised-cosine S-curve fades, dotted-eighth tape dub echo, and lush dark reverb so it reads as an
+    organic studio percussion/sample track (`08_custom_sample.wav`) rather than a random clip.
+    """
+    if not custom_sample_stem or not os.path.isfile(custom_sample_stem.get("file", "")):
+        return None
+    try:
+        import numpy as np
+        from pedalboard import Pedalboard, HighpassFilter, LowpassFilter, Compressor, Delay, Reverb
+        from pedalboard.io import AudioFile
+
+        sr = 48000
+        dur = float(grid["duration"])
+        bar_sec = float(grid["bar_sec"])
+        beat_sec = float(grid["beat_sec"])
+        total_frames = int(round(dur * sr))
+        out_bus = np.zeros((2, total_frames), dtype=np.float32)
+
+        src = custom_sample_stem["file"]
+        tmp_wav = src + "_cs48k_tmp.wav"
+        r = subprocess.run(["ffmpeg", "-y", "-i", src, "-ar", str(sr), "-ac", "2", tmp_wav], capture_output=True, timeout=30)
+        load_p = tmp_wav if (r.returncode == 0 and os.path.isfile(tmp_wav)) else src
+        try:
+            with AudioFile(load_p) as f:
+                raw_clip = f.read(f.frames).astype(np.float32)
+        finally:
+            if os.path.isfile(tmp_wav):
+                try:
+                    os.remove(tmp_wav)
+                except OSError:
+                    pass
+
+        if raw_clip.shape[0] == 1:
+            raw_clip = np.repeat(raw_clip, 2, axis=0)
+        elif raw_clip.shape[0] > 2:
+            raw_clip = raw_clip[:2, :]
+        # Trim overlong clips to <= 2 bars so every sample hit stays tight and musical
+        max_clip_frames = int(round(min(bar_sec * 2.0, 6.0) * sr))
+        if raw_clip.shape[1] > max_clip_frames:
+            raw_clip = raw_clip[:, :max_clip_frames].copy()
+
+        # Soft RMS ceiling + velvet dark dub-reverb polish
+        rms = float(np.sqrt(np.mean(raw_clip ** 2)) + 1e-8)
+        if rms > 0.16:
+            raw_clip *= (0.16 / rms)
+        sample_board = Pedalboard([
+            HighpassFilter(cutoff_frequency_hz=125),
+            LowpassFilter(cutoff_frequency_hz=6800),
+            Compressor(threshold_db=-18, ratio=2.4, attack_ms=5.0, release_ms=160),
+            Delay(delay_seconds=min(beat_sec * 0.75, 0.75), feedback=0.34, mix=0.28),
+            Reverb(room_size=0.86, damping=0.48, wet_level=0.36, dry_level=0.72, width=1.0),
+        ])
+        padded = np.concatenate([raw_clip, np.zeros((2, int(1.6 * sr)), dtype=np.float32)], axis=1)
+        wet_clip = sample_board(padded, sr)
+
+        placement = str(custom_sample_stem.get("placement") or "turnarounds").lower()
+        if placement == "breakdown_accent":
+            spots = [
+                (bar_sec * 2.0, 0.72, -0.22),
+                (grid["breakdown"], 0.96, 0.24),
+                (grid["breakdown"] + bar_sec * 2.0, 0.92, -0.26),
+                (grid["breakdown"] + bar_sec * 4.0, 0.88, 0.22),
+                (grid["drop_2"] - bar_sec * 0.5, 0.95, 0.0),
+                (grid["outro"] + bar_sec * 1.0, 0.74, -0.20),
+            ]
+        elif placement == "drop_punctuate":
+            spots = [
+                (grid["intro_to_build"] - bar_sec * 0.5, 0.78, -0.18),
+                (grid["drop_1"] - 0.06, 1.00, 0.0),
+                (grid["drop_1"] + bar_sec * 4.0, 0.84, 0.24),
+                (grid["drop_2"] - 0.06, 1.00, 0.0),
+                (grid["drop_2"] + bar_sec * 4.0, 0.86, -0.24),
+                (grid["outro"], 0.72, 0.18),
+            ]
+        elif placement == "intro_outro":
+            spots = [
+                (bar_sec * 1.0, 0.88, -0.28),
+                (bar_sec * 3.0, 0.82, 0.28),
+                (grid["breakdown"] + bar_sec * 1.0, 0.90, -0.22),
+                (grid["outro"], 0.92, 0.24),
+                (grid["outro"] + bar_sec * 2.0, 0.76, -0.20),
+            ]
+        else:  # "turnarounds" (cohesive 4-bar transition pockets)
+            spots = [
+                (bar_sec * 2.0, 0.80, -0.22),
+                (grid["intro_to_build"] - bar_sec * 0.5, 0.86, 0.22),
+                (grid["drop_1"] + bar_sec * 4.0, 0.78, -0.26),
+                (grid["breakdown"] + bar_sec * 1.0, 0.95, 0.26),
+                (grid["breakdown"] + bar_sec * 3.0, 0.90, -0.22),
+                (grid["drop_2"] - bar_sec * 0.5, 0.96, 0.0),
+                (grid["outro"] + bar_sec * 1.0, 0.78, 0.20),
+            ]
+
+        placed_n = 0
+        for t_spot, gain, pan in spots:
+            if not (0.0 <= t_spot < dur - 1.5):
+                continue
+            c = wet_clip.copy() * float(gain)
+            n_c = c.shape[1]
+            fi = min(int(0.06 * sr), n_c // 4)
+            fo = min(int(1.2 * sr), n_c // 2)
+            if fi > 1:
+                c[:, :fi] *= (0.5 * (1.0 - np.cos(np.linspace(0.0, np.pi, fi, dtype=np.float32))))[None, :]
+            if fo > 1:
+                c[:, -fo:] *= (0.5 * (1.0 + np.cos(np.linspace(0.0, np.pi, fo, dtype=np.float32))))[None, :]
+            ang = (float(np.clip(pan, -0.60, 0.60)) + 1.0) * (np.pi / 4.0)
+            c[0, :] *= np.cos(ang) * 1.414
+            c[1, :] *= np.sin(ang) * 1.414
+            idx0 = int(round(t_spot * sr))
+            idx1 = min(total_frames, idx0 + n_c)
+            if idx1 > idx0:
+                out_bus[:, idx0:idx1] += c[:, :idx1 - idx0]
+                placed_n += 1
+
+        out_bus = np.clip(out_bus, -0.92, 0.92).astype(np.float32)
+        out_path = os.path.join(output_dir, "custom_sample_arranged.wav")
+        with AudioFile(out_path, "w", sr, 2) as f:
+            f.write(out_bus)
+        log(f"  🪘 Arranged beat-locked Custom Sample stem ({placed_n} placements, mode={placement}) → {os.path.basename(out_path)}")
+        return out_path
+    except Exception as e:
+        log(f"  ⚠️ Custom sample arrangement fallback: {e}")
+        return None
+
+
 # ─── Per-Stem 3D Effects Processing (Pillar 2 — Pedalboard) ─────────────
 def process_stem_effects(stem_path, stem_role, output_path=None):
     """Apply holographic 3D spatial, shimmer, modulation, and dynamic effects using Spotify's Pedalboard."""
@@ -2881,6 +3050,21 @@ def process_stem_effects(stem_path, stem_role, output_path=None):
             Chorus(rate_hz=0.28, depth=0.32, mix=0.30),
             Delay(delay_seconds=0.375, feedback=0.32, mix=0.25),
             Reverb(room_size=0.86, wet_level=0.38, dry_level=0.62, width=1.0),
+            LowpassFilter(cutoff_frequency_hz=6800),
+        ]),
+        "extra_instrument": Pedalboard([
+            HighpassFilter(cutoff_frequency_hz=210),                    # Cleanly above 808 fundamental & bass body
+            PeakFilter(cutoff_frequency_hz=320, gain_db=-2.0, q=1.3),   # Carve low-mid mud pocket
+            PeakFilter(cutoff_frequency_hz=2800, gain_db=1.8, q=1.1),   # Musical solo articulation & presence
+            Compressor(threshold_db=-16, ratio=2.2, attack_ms=14.0, release_ms=160),
+            Chorus(rate_hz=0.30, depth=0.20, mix=0.22),
+            Reverb(room_size=0.74, damping=0.44, wet_level=0.24, dry_level=0.78, width=0.95),
+            LowpassFilter(cutoff_frequency_hz=9200),
+        ]),
+        "custom_sample": Pedalboard([
+            HighpassFilter(cutoff_frequency_hz=125),
+            Compressor(threshold_db=-18, ratio=2.4, attack_ms=5.0, release_ms=150),
+            Reverb(room_size=0.82, damping=0.50, wet_level=0.32, dry_level=0.72, width=1.0),
             LowpassFilter(cutoff_frequency_hz=6800),
         ]),
         "spatial": Pedalboard([
@@ -2989,7 +3173,9 @@ def generate_stem(stem_name, prompt, lyrics=None, duration=None, stems_dir=None,
         "elevenlabs-music": 1980,
         "lyria-3-pro": 1950,
         "stable-audio-25": 490,
-        "elevenlabs-sound-effects-v2": 490,
+        "sonilo-v1-1-music": 4000,
+        "elevenlabs-sound-effects-v2": 440,
+        "sonilo-v1-1-sound-effects": 4000,
         "mmaudio-v2-text-to-audio": 490,
     }
     max_len = MAX_PROMPT_LEN.get(model, 2000)
@@ -3016,10 +3202,13 @@ def generate_stem(stem_name, prompt, lyrics=None, duration=None, stems_dir=None,
         # minimax-music-v2 doesn't support duration
         if model not in ("minimax-music-v2", "lyria-3-pro"):
             cmd.extend(["--duration", str(duration)])
-    elif duration and stem_name in ("texture", "atmosphere", "spatial"):
-        # stable-audio-25 max 180s — pass duration for texture, atmosphere, AND spatial
-        bed_dur = min(duration, 180)
-        cmd.extend(["--duration", str(bed_dur)])
+    elif duration and stem_name in ("texture", "atmosphere", "spatial", "extra_instrument"):
+        if model != "lyria-3-pro":
+            bed_dur = min(duration, 180)
+            cmd.extend(["--duration", str(bed_dur)])
+    elif stem_name == "custom_sample":
+        if model in ("elevenlabs-sound-effects-v2", "sonilo-v1-1-sound-effects", "mmaudio-v2-text-to-audio"):
+            cmd.extend(["--duration", "6"])
     # accent doesn't support duration (short SFX)
 
     # Add lyrics for main vocal track
@@ -3186,7 +3375,10 @@ def export_daw_stems(active_stems, output_dir, main_duration):
     daw_stems_dir = os.path.join(output_dir, "daw_stems")
     os.makedirs(daw_stems_dir, exist_ok=True)
     exported = []
-    role_order = {"main": 1, "texture": 2, "atmosphere": 3, "spatial": 4, "b_section": 5, "ear_candy_bus": 6}
+    role_order = {
+        "main": 1, "texture": 2, "atmosphere": 3, "spatial": 4,
+        "b_section": 5, "ear_candy_bus": 6, "extra_instrument": 7, "custom_sample": 8,
+    }
 
     for idx, stem in enumerate(sorted(active_stems, key=lambda s: role_order.get(s["role"], 99)), 1):
         role = stem["role"]
@@ -3200,7 +3392,7 @@ def export_daw_stems(active_stems, output_dir, main_duration):
         pan = stem.get("mix_pan_override", config.get("pan", 0.0))
 
         filters = []
-        arr_expr = build_arrangement_volume(role, main_duration, base_vol_override=volume)
+        arr_expr = build_arrangement_volume(role, main_duration, base_vol_override=volume, placement=stem.get("placement"))
         if arr_expr:
             filters.append(f"volume='{arr_expr}':eval=frame")
         else:
@@ -3237,11 +3429,16 @@ def export_daw_stems(active_stems, output_dir, main_duration):
                 "haas=left_delay=6.0:right_delay=13.2:side_gain=1.30:middle_phase=0"
                 ",stereotools=mlev=0.74:slev=1.32"
             )
+        elif role == "extra_instrument":
+            filters.append(
+                "stereotools=mlev=0.92:slev=1.18"
+                f",stereotools=balance_out={pan}"
+            )
         elif pan != 0.0:
             filters.append(f"stereotools=balance_out={pan}")
 
         if stem_dur < main_duration - 0.2:
-            if role in ("texture", "atmosphere", "spatial", "b_section") and stem_dur >= 15:
+            if role in ("texture", "atmosphere", "spatial", "b_section", "extra_instrument") and stem_dur >= 15:
                 filters.append("aloop=loop=-1:size=2e+09")
             else:
                 filters.append(f"apad=whole_dur={main_duration}")
@@ -3315,7 +3512,7 @@ def mix_stems(stems, output_dir, target="streaming"):
             inputs.extend(["-i", stem["file"]])
             stem_dur = get_audio_duration(stem["file"])
 
-            arr_expr = build_arrangement_volume(role, main_duration, base_vol_override=volume)
+            arr_expr = build_arrangement_volume(role, main_duration, base_vol_override=volume, placement=stem.get("placement"))
             if arr_expr:
                 stem_filter = f"[{i}:a]volume='{arr_expr}':eval=frame"
             else:
@@ -3369,7 +3566,7 @@ def mix_stems(stems, output_dir, target="streaming"):
                     stem_filter += f",adelay={int(sfx_offset * 1000)}|{int(sfx_offset * 1000)}"
                     stem_filter += f",apad=whole_dur={main_duration}"
                 elif stem_dur < main_duration - 0.1:
-                    if role in ("texture", "atmosphere", "spatial", "b_section") and stem_dur >= 15:
+                    if role in ("texture", "atmosphere", "spatial", "b_section", "extra_instrument") and stem_dur >= 15:
                         stem_filter += ",aloop=loop=-1:size=2e+09"
                     else:
                         pad_dur = main_duration - stem_dur
@@ -4359,14 +4556,27 @@ def main():
     if _cr is not None and not explicit_lyrics:
         if production_plan and isinstance(production_plan.get("stems"), dict):
             for _sk, _sv in production_plan["stems"].items():
-                if isinstance(_sv, dict) and isinstance(_sv.get("prompt"), str) and _sk in ("main", "texture", "atmosphere"):
-                    _sv["prompt"] = _cr.scrub_vocal_terms_from_prompt(_sv["prompt"], allow_vocal_texture=allow_vocal_texture)
-                    if _sk in ("texture", "atmosphere"):
+                if isinstance(_sv, dict) and isinstance(_sv.get("prompt"), str) and _sk in (
+                    "main", "texture", "atmosphere", "extra_instrument", "custom_sample"
+                ):
+                    _stem_allow_v = allow_vocal_texture and _sk in ("main", "texture", "atmosphere")
+                    _sv["prompt"] = _cr.scrub_vocal_terms_from_prompt(_sv["prompt"], allow_vocal_texture=_stem_allow_v)
+                    if _sk in ("texture", "atmosphere", "extra_instrument"):
                         _sv["prompt"] = _sv["prompt"][:445]
+                    elif _sk == "custom_sample":
+                        _sv["prompt"] = _sv["prompt"][:420]
                     else:
                         _sv["prompt"] = _sv["prompt"][:1950]
         else:
             args.prompt = _cr.scrub_vocal_terms_from_prompt(args.prompt, allow_vocal_texture=allow_vocal_texture)
+
+    # Dynamically include prompt-fit optional stems (`extra_instrument`, `custom_sample`) ONLY when planned
+    active_stem_names = list(stem_names)
+    if production_plan and isinstance(production_plan.get("stems"), dict):
+        for opt_role in ("extra_instrument", "custom_sample"):
+            opt_cfg = production_plan["stems"].get(opt_role)
+            if isinstance(opt_cfg, dict) and str(opt_cfg.get("prompt") or "").strip() and opt_role not in active_stem_names:
+                active_stem_names.append(opt_role)
 
     pipeline_start = time.time()
     generated_stems = []
@@ -4376,7 +4586,7 @@ def main():
     log(f"Session:  {session_dir}")
     log(f"")
 
-    total_stems = len(stem_names)
+    total_stems = len(active_stem_names)
     stem_labels = {
         "main": "🎤 Main Track",
         "texture": "🌊 Texture Layer",
@@ -4385,6 +4595,8 @@ def main():
         "foley": "🔊 Narrative Foley",
         "atmosphere": "🌌 Atmosphere",
         "spatial": "🌐 3D Spatial Field",
+        "extra_instrument": "🎻 Extra Instrument",
+        "custom_sample": "🪘 Custom World Sample",
     }
 
     telegram_notify(
@@ -4394,13 +4606,13 @@ def main():
         f"⏱️ Estimated: {3 * total_stems + 2}-{5 * total_stems + 5} minutes"
     )
 
-    # Step 1: Generate main track + chord-locked Demucs harmonic stems + SFX vault + bespoke foley
+    # Step 1: Generate main track + chord-locked Demucs harmonic stems + SFX vault + bespoke foley + optional instruments/samples
     log("PHASE 1: STEM GENERATION & CHORD-LOCKED HARMONIC SYNTHESIS")
     log("-" * 60)
     report_progress("stems")
 
     separated_demucs = None
-    ordered_stem_names = (["main"] + [s for s in stem_names if s != "main"]) if "main" in stem_names else list(stem_names)
+    ordered_stem_names = (["main"] + [s for s in active_stem_names if s != "main"]) if "main" in active_stem_names else list(active_stem_names)
     track_seed = int(args.track_number or (album_context.get("track_number") if album_context else 1) or 1)
 
     for i, stem_name in enumerate(ordered_stem_names, 1):
@@ -4415,11 +4627,13 @@ def main():
         stem_prompt = args.prompt
         stem_model_override = None
         stem_instrumental = None
+        stem_placement = None
         if production_plan and stem_name in production_plan.get("stems", {}):
             plan_stem = production_plan["stems"][stem_name]
             stem_prompt = plan_stem.get("prompt", args.prompt)
             stem_model_override = plan_stem.get("model")
             stem_instrumental = plan_stem.get("instrumental")
+            stem_placement = plan_stem.get("placement")
             log(f"  📋 Plan [{stem_name}]: {stem_model_override} | \"{stem_prompt[:80]}...\"")
 
         stem_result = None
@@ -4491,6 +4705,23 @@ def main():
                         )
                         if stem_result:
                             break
+            # Governed fallback chains for optional extra_instrument & custom_sample stems
+            if stem_result is None and stem_name in ("extra_instrument", "custom_sample") and _mr:
+                _opt_reg_role = "music.extra_instrument" if stem_name == "extra_instrument" else "music.custom_sample"
+                for alt_opt in _mr.get_role_chain(_opt_reg_role)[1:]:
+                    if alt_opt != (fallback_override or STEM_CONFIG.get(stem_name, {}).get("model")):
+                        log(f"  🔄 Retrying {stem_name} stem on governed fallback model '{alt_opt}'...")
+                        stem_result = generate_stem(
+                            stem_name=stem_name,
+                            prompt=stem_prompt,
+                            lyrics=None,
+                            duration=args.duration,
+                            stems_dir=stems_dir,
+                            model_override=alt_opt,
+                            force_instrumental=None,
+                        )
+                        if stem_result:
+                            break
             # Zero-cost Demucs harmonic fallback if stable-audio-25 fails on texture/atmosphere
             if stem_result is None and stem_name in ("texture", "atmosphere") and separated_demucs:
                 synth_fb = synthesize_harmonic_stem_from_demucs(stem_name, separated_demucs, stems_dir, args.duration)
@@ -4503,6 +4734,8 @@ def main():
                         "generation_time": 0.5,
                         "cost": {"cost_usd": 0.0, "credits": 0},
                     }
+            if stem_result and stem_placement:
+                stem_result["placement"] = stem_placement
 
         # VØIDRIDE Automated Main-Stem Acoustic QC Gate + Immediate 4-Stem Demucs Separation
         if stem_result and stem_name == "main" and args.duration >= 60:
@@ -4676,8 +4909,8 @@ def main():
             stem["file"] = processed_file
             stem["effects_applied"] = True
 
-        # Pillar 3: Time-stretch, pitch-match, and seamlessly crossfade-loop beds to exact main_dur_actual
-        if stem["role"] in ("texture", "atmosphere", "spatial", "b_section"):
+        # Pillar 3: Time-stretch, pitch-match, and seamlessly crossfade-loop beds & extra instruments to exact main_dur_actual
+        if stem["role"] in ("texture", "atmosphere", "spatial", "b_section", "extra_instrument"):
             aligned_file = align_stem_to_main(
                 stem["file"], stem["role"], stem.get("analysis"),
                 main_bpm=master_bpm_ref, main_key=master_key_ref, main_duration=main_dur_actual
@@ -4686,7 +4919,7 @@ def main():
                 stem["file"] = aligned_file
                 stem["aligned"] = True
 
-    # ─── Phase 1e: Multi-Point Ear-Candy, Foley & Sample-Chop Bus (Pillar 1) ─
+    # ─── Phase 1e: Multi-Point Ear-Candy, Foley & Beat-Locked Custom Sample Arrangement (Pillar 1) ─
     if main_dur_actual >= 45 and any(s["role"] in ("accent", "riser", "foley") for s in generated_stems):
         log("")
         log("PHASE 1e: EAR-CANDY, DOPPLER FOLEY & SAMPLE-CHOP BUS")
@@ -4702,6 +4935,14 @@ def main():
                 "generation_time": 0,
                 "cost": {"cost_usd": 0, "credits": 0},
             })
+
+    # Beat-lock optional world-matched custom_sample across musical transition pockets for discrete DAW processing
+    custom_samp_obj = next((s for s in generated_stems if s["role"] == "custom_sample"), None)
+    if custom_samp_obj and main_dur_actual >= 45:
+        arranged_cs = build_custom_sample_track(custom_samp_obj, transition_grid, stems_dir)
+        if arranged_cs and os.path.isfile(arranged_cs):
+            custom_samp_obj["file"] = arranged_cs
+            custom_samp_obj["aligned"] = True
 
     # ─── Pass 2: Post-FX 4-Tier Dynamic Level Calibration ($0.00) ───────
     log("")

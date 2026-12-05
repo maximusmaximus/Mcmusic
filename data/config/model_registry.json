@@ -46,15 +46,51 @@
         "mmaudio-v2-text-to-audio"
       ],
       "modality": "music",
-      "description": "Dark witch-house spectral choir pads & cavernous cyber-noir drone beds",
+      "description": "Dark witch-house detuned analog Hoover & tape-warped synth pads & cavernous cyber-noir drone beds",
       "params": {
         "supports_duration": true,
         "supports_instrumental": false,
         "supports_lyrics": false,
         "max_prompt_chars": 500,
-        "min_duration": 1,
+        "min_duration": 5,
         "max_duration": 180,
         "output_format": "wav"
+      }
+    },
+    "music.extra_instrument": {
+      "primary": "stable-audio-25",
+      "fallbacks": [
+        "sonilo-v1-1-music",
+        "lyria-3-pro"
+      ],
+      "modality": "music",
+      "description": "Adaptive prompt-fit solo instrument or counter-melody stem locked to album key & BPM (bowed strings, organ, dark brass, FM bell, guitar, modular lead — no drums)",
+      "params": {
+        "supports_duration": true,
+        "supports_instrumental": false,
+        "supports_lyrics": false,
+        "max_prompt_chars": 500,
+        "min_duration": 15,
+        "max_duration": 180,
+        "output_format": "wav"
+      }
+    },
+    "music.custom_sample": {
+      "primary": "elevenlabs-sound-effects-v2",
+      "fallbacks": [
+        "sonilo-v1-1-sound-effects",
+        "mmaudio-v2-text-to-audio"
+      ],
+      "modality": "music",
+      "description": "Adaptive world-matched bespoke acoustic, mechanical, percussive, or ritual one-shot samples & textural chops",
+      "params": {
+        "supports_duration": true,
+        "supports_instrumental": false,
+        "supports_lyrics": false,
+        "max_prompt_chars": 450,
+        "min_duration": 1,
+        "max_duration": 22,
+        "output_format": "mp3"
       }
     },
     "music.main_vocal": {
@@ -275,29 +311,44 @@
       "supports_instrumental": false,
       "output_format": "wav",
       "max_prompt": 500,
-      "min_duration": 1,
+      "min_duration": 5,
       "max_duration": 180
+    },
+    "sonilo-v1-1-music": {
+      "supports_lyrics": false,
+      "supports_duration": true,
+      "supports_instrumental": false,
+      "output_format": "m4a",
+      "max_prompt": 4096,
+      "min_duration": 1,
+      "max_duration": 600
     },
     "elevenlabs-sound-effects-v2": {
       "supports_lyrics": false,
-      "supports_duration": false,
+      "supports_duration": true,
       "supports_instrumental": false,
       "output_format": "mp3",
-      "max_prompt": 500
+      "max_prompt": 450,
+      "min_duration": 1,
+      "max_duration": 22
     },
     "mmaudio-v2-text-to-audio": {
       "supports_lyrics": false,
-      "supports_duration": false,
+      "supports_duration": true,
       "supports_instrumental": false,
-      "output_format": "mp3",
-      "max_prompt": 500
+      "output_format": "wav",
+      "max_prompt": 500,
+      "min_duration": 1,
+      "max_duration": 30
     },
     "sonilo-v1-1-sound-effects": {
       "supports_lyrics": false,
-      "supports_duration": false,
+      "supports_duration": true,
       "supports_instrumental": false,
       "output_format": "mp3",
-      "max_prompt": 500
+      "max_prompt": 4096,
+      "min_duration": 1,
+      "max_duration": 180
     }
   },
   "rejected_candidates": {}

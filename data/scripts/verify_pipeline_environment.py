@@ -71,12 +71,12 @@ def audit_and_heal():
         if "compute_natural_fade_out_window" not in mp_txt or "STEM_TIER_OFFSET_DB" not in mp_txt or "allow_vocal_texture" not in mp_txt:
             issues.append("master-producer.py missing fade-out, 4-tier STEM_TIER_OFFSET_DB, or allow_vocal_texture vocal guard")
 
-    # 3a. Check auto_processor.py natural fade-out & LRA 11.0
+    # 3a. Check auto_processor.py natural fade-out, LRA 11.0, and studio LV2 DAW stem chains
     auto_proc_script = "/opt/data/skills/dawagent/dawagent/scripts/auto_processor.py"
     if os.path.exists(auto_proc_script):
         ap_txt = open(auto_proc_script, "r", encoding="utf-8", errors="ignore").read()
-        if "compute_natural_fade_out_window" not in ap_txt or "curve=hsin" not in ap_txt:
-            issues.append("auto_processor.py missing compute_natural_fade_out_window or S-curve fade-out")
+        if "compute_natural_fade_out_window" not in ap_txt or "curve=hsin" not in ap_txt or "build_stem_daw_chain" not in ap_txt:
+            issues.append("auto_processor.py missing compute_natural_fade_out_window, S-curve fade-out, or build_stem_daw_chain LV2 DSP")
 
     # 3b. Check venice-music.py has elevenlabs-music-v2-5
     venice_music = "/opt/data/skills/venice-music/venice-music/scripts/venice-music.py"
@@ -210,6 +210,7 @@ def audit_and_heal():
                 or "COHESIVE ALBUM COVER ART" not in soul_txt
                 or "4-TIER DYNAMIC STEM SPACING & NATURAL FADE-OUT" not in soul_txt
                 or "WITCH-HOUSE BASS ANCHOR" not in soul_txt
+                or "ADAPTIVE EXTRA INSTRUMENTS" not in soul_txt
             ):
                 patch_soul = os.path.join(SCRIPTS_DIR, "patch_soul.py")
                 if os.path.exists(patch_soul):
@@ -221,6 +222,8 @@ def audit_and_heal():
     # 8. Verify .skills_prompt_snapshot.json is not stale relative to watched SKILL.md files
     watched_skill_mds = [
         SKILL_MD,
+        "/opt/data/skills/dawagent/dawagent/SKILL.md",
+        "/opt/data/skills/venice-music/venice-music/SKILL.md",
         "/opt/data/skills/creative/artwork/SKILL.md",
         "/opt/data/skills/creative/cover-title-overlay/SKILL.md",
     ]
