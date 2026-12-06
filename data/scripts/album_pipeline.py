@@ -18,6 +18,7 @@ import json
 import html
 import re
 import time
+import threading
 import logging
 import argparse
 import urllib.request
@@ -622,7 +623,7 @@ def _send_tg_request(method, data=None):
     return None
 
 
-def send_message(text, reply_markup=None):
+def send_message(text, reply_markup=None, disable_notification=False):
     if not text:
         return None
     max_len = 3800
@@ -630,6 +631,8 @@ def send_message(text, reply_markup=None):
         payload = {"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "HTML"}
         if reply_markup:
             payload["reply_markup"] = reply_markup
+        if disable_notification:
+            payload["disable_notification"] = True
         return _send_tg_request("sendMessage", payload)
 
     # Split long messages cleanly on double-newline or single-newline boundaries
@@ -651,6 +654,8 @@ def send_message(text, reply_markup=None):
         payload = {"chat_id": TELEGRAM_CHAT_ID, "text": chunk, "parse_mode": "HTML"}
         if reply_markup and idx == len(chunks) - 1:
             payload["reply_markup"] = reply_markup
+        if disable_notification:
+            payload["disable_notification"] = True
         last_res = _send_tg_request("sendMessage", payload)
         if idx < len(chunks) - 1:
             time.sleep(0.4)
@@ -664,6 +669,28 @@ def edit_message(message_id, text, reply_markup=None):
     if reply_markup:
         payload["reply_markup"] = reply_markup
     return _send_tg_request("editMessageText", payload)
+
+
+def delete_message(message_id):
+    if not message_id:
+        return None
+    return _send_tg_request("deleteMessage", {"chat_id": TELEGRAM_CHAT_ID, "message_id": message_id})
+
+
+def pin_message(message_id, disable_notification=True):
+    if not message_id:
+        return None
+    return _send_tg_request(
+        "pinChatMessage",
+        {"chat_id": TELEGRAM_CHAT_ID, "message_id": message_id, "disable_notification": bool(disable_notification)},
+    )
+
+
+def unpin_message(message_id=None):
+    payload = {"chat_id": TELEGRAM_CHAT_ID}
+    if message_id:
+        payload["message_id"] = message_id
+    return _send_tg_request("unpinChatMessage", payload)
 
 
 def send_agent_notification(text):
@@ -904,43 +931,567 @@ def poll_flags(timeout_hours=24):
         time.sleep(3)
 
 
-# ── Live Status Dashboard ──────────────────────────────────────────────
+# ── Live Status Dashboard & Adaptive Phase ETA Engine ───────────────────
+LIVE_STATUS_FILE = "/tmp/pipeline_live_status.json"
+LIVE_STATUS_PERSIST_FILE = "/opt/data/music/pipeline_live_status.json"
+
+PHASE_METADATA = {
+    1: ("Music Production", "🎵", 310, 45),    # ~310s/full track + ~45s research/Showrunner
+    2: ("DAW Mastering", "🎛️", 55, 8),         # ~55s/track Calf LV2 2-pass mastering
+    3: ("Song Review", "🎧", 0, 0),            # Manual approval / redo gate
+    4: ("Album Cover Art", "🎨", 65, 0),       # 1024px gen + overlay (+ upscale on approve)
+    5: ("Track Cover Art", "🖼️", 50, 15),      # ~50s/cover + Showrunner visual blueprint
+    6: ("Packaging & Release", "📦", 45, 0),   # FLAC tag/embed + zip + Cloudflare link
+}
+
+SUB_ACTION_ITEM_SEC = {
+    "redo": 300,
+    "add_instrument": 55,
+    "add_sample": 30,
+    "remaster": 55,
+    "album_cover_upscale": 35,
+    "track_covers_upscale": 28,
+}
+
+
+def format_duration_short(seconds):
+    """Format seconds into compact human-readable form like '2m 15s', '45s', or '1h 04m'."""
+    if seconds is None:
+        return "—"
+    sec = max(0, int(round(float(seconds))))
+    if sec >= 3600:
+        hrs = sec // 3600
+        mins = (sec % 3600) // 60
+        return f"{hrs}h {mins:02d}m"
+    if sec >= 60:
+        mins = sec // 60
+        rem = sec % 60
+        return f"{mins}m {rem:02d}s" if rem else f"{mins}m"
+    return f"{sec}s"
+
+
+def _progress_bar(pct, width=14):
+    p = max(0.0, min(100.0, float(pct or 0.0)))
+    filled = int(round((p / 100.0) * width))
+    return "[" + ("█" * filled) + ("░" * (width - filled)) + "]"
+
+
+def _default_phase_est_sec(phase_num, mode="full", total_tracks=5, items_total=None, sub_action=""):
+    """Return baseline estimated processing duration (seconds) for a workflow phase."""
+    p = int(phase_num or 1)
+    is_sample = str(mode or "full").lower() in ("sample", "samples")
+    n_tracks = max(1, int(total_tracks or 5))
+    n_items = max(1, int(items_total)) if items_total else n_tracks
+    sa = str(sub_action or "").strip().lower()
+    if sa in SUB_ACTION_ITEM_SEC:
+        return SUB_ACTION_ITEM_SEC[sa] * n_items
+    if p == 1:
+        per_item = 45 if is_sample else 310
+        overhead = 15 if is_sample else 45
+        return per_item * n_items + overhead
+    if p == 2:
+        return 0 if is_sample else (55 * n_items + 8)
+    if p == 3:
+        return 0
+    if p == 4:
+        return 65
+    if p == 5:
+        return 50 * n_items + 15
+    if p == 6:
+        return 45
+    return 60
+
+
+def compute_live_eta_from_snapshot(snap, now=None):
+    """Compute real-time elapsed, adaptive phase ETA, total processing ETA, and percent complete."""
+    ts_now = float(now if now is not None else time.time())
+    phase = int(snap.get("phase") or 1)
+    mode = str(snap.get("mode") or "full")
+    total_tracks = max(1, int(snap.get("total_tracks") or 5))
+    status = str(snap.get("status") or "processing").lower()
+    sub_action = str(snap.get("sub_action") or "").strip().lower()
+    started_at = float(snap.get("started_at") or ts_now)
+    phase_started_at = float(snap.get("phase_started_at") or ts_now)
+    item_started_at = float(snap.get("item_started_at") or phase_started_at)
+
+    total_elapsed = max(0.0, ts_now - started_at)
+    phase_elapsed = max(0.0, ts_now - phase_started_at)
+    items_total = max(0, int(snap.get("phase_items_total") or 0))
+    items_done = max(0, int(snap.get("phase_items_done") or 0))
+    if items_total > 0:
+        items_done = min(items_done, items_total)
+    measured = [float(x) for x in (snap.get("item_durations_sec") or []) if float(x or 0) > 1.0]
+    base_est = float(
+        snap.get("phase_est_total_sec")
+        or _default_phase_est_sec(phase, mode=mode, total_tracks=total_tracks, items_total=(items_total or total_tracks), sub_action=sub_action)
+    )
+
+    if status in ("waiting_review", "complete", "cancelled"):
+        phase_eta = 0.0
+        phase_pct = 100.0 if status in ("waiting_review", "complete") else 0.0
+    elif status == "error":
+        phase_eta = max(0.0, base_est - phase_elapsed)
+        phase_pct = (items_done / float(items_total) * 100.0) if items_total > 0 else min(95.0, (phase_elapsed / max(base_est, 1.0)) * 100.0)
+    elif items_total > 0:
+        base_per_item = SUB_ACTION_ITEM_SEC.get(sub_action)
+        if not base_per_item:
+            if phase == 1:
+                base_per_item = 45.0 if mode == "sample" else 310.0
+            elif phase == 2:
+                base_per_item = 55.0
+            elif phase == 5:
+                base_per_item = 50.0
+            else:
+                base_per_item = max(15.0, base_est / float(items_total))
+        if measured:
+            avg_measured = sum(measured) / float(len(measured))
+            per_item_est = 0.70 * avg_measured + 0.30 * float(base_per_item)
+        else:
+            per_item_est = float(base_per_item)
+        rem_items = max(0, items_total - items_done)
+        cur_item_elapsed = max(0.0, ts_now - item_started_at)
+        if rem_items == 0:
+            phase_eta = 0.0
+            phase_pct = 99.0
+        else:
+            cur_item_left = max(12.0, per_item_est - cur_item_elapsed)
+            phase_eta = cur_item_left + max(0, rem_items - 1) * per_item_est
+            frac_cur = min(0.92, cur_item_elapsed / max(per_item_est, 1.0))
+            phase_pct = min(98.0, ((items_done + frac_cur) / float(items_total)) * 100.0)
+    else:
+        if base_est <= 0:
+            phase_eta = 0.0
+            phase_pct = 100.0
+        else:
+            phase_eta = max(10.0, base_est - phase_elapsed)
+            phase_pct = min(96.0, (phase_elapsed / base_est) * 100.0)
+
+    # Sum remaining downstream automated processing phases (excluding manual review waits)
+    future_processing = 0.0
+    if status != "complete":
+        for fp in range(phase + 1, 7):
+            future_processing += _default_phase_est_sec(fp, mode=mode, total_tracks=total_tracks)
+    total_eta = round(phase_eta + future_processing, 1)
+
+    return {
+        "total_elapsed_sec": int(round(total_elapsed)),
+        "phase_elapsed_sec": int(round(phase_elapsed)),
+        "phase_eta_sec": int(round(phase_eta)),
+        "total_eta_sec": int(round(total_eta)),
+        "phase_pct": int(round(phase_pct)),
+        "finishing_soon": (status == "processing" and phase_eta <= 15),
+    }
+
+
+def build_live_status_keyboard():
+    return {
+        "inline_keyboard": [
+            [
+                {"text": "🔔 Status Popup (ETA)", "callback_data": "ap:status:popup"},
+                {"text": "🔄 Refresh", "callback_data": "ap:status:refresh"},
+            ]
+        ]
+    }
+
+
+def render_live_status_card(snap, now=None):
+    """Render the single pinned live Telegram status card.
+    Line 1 is crafted specifically for Telegram's push popup banner & pinned top header bar.
+    """
+    album = html.escape(str(snap.get("album") or "VØIDRIDE Album"))
+    phase = int(snap.get("phase") or 1)
+    mode = str(snap.get("mode") or "full")
+    total_tracks = max(1, int(snap.get("total_tracks") or 5))
+    status = str(snap.get("status") or "processing").lower()
+    sub_label = str(snap.get("sub_action_label") or "").strip()
+    p_name, p_emoji, _, _ = PHASE_METADATA.get(phase, (f"Phase {phase}", "⚙️", 60, 0))
+    display_phase = f"{p_name} ({sub_label})" if sub_label else p_name
+    eta = compute_live_eta_from_snapshot(snap, now=now)
+
+    phase_left_str = "&lt;15s · finishing…" if eta["finishing_soon"] else f"~{format_duration_short(eta['phase_eta_sec'])}"
+    phase_left_plain = "<15s" if eta["finishing_soon"] else f"~{format_duration_short(eta['phase_eta_sec'])}"
+    total_left_str = f"~{format_duration_short(eta['total_eta_sec'])}"
+
+    if status == "waiting_review":
+        header = f"⏸ <b>[{phase}/6] {html.escape(display_phase)} · Waiting for you</b> — {album}"
+        state_badge = "⏸ WAITING FOR REVIEW"
+    elif status == "error":
+        header = f"⚠️ <b>[{phase}/6] {html.escape(display_phase)} · Paused (Error)</b> — {album}"
+        state_badge = "⚠️ PAUSED ON ERROR"
+    elif status == "complete":
+        header = f"✅ <b>[6/6] Release Complete</b> — {album}"
+        state_badge = "✅ COMPLETE"
+    else:
+        header = f"⏳ <b>[{phase}/6] {html.escape(display_phase)} · {phase_left_plain} left</b> — {album}"
+        state_badge = "⏳ PROCESSING"
+
+    items_total = int(snap.get("phase_items_total") or 0)
+    items_done = int(snap.get("phase_items_done") or 0)
+    item_suffix = f" · {items_done}/{items_total} done" if items_total > 0 else ""
+    bar = _progress_bar(eta["phase_pct"], width=14)
+
+    lines = [
+        header,
+        "━━━━━━━━━━━━━━━━━━━━━━",
+        f"{p_emoji} <b>State:</b> {state_badge}",
+    ]
+    if status == "processing":
+        lines.append(f"<code>{bar}</code> <b>{eta['phase_pct']}%</b>{item_suffix}")
+        lines.append(
+            f"⏱ <b>Phase Elapsed:</b> {format_duration_short(eta['phase_elapsed_sec'])}  |  "
+            f"<b>Phase Left:</b> {phase_left_str}"
+        )
+        lines.append(
+            f"🕒 <b>Est. Processing Left (incl. later phases):</b> {total_left_str}"
+        )
+    elif status == "waiting_review":
+        lines.append(f"⏱ <b>Total Elapsed:</b> {format_duration_short(eta['total_elapsed_sec'])}")
+        if eta["total_eta_sec"] > 0:
+            lines.append(f"🕒 <b>Remaining Auto-Processing After Approval:</b> {total_left_str}")
+    elif status == "complete":
+        lines.append(f"⏱ <b>Total Workflow Time:</b> {format_duration_short(eta['total_elapsed_sec'])}")
+    else:
+        err_msg = str((snap.get("error_state") or {}).get("error") or "Error occurred")
+        lines.append(f"❗ <i>{html.escape(err_msg[:180])}</i>")
+
+    detail = str(snap.get("detail") or "").strip()
+    if detail:
+        lines.append(f"▶️ <b>Now:</b> {html.escape(detail[:160])}")
+
+    live_cost = float(snap.get("live_cost") or 0.0)
+    if live_cost > 0:
+        lines.append(f"💳 <b>Spend so far:</b> ${live_cost:.2f} USD")
+
+    # Compact 6-phase timeline with actual durations / estimated remaining times
+    done_map = snap.get("completed_phases") or {}
+    lines.append("")
+    lines.append("📋 <b>Workflow Phases:</b>")
+    for pn in range(1, 7):
+        nm, _, _, _ = PHASE_METADATA[pn]
+        dk = str(pn)
+        if status == "complete" or (pn < phase):
+            dur_s = done_map.get(dk)
+            tag = f" ({format_duration_short(dur_s)})" if dur_s else ""
+            lines.append(f"  ✅ [{pn}/6] {nm}{tag}")
+        elif pn == phase:
+            if status == "waiting_review":
+                lines.append(f"  ⏸ <b>[{pn}/6] {nm}</b> — <i>waiting on your input</i>")
+            elif status == "error":
+                lines.append(f"  ⚠️ <b>[{pn}/6] {nm}</b> — <i>paused</i>")
+            else:
+                lines.append(f"  ⏳ <b>[{pn}/6] {nm}</b> ({phase_left_str} left)")
+        else:
+            est_s = _default_phase_est_sec(pn, mode=mode, total_tracks=total_tracks)
+            tag = " (manual gate)" if pn == 3 else (f" (~{format_duration_short(est_s)})" if est_s > 0 else " (skipped)")
+            lines.append(f"  ⬜ [{pn}/6] {nm}{tag}")
+
+    lines.append("\n<i>Tap 🔔 Status Popup anytime for an instant live countdown.</i>")
+    return "\n".join(lines)
+
+
+def render_live_status_popup(snap, now=None):
+    """Build Telegram native center-screen alert text (STRICT <= 198 chars for answerCallbackQuery show_alert=True)."""
+    if not snap:
+        return "ℹ️ No active album production right now.\nTap a proposal or run /status once started."
+    album = str(snap.get("album") or "Album").strip()[:26]
+    phase = int(snap.get("phase") or 1)
+    status = str(snap.get("status") or "processing").lower()
+    sub_label = str(snap.get("sub_action_label") or "").strip()
+    p_name = PHASE_METADATA.get(phase, (f"Phase {phase}", "⚙️", 60, 0))[0]
+    if sub_label:
+        p_name = f"{p_name}: {sub_label}"
+    eta = compute_live_eta_from_snapshot(snap, now=now)
+    items_total = int(snap.get("phase_items_total") or 0)
+    items_done = int(snap.get("phase_items_done") or 0)
+    detail = str(snap.get("detail") or "").strip()[:48]
+
+    if status == "waiting_review":
+        txt = (
+            f"⏸ [{phase}/6] {p_name}\n"
+            f"Album: {album}\n"
+            f"Waiting for your review in chat.\n"
+            f"Elapsed: {format_duration_short(eta['total_elapsed_sec'])}"
+        )
+        if eta["total_eta_sec"] > 0:
+            txt += f"\nAfter approval: ~{format_duration_short(eta['total_eta_sec'])}"
+    elif status == "complete":
+        txt = (
+            f"✅ [6/6] Complete — {album}\n"
+            f"Total time: {format_duration_short(eta['total_elapsed_sec'])}"
+        )
+    elif status == "error":
+        txt = (
+            f"⚠️ [{phase}/6] {p_name} (Paused)\n"
+            f"Album: {album}\n"
+            f"Error gate — check chat buttons."
+        )
+    else:
+        p_left = "<15s" if eta["finishing_soon"] else f"~{format_duration_short(eta['phase_eta_sec'])}"
+        t_left = f"~{format_duration_short(eta['total_eta_sec'])}"
+        prog = f"{eta['phase_pct']}%" + (f" ({items_done}/{items_total})" if items_total > 0 else "")
+        parts = [
+            f"⏳ [{phase}/6] {p_name}",
+            f"{album} · {prog}",
+        ]
+        if detail:
+            parts.append(f"Now: {detail}")
+        parts.append(f"Phase left: {p_left} (elap {format_duration_short(eta['phase_elapsed_sec'])})")
+        parts.append(f"Total left: {t_left}")
+        txt = "\n".join(parts)
+
+    if len(txt) > 198:
+        txt = txt[:195].rstrip() + "…"
+    return txt
+
+
 class LiveStatusDashboard:
-    """Internal status tracker (Telegram UI messages disabled per user directive)."""
-    def __init__(self, album_name, mode="full", duration=260, subgenre="", total_tracks=5):
+    """Spam-free live Telegram workflow dashboard with phase-start popup notifications,
+    pinned top-banner header (Line 1), in-place editMessageText progress updates, adaptive ETAs,
+    and native center-screen modal popup button (ap:status:popup).
+    """
+
+    def __init__(self, album_name, mode="full", duration=220, subgenre="", total_tracks=5,
+                 state=None, status_paths=None, telegram_enabled=True):
         self.album_name = album_name
         self.mode = mode
         self.duration = duration
         self.subgenre = subgenre
-        self.total_tracks = total_tracks
-        self.message_id = None
-        self.start_time = time.time()
-        self.phase = 1
-        self.phase_names = {
-            1: "Music Production",
-            2: "DAW Mastering",
-            3: "Song Review",
-            4: "Album Cover Art",
-            5: "Track Cover Art",
-            6: "SoundCloud Release"
-        }
+        self.total_tracks = max(1, int(total_tracks or 5))
+        self.state = state
+        self.telegram_enabled = bool(telegram_enabled)
+        self.status_paths = list(status_paths) if status_paths is not None else [LIVE_STATUS_FILE, LIVE_STATUS_PERSIST_FILE]
+        self.message_id = (state or {}).get("status_message_id")
+        self.start_time = float((state or {}).get("workflow_started_at") or time.time())
+        if isinstance(self.state, dict) and not self.state.get("workflow_started_at"):
+            self.state["workflow_started_at"] = self.start_time
+        self.phase = int((state or {}).get("phase") or 1)
+        self.phase_started_at = time.time()
+        self.item_started_at = self.phase_started_at
+        self.phase_names = {k: v[0] for k, v in PHASE_METADATA.items()}
+        self.status = "processing"
+        self.sub_action = ""
+        self.sub_action_label = ""
+        self.detail = ""
+        self.phase_items_total = 0
+        self.phase_items_done = 0
+        self.item_durations_sec = []
+        self.phase_est_total_sec = _default_phase_est_sec(self.phase, mode=self.mode, total_tracks=self.total_tracks)
+        self.completed_phases = dict((state or {}).get("completed_phases") or {})
         self.track_statuses = {}
         self.live_cost = 0.0
         self.error_state = None
         self.last_render_text = ""
-        self.last_update_time = 0
+        self.last_update_time = 0.0
+        self.min_edit_interval_sec = 22.0
+        self._last_phase_announced = None
 
-    def init_message(self):
-        # Silenced: The production dashboard is disabled per user directive to eliminate Telegram chat spam.
-        logger.info(f"Status tracking active for {self.album_name} (silent mode)")
-        self.message_id = None
-        return None
+    def snapshot(self):
+        return {
+            "album": self.album_name,
+            "mode": self.mode,
+            "subgenre": self.subgenre,
+            "total_tracks": self.total_tracks,
+            "phase": self.phase,
+            "phase_name": self.phase_names.get(self.phase, f"Phase {self.phase}"),
+            "status": self.status,
+            "sub_action": self.sub_action,
+            "sub_action_label": self.sub_action_label,
+            "detail": self.detail,
+            "started_at": self.start_time,
+            "phase_started_at": self.phase_started_at,
+            "item_started_at": self.item_started_at,
+            "updated_at": time.time(),
+            "phase_items_total": self.phase_items_total,
+            "phase_items_done": self.phase_items_done,
+            "item_durations_sec": list(self.item_durations_sec[-20:]),
+            "phase_est_total_sec": self.phase_est_total_sec,
+            "completed_phases": dict(self.completed_phases),
+            "track_statuses": dict(self.track_statuses),
+            "live_cost": round(float(self.live_cost or 0.0), 2),
+            "message_id": self.message_id,
+            "error_state": self.error_state,
+        }
 
-    def set_phase(self, phase_num):
+    def persist_snapshot(self):
+        snap = self.snapshot()
+        for sp in self.status_paths:
+            if not sp:
+                continue
+            try:
+                parent = os.path.dirname(sp)
+                if parent:
+                    os.makedirs(parent, exist_ok=True)
+                tmp_p = sp + ".tmp"
+                with open(tmp_p, "w", encoding="utf-8") as sf:
+                    json.dump(snap, sf, indent=2)
+                os.replace(tmp_p, sp)
+            except Exception:
+                pass
+        return snap
+
+    def _sync_message_id_to_state(self):
+        if isinstance(self.state, dict):
+            self.state["status_message_id"] = self.message_id
+            self.state["completed_phases"] = dict(self.completed_phases)
+            try:
+                save_state(self.state)
+            except Exception:
+                pass
+
+    def init_message(self, notify_popup=True):
+        """Send a fresh live status card (triggering a TG popup when notify_popup=True)
+        and replace/unpin any superseded card so only ONE live status card exists in chat.
+        """
+        snap = self.persist_snapshot()
+        if not self.telegram_enabled or not TELEGRAM_BOT_TOKEN:
+            logger.info(f"Status tracking active for {self.album_name} (offline/no token)")
+            return None
+        text = render_live_status_card(snap)
+        kb = build_live_status_keyboard()
+        old_id = self.message_id
+        try:
+            res = send_message(text, reply_markup=kb, disable_notification=(not notify_popup))
+            new_id = (res or {}).get("result", {}).get("message_id") if isinstance(res, dict) else None
+            if new_id:
+                self.message_id = new_id
+                self.last_render_text = text
+                self.last_update_time = time.time()
+                pin_message(new_id, disable_notification=True)
+                if old_id and old_id != new_id:
+                    try:
+                        unpin_message(old_id)
+                        delete_message(old_id)
+                    except Exception:
+                        pass
+                self._sync_message_id_to_state()
+                self.persist_snapshot()
+                return new_id
+        except Exception as e:
+            logger.warning(f"LiveStatusDashboard init_message warning: {e}")
+        return self.message_id
+
+    def set_phase(self, phase_num, detail="", items_total=None, items_done=0,
+                  sub_action="", sub_action_label="", waiting_review=False, notify_popup=True, force_new_card=False):
+        phase_num = int(phase_num)
+        sa = str(sub_action or "").strip().lower()
+        target_status = "waiting_review" if waiting_review else "processing"
+        phase_sig = (phase_num, sa, target_status)
+
+        # Deduplicate repeated consecutive set_phase(X) calls (e.g. main() + phase_X_func())
+        if (not force_new_card) and self._last_phase_announced == phase_sig and self.phase == phase_num:
+            if detail:
+                self.detail = str(detail)
+            if items_total is not None and int(items_total) > 0:
+                self.phase_items_total = int(items_total)
+            self.persist_snapshot()
+            return
+
+        now = time.time()
+        # Record actual duration of the previous automated phase
+        if self._last_phase_announced is not None and self.phase != phase_num and self.status == "processing":
+            prev_dur = max(1, int(round(now - self.phase_started_at)))
+            self.completed_phases[str(self.phase)] = prev_dur
+
         self.phase = phase_num
-        logger.info(f"Pipeline phase set to [{phase_num}/6]: {self.phase_names.get(phase_num, 'Processing')}")
+        self.status = target_status
+        self.sub_action = sa
+        self.sub_action_label = str(sub_action_label or "").strip()
+        self.phase_started_at = now
+        self.item_started_at = now
+        self.error_state = None
+        if detail:
+            self.detail = str(detail)
+        elif waiting_review:
+            self.detail = "Waiting for your approval or revision in Telegram"
+        else:
+            self.detail = f"Starting {self.phase_names.get(phase_num, f'Phase {phase_num}')}..."
 
-    def update_track(self, track_num, title, status, bpm=None, cost=None, progress_pct=None, sub_phase=None):
+        if items_total is not None:
+            self.phase_items_total = max(0, int(items_total))
+        elif phase_num in (1, 2, 5):
+            self.phase_items_total = self.total_tracks
+        elif phase_num in (4, 6):
+            self.phase_items_total = 1
+        else:
+            self.phase_items_total = 0
+
+        self.phase_items_done = max(0, int(items_done or 0))
+        self.item_durations_sec = []
+        self.phase_est_total_sec = _default_phase_est_sec(
+            phase_num,
+            mode=self.mode,
+            total_tracks=self.total_tracks,
+            items_total=(self.phase_items_total or self.total_tracks),
+            sub_action=sa,
+        )
+        self._last_phase_announced = phase_sig
+        logger.info(
+            f"Pipeline phase set to [{phase_num}/6]: {self.phase_names.get(phase_num, 'Processing')}"
+            + (f" ({self.sub_action_label})" if self.sub_action_label else "")
+            + (f" [est. ~{format_duration_short(self.phase_est_total_sec)}]" if (not waiting_review and self.phase_est_total_sec > 0) else " [waiting for review]")
+        )
+        # Re-post & re-pin cleanly on phase start so Telegram pops up a fresh notification banner
+        # while deleting the superseded status card (strictly 1 live status card in chat!)
+        self.init_message(notify_popup=notify_popup)
+
+    def set_detail(self, detail, force=False):
+        self.detail = str(detail or "").strip()
+        self.persist_snapshot()
+        self.update(force=force)
+
+    def start_item(self, item_num, label, total_items=None, force=True):
+        if total_items is not None:
+            self.phase_items_total = max(1, int(total_items))
+        self.item_started_at = time.time()
+        self.detail = str(label or "").strip()
+        self.status = "processing"
+        self.persist_snapshot()
+        self.update(force=force)
+
+    def record_item_done(self, item_num=None, elapsed_sec=None, label=None, force=True):
+        now = time.time()
+        dur = float(elapsed_sec) if (elapsed_sec is not None and float(elapsed_sec) > 0) else max(1.0, now - self.item_started_at)
+        self.item_durations_sec.append(dur)
+        if item_num is not None:
+            self.phase_items_done = max(self.phase_items_done + 1, int(item_num))
+        else:
+            self.phase_items_done += 1
+        if self.phase_items_total > 0:
+            self.phase_items_done = min(self.phase_items_done, self.phase_items_total)
+        self.item_started_at = now
+        if label:
+            self.detail = str(label)
+        self.persist_snapshot()
+        self.update(force=force)
+
+    def set_waiting_review(self, detail="Waiting for your approval or edits below", notify_popup=False):
+        self.status = "waiting_review"
+        self.detail = str(detail or "").strip()
+        self._last_phase_announced = (self.phase, self.sub_action, "waiting_review")
+        self.persist_snapshot()
+        if notify_popup:
+            self.init_message(notify_popup=True)
+        else:
+            self.update(force=True)
+
+    def mark_complete(self, detail="Album workflow complete"):
+        now = time.time()
+        if self.status == "processing":
+            self.completed_phases[str(self.phase)] = max(1, int(round(now - self.phase_started_at)))
+        self.phase = 6
+        self.status = "complete"
+        self.detail = str(detail or "Complete")
+        self.phase_items_done = self.phase_items_total
+        self.persist_snapshot()
+        self.update(force=True)
+        if self.telegram_enabled and TELEGRAM_BOT_TOKEN and self.message_id:
+            try:
+                unpin_message(self.message_id)
+            except Exception:
+                pass
+
+    def update_track(self, track_num, title, status, bpm=None, cost=None, progress_pct=None, sub_phase=None, avg_track_sec=None):
+        prev_status = (self.track_statuses.get(track_num) or {}).get("status")
         if track_num not in self.track_statuses:
             self.track_statuses[track_num] = {}
         self.track_statuses[track_num].update({
@@ -949,23 +1500,78 @@ class LiveStatusDashboard:
             "bpm": bpm or self.track_statuses[track_num].get("bpm"),
             "cost": cost or self.track_statuses[track_num].get("cost"),
             "progress_pct": progress_pct,
-            "sub_phase": sub_phase
+            "sub_phase": sub_phase,
         })
+        if avg_track_sec and float(avg_track_sec) > 5.0 and not self.item_durations_sec:
+            self.item_durations_sec.append(float(avg_track_sec))
+
+        st_low = str(status or "").lower()
+        t_tot = self.phase_items_total or self.total_tracks
+        if st_low == "complete" and prev_status != "complete":
+            self.record_item_done(
+                label=f"Finished {track_num}/{t_tot}: {title}",
+                force=True,
+            )
+            return
+        if st_low in ("generating", "daw_mastering"):
+            if prev_status != st_low:
+                self.item_started_at = time.time()
+            sp_txt = f" ({sub_phase})" if sub_phase else ""
+            self.detail = f"Track {track_num}/{t_tot} — {title}{sp_txt}"
+            self.status = "processing"
+            self.persist_snapshot()
+            self.update(force=(prev_status != st_low))
+        else:
+            self.persist_snapshot()
         logger.debug(f"Track {track_num} ({title}): status={status} bpm={bpm} cost={cost}")
 
     def set_error(self, error_msg, track_num=None):
         self.error_state = {"error": error_msg, "track_num": track_num}
+        self.status = "error"
+        self.detail = f"Paused on error" + (f" (Track {track_num})" if track_num else "")
         logger.error(f"Pipeline error (track {track_num or ''}): {error_msg}")
+        self.persist_snapshot()
+        self.update(force=True)
 
     def clear_error(self):
         self.error_state = None
+        if self.status == "error":
+            self.status = "processing"
+        self.persist_snapshot()
+        self.update(force=True)
 
     def render(self):
-        return ""
+        return render_live_status_card(self.snapshot())
+
+    def render_popup(self):
+        return render_live_status_popup(self.snapshot())
 
     def update(self, force=False):
-        # Silenced: The production dashboard is disabled per user directive to eliminate Telegram chat spam.
-        return
+        """Silently edit the single pinned live Telegram status card in place (throttled to avoid rate limits)."""
+        snap = self.persist_snapshot()
+        if not self.telegram_enabled or not TELEGRAM_BOT_TOKEN:
+            return
+        now = time.time()
+        if not force and (now - self.last_update_time) < self.min_edit_interval_sec:
+            return
+        text = render_live_status_card(snap, now=now)
+        if not force and text == self.last_render_text:
+            return
+        kb = build_live_status_keyboard() if self.status != "complete" else None
+        try:
+            if not self.message_id:
+                self.init_message(notify_popup=False)
+                return
+            res = edit_message(self.message_id, text, reply_markup=kb)
+            if isinstance(res, dict) and res.get("ok"):
+                self.last_render_text = text
+                self.last_update_time = now
+            else:
+                # If message was deleted manually, quietly recreate it
+                self.message_id = None
+                self.init_message(notify_popup=False)
+        except Exception as e:
+            logger.debug(f"LiveStatusDashboard update skipped: {e}")
 
 
 def _is_cover_3k_ready(image_path, min_dim=2800):
@@ -1443,7 +2049,50 @@ def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode
         cmd.extend(["--track-names"] + [str(t) for t in prop_tracks])
 
     logger.info(f"Spawning produce-album (resume-tracks={resume_count}): {' '.join(cmd[:8])}...")
+    if dashboard:
+        dashboard.set_phase(
+            1,
+            detail=f"Running cumulative research & Showrunner ({remaining_to_produce} track(s) to produce)...",
+            items_total=expected_count,
+            items_done=resume_count,
+        )
     process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    # Background poller keeps pinned live status card & countdown ETA ticking even while stdout blocks on Venice inference!
+    _stop_dash_poll = threading.Event()
+    def _dash_progress_poller():
+        while not _stop_dash_poll.is_set():
+            _stop_dash_poll.wait(15)
+            if _stop_dash_poll.is_set() or process.poll() is not None:
+                break
+            if not dashboard:
+                continue
+            try:
+                if os.path.exists("/tmp/pipeline_progress.json"):
+                    with open("/tmp/pipeline_progress.json", "r", encoding="utf-8") as ppf:
+                        prog = json.load(ppf)
+                    cur_num = int(prog.get("track_num") or 0)
+                    if cur_num >= 1:
+                        t_ttl = str(prog.get("track_title") or "").strip()
+                        if not t_ttl and prop_tracks and (cur_num - 1) < len(prop_tracks):
+                            t_ttl = str(prop_tracks[cur_num - 1]).strip().upper()
+                        t_ttl = t_ttl or f"Track {cur_num}"
+                        if prog.get("total_cost") is not None:
+                            dashboard.live_cost = max(dashboard.live_cost, float(prog.get("total_cost") or 0.0))
+                        dashboard.update_track(
+                            cur_num,
+                            t_ttl,
+                            "generating",
+                            progress_pct=prog.get("elapsed_sec", 10) % 100,
+                            sub_phase=prog.get("phase_name") or "Generating stems",
+                            avg_track_sec=prog.get("avg_track_sec"),
+                        )
+                        continue
+                dashboard.update(force=False)
+            except Exception:
+                pass
+    _dash_thread = threading.Thread(target=_dash_progress_poller, daemon=True)
+    _dash_thread.start()
 
     tracklist = list(completed_tracks)
     track_num = resume_count
@@ -1451,35 +2100,29 @@ def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode
     stdout_error_lines = []
 
     # Monitor stdout for progress and track completions
-    while True:
+    try:
+      while True:
         line = process.stdout.readline()
         if not line and process.poll() is not None:
             break
         line = line.strip()
         if not line:
-            # Check pipeline_progress.json periodically
-            if os.path.exists("/tmp/pipeline_progress.json") and dashboard:
-                try:
-                    with open("/tmp/pipeline_progress.json") as pf:
-                        prog = json.load(pf)
-                    cur_num = prog.get("track_num")
-                    if cur_num:
-                        active_track_num = int(cur_num)
-                        dashboard.update_track(cur_num, f"Track {cur_num}", "generating", progress_pct=prog.get("elapsed_sec", 10) % 100, sub_phase=prog.get("phase_name"))
-                        dashboard.live_cost = prog.get("total_cost", dashboard.live_cost)
-                except Exception:
-                    pass
-            time.sleep(0.5)
+            time.sleep(0.3)
             continue
 
         logger.info(f"Produce output: {line}")
+
+        if "Main Production Research complete" in line and dashboard:
+            dashboard.set_detail("Showrunner planning cohesive 5-track blueprint...", force=True)
+        elif "Cohesive Showrunner planned all" in line and dashboard:
+            dashboard.set_detail("Showrunner complete — starting Track 1 stem generation...", force=True)
 
         step_match = re.search(r'\[produce-album\]\s+\[(\d+)/(\d+)\]', line)
         if step_match:
             active_track_num = int(step_match.group(1))
             if dashboard:
                 step_title = prop_tracks[active_track_num - 1] if prop_tracks and (active_track_num - 1) < len(prop_tracks) else f"Track {active_track_num}"
-                dashboard.update_track(active_track_num, step_title, "generating", progress_pct=15)
+                dashboard.update_track(active_track_num, step_title, "generating", progress_pct=15, sub_phase="Generating stems")
 
         # Capture sub-step failure / warning lines from produce-album.py
         if any(marker in line for marker in ["❌", "⚠️", "Error:", "failed:"]):
@@ -1545,6 +2188,12 @@ def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode
             if logger_hub:
                 logger_hub.log_event("TRACK_COMPLETE", track_entry, album=album_name, phase=1, track_num=track_num)
             send_message(f"✅ <b>Track {track_num}/5: {html.escape(t_title)}</b> generated ({t_bpm} BPM)")
+    finally:
+        _stop_dash_poll.set()
+        try:
+            _dash_thread.join(timeout=2)
+        except Exception:
+            pass
 
     process.wait()
 
@@ -2092,9 +2741,19 @@ def phase_1_augment_tracks(proposal, tracklist, target_nums, role, feedback, pla
         f"• Layer: <i>{html.escape(feedback[:220])}</i>\n"
         f"• Mode: Non-destructive stem overlay (keeps existing tracks intact · est. ~${est_total:.2f} USD)"
     )
+    if dashboard:
+        dashboard.set_phase(
+            1,
+            detail=f"Adding {label} to {t_str}...",
+            items_total=len(target_nums),
+            items_done=0,
+            sub_action=("add_instrument" if role == "extra_instrument" else "add_sample"),
+            sub_action_label=("Add Instrument" if role == "extra_instrument" else "Add Sample"),
+            force_new_card=True,
+        )
 
     updated = []
-    for t_num in target_nums:
+    for aug_idx, t_num in enumerate(target_nums, 1):
         t_obj = next((t for t in tracklist if int(t.get("track", 0) or 0) == t_num), None)
         if not t_obj:
             continue
@@ -2152,6 +2811,8 @@ def phase_1_augment_tracks(proposal, tracklist, target_nums, role, feedback, pla
         t_obj["master_mp3"] = None
         t_obj["dawagent_mastered"] = False
         updated.append(t_num)
+        if dashboard:
+            dashboard.record_item_done(aug_idx, label=f"Added {label} to Track {t_num}: {title_plain}")
         send_message(
             f"✅ {icon} Track {t_num} (<b>{html.escape(title_plain)}</b>): added <code>{html.escape(aug_out.get('stem_name', role))}</code> "
             f"via <code>{html.escape(str(aug_out.get('model', '')))}</code> ({t_key} · {t_bpm} BPM · ${actual_cost:.2f})."
@@ -2538,9 +3199,6 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
     album_name = proposal.get('album', 'release')
     album_slug = album_name.lower().replace(' ', '-').replace('_', '-')
     subgenre = proposal.get('subgenre', proposal.get('genre', 'Electronic'))
-    if dashboard:
-        dashboard.set_phase(2)
-
     all_mastered = all(
         t.get('master_path') and os.path.exists(t.get('master_path')) and os.path.getsize(t.get('master_path')) > 10000
         for t in tracklist
@@ -2548,6 +3206,26 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
     if len(tracklist) >= 5 and all_mastered:
         logger.info(f"All {len(tracklist)} tracks already mastered by DAWAGENT on disk. Skipping Phase 2 DAW handoff.")
         return
+
+    exports_base = "/opt/data/dawagent/exports"
+    pending_daw_count = sum(
+        1 for idx_c, tc in enumerate(tracklist, 1)
+        if not (
+            os.path.exists(os.path.join(exports_base, _track_session_slug(album_slug, tc, idx_c)[0], f"{_track_session_slug(album_slug, tc, idx_c)[0]}_MASTER.flac"))
+            and os.path.getsize(os.path.join(exports_base, _track_session_slug(album_slug, tc, idx_c)[0], f"{_track_session_slug(album_slug, tc, idx_c)[0]}_MASTER.flac")) > 10000
+        )
+    )
+    if dashboard:
+        _keep_sa = dashboard.sub_action if (dashboard.phase == 2 and dashboard.sub_action == "remaster") else ""
+        _keep_lbl = dashboard.sub_action_label if _keep_sa else ""
+        dashboard.set_phase(
+            2,
+            detail=f"Mastering {pending_daw_count or len(tracklist)} track(s) via DAWAGENT Calf LV2...",
+            items_total=max(1, pending_daw_count or len(tracklist)),
+            items_done=0,
+            sub_action=_keep_sa,
+            sub_action_label=_keep_lbl,
+        )
 
     logger.info(f"Phase 2: Running per-track DAWAGENT mastering for {album_name}...")
     if logger_hub:
@@ -2559,7 +3237,6 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
         f"• Processing: Discrete stem mixing, LSP dynamic processing, and 48kHz/32-bit mastering..."
     )
 
-    exports_base = "/opt/data/dawagent/exports"
     handoff_script = "/opt/data/skills/dawagent/dawagent/scripts/handoff.py"
 
     for i, t in enumerate(tracklist, 1):
@@ -2642,7 +3319,7 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
         # 4. Dispatch handoff to DAWAGENT
         logger.info(f"Submitting track [{i}/{len(tracklist)}] {title_plain} to DAWAGENT session: {session_slug}")
         if dashboard:
-            dashboard.update_track(i, title_plain, "daw_mastering", sub_phase="DAW DSP")
+            dashboard.start_item(i, f"Track {i}/{len(tracklist)} — {title_plain} (Calf LV2 mastering)")
 
         send_message(
             f"🎛️ <i>[{i}/{len(tracklist)}]</i> Routing <b>{html.escape(title_plain)}</b> into DAWAGENT...\n"
@@ -2705,7 +3382,7 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
                 t.pop("mix_tweaks", None)
             send_message(f"✅ <i>[{i}/{len(tracklist)}]</i> <b>{html.escape(title_plain)}</b> mastered by DAWAGENT! (48kHz/32-bit studio master)")
             if dashboard:
-                dashboard.update_track(i, title_plain, "complete")
+                dashboard.record_item_done(label=f"Mastered {i}/{len(tracklist)}: {title_plain}")
         else:
             logger.warning(f"DAWAGENT timed out for {title_plain} ({max_poll}s), falling back to native master.")
             t['master_path'] = t.get('flac_path') or t.get('mp3_path')
@@ -2748,7 +3425,13 @@ def build_song_review_keyboard(tracklist):
 
 def phase_3_song_review(tracklist, proposal=None, dashboard=None, updated_tracks=None):
     if dashboard:
-        dashboard.set_phase(3)
+        dashboard.set_phase(
+            3,
+            detail="Masters ready — waiting for your approval or revisions below",
+            items_total=0,
+            waiting_review=True,
+            notify_popup=True,
+        )
 
     album_name = proposal.get("album", "Release") if proposal else "Album"
     total_tracks = len(tracklist)
@@ -3931,7 +4614,7 @@ def generate_waveform_banner(bg_image_path, title_clean, out_dirs=None, track_nu
 
 def phase_4_album_cover(proposal, tracklist, state=None, dashboard=None):
     if dashboard:
-        dashboard.set_phase(4)
+        dashboard.set_phase(4, detail="Designing album cover prompt & generating artwork...", items_total=1)
     album_name = proposal.get('album', 'Unknown Album')
     visual = proposal.get('visual', '')
     subgenre = proposal.get('subgenre', '')
@@ -3953,6 +4636,8 @@ def phase_4_album_cover(proposal, tracklist, state=None, dashboard=None):
         upsampled_prompt = upsample_image_prompt_k3(album_name, core_concept, subgenre=subgenre, is_album=True, state=state)
 
         send_message("🖼️ <b>Synthesizing visual with Venice SOTA image engine (qwen-image-3-pro)...</b>")
+        if dashboard:
+            dashboard.set_detail("Synthesizing 1024×1024 album cover via Venice...", force=True)
         raw_path = generate_artwork_venice(upsampled_prompt, album_name, state=state)
         if not raw_path or not os.path.exists(raw_path):
             send_message("❌ Failed to generate album cover.")
@@ -3997,11 +4682,22 @@ def phase_4_album_cover(proposal, tracklist, state=None, dashboard=None):
         send_photo(send_file, caption=caption, reply_markup={"inline_keyboard": buttons})
 
     _send_album_review_card()
+    if dashboard:
+        dashboard.set_waiting_review("Album cover preview delivered — waiting for your approval")
 
     while True:
         flag, content = poll_flags()
         if flag == "albumcover_approved":
             send_message("✅ Album cover approved! Upscaling clean master to 3000×3000 & generating panoramic waveform banner...")
+            if dashboard:
+                dashboard.set_phase(
+                    4,
+                    detail="Upscaling album cover to 3000×3000 + waveform banner...",
+                    items_total=1,
+                    sub_action="album_cover_upscale",
+                    sub_action_label="3000×3000 Upscale",
+                    force_new_card=True,
+                )
             if os.path.exists(cover_bg):
                 upscale_artwork_venice(cover_bg, target_size=3000, allow_local_fallback=True)
                 if state:
@@ -4071,7 +4767,11 @@ def _extract_track_dna(track_item, proposal):
 
 def phase_5_track_covers(proposal, tracklist, state=None, dashboard=None):
     if dashboard:
-        dashboard.set_phase(5)
+        dashboard.set_phase(
+            5,
+            detail=f"Visual Showrunner planning {len(tracklist)} cohesive track covers...",
+            items_total=len(tracklist),
+        )
     album_name = proposal.get('album', 'Unknown Album')
     track_art_dir = get_album_artwork_dir(album_name)
     os.makedirs(track_art_dir, exist_ok=True)
@@ -4103,6 +4803,8 @@ def phase_5_track_covers(proposal, tracklist, state=None, dashboard=None):
         bp_prompt = bp_tracks[i]["image_prompt"] if i < len(bp_tracks) else sanitize_prompt_for_venice(_extract_track_dna(t, proposal))
 
         if not os.path.exists(bg_backup) or force_regen_all:
+            if dashboard:
+                dashboard.start_item(i + 1, f"Cover {i+1}/{len(tracklist)} — {title}")
             send_message(f"🖌️ [{(i+1)}/{len(tracklist)}] Synthesizing cohesive track cover for <b>{html.escape(title)}</b>...")
             raw_path = generate_artwork_venice(bp_prompt, f"{album_name}/{title}", state=state)
             if not raw_path or not os.path.exists(raw_path):
@@ -4131,6 +4833,8 @@ def phase_5_track_covers(proposal, tracklist, state=None, dashboard=None):
         ]
         send_file = jpg_cov if os.path.exists(jpg_cov) else cover_path
         send_photo(send_file, caption=f"🎨 Track {i+1}: <b>{html.escape(title)}</b>", reply_markup={"inline_keyboard": track_btn})
+        if dashboard:
+            dashboard.record_item_done(i + 1, label=f"Generated cover {i+1}/{len(tracklist)}: {title}")
         track_entries.append((i + 1, title, bg_backup, cover_path, jpg_cov))
 
     buttons = [
@@ -4138,13 +4842,26 @@ def phase_5_track_covers(proposal, tracklist, state=None, dashboard=None):
         [{"text": "🔄 Regenerate All", "callback_data": "ap:trackcovers:regenall"}]
     ]
     send_message("👆 <b>Review all track covers above:</b>\nTap any track's button to edit or regenerate, or Approve All to finalize:", reply_markup={"inline_keyboard": buttons})
+    if dashboard:
+        dashboard.set_waiting_review("All track covers ready — waiting for your approval")
 
     while True:
         flag, content = poll_flags()
         if flag == "trackcovers_approved":
             album_slug = album_name.lower().replace(' ', '-').replace('_', '-')
             send_message(f"⬆️ <b>Upscaling all {len(track_entries)} track covers to 3000×3000 & generating per-song waveform banners...</b>")
+            if dashboard:
+                dashboard.set_phase(
+                    5,
+                    detail=f"Upscaling {len(track_entries)} track covers to 3000×3000...",
+                    items_total=len(track_entries),
+                    sub_action="track_covers_upscale",
+                    sub_action_label="3000×3000 Upscale",
+                    force_new_card=True,
+                )
             for idx_num, track_title, bg_path, cp, jpg_cp in track_entries:
+                if dashboard:
+                    dashboard.start_item(idx_num, f"Upscaling {idx_num}/{len(track_entries)} — {track_title}")
                 send_message(f"⚙️ [{idx_num}/{len(track_entries)}] Upscaling & generating waveform for <b>{html.escape(track_title)}</b>...")
                 if os.path.exists(bg_path):
                     was_already_3k = _is_cover_3k_ready(bg_path)
@@ -4153,6 +4870,8 @@ def phase_5_track_covers(proposal, tracklist, state=None, dashboard=None):
                     _run_overlay_title(bg_path, track_title, cp, is_album=False, album_anchor=album_anchor, opacity=0.68)
                     if state and not was_already_3k:
                         add_cost(state, "cover_upscale", VENICE_UPSCALE_COST)
+                if dashboard:
+                    dashboard.record_item_done(idx_num, label=f"Upscaled cover {idx_num}/{len(track_entries)}: {track_title}")
                 else:
                     was_already_3k = _is_cover_3k_ready(cp)
                     upscale_artwork_venice(cp, target_size=3000, allow_local_fallback=True)
@@ -4582,7 +5301,7 @@ def assemble_release(proposal, tracklist, album_slug):
 # ── Phase 6: Final Review Gate & Deliverables ───────────────────────────
 def phase_6_final_review(proposal, tracklist=None, state=None, dashboard=None):
     if dashboard:
-        dashboard.set_phase(6)
+        dashboard.set_phase(6, detail="Assembling FLACs, embedding 3000×3000 art & packaging archive...", items_total=1)
     album_name = proposal.get('album', 'release')
     album_slug = album_name.lower().replace(' ', '-')
     album_release_dir = f"/opt/data/music/releases/{album_slug}"
@@ -4670,6 +5389,9 @@ def phase_6_final_review(proposal, tracklist=None, state=None, dashboard=None):
     else:
         logger.info(f"Phase 6 package already sent for {album_name}; skipping duplicate MP3/archive delivery.")
 
+    if dashboard:
+        dashboard.set_waiting_review("Final release package ready — tap Confirm to publish to SoundCloud")
+
     # 5. Poll for user decision (or immediately execute if final_publish was already confirmed before a retry)
     auto_publish = bool(state and state.get("phase_6_publish_confirmed"))
     while True:
@@ -4683,6 +5405,15 @@ def phase_6_final_review(proposal, tracklist=None, state=None, dashboard=None):
                 state["phase_6_publish_confirmed"] = True
                 save_state(state)
             logger.info("User confirmed publish. Pushing to SoundCloud...")
+            if dashboard:
+                dashboard.set_phase(
+                    6,
+                    detail=f"Uploading {len(tracklist or [])} FLAC tracks & covers to SoundCloud...",
+                    items_total=1,
+                    sub_action="publish",
+                    sub_action_label="SoundCloud Upload",
+                    force_new_card=True,
+                )
             send_message(f"🚀 <b>Publishing {html.escape(album_name)} to SoundCloud...</b>\n<i>Uploading 24-bit studio FLAC masters and synchronized covers. Live progress will be reported below.</i>")
             cmd = ["/opt/hermes/.venv/bin/python3", PUBLISH_SCRIPT, "--release", album_slug, "--confirm", "--force"]
             res = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
@@ -5088,8 +5819,32 @@ def main():
     parser.add_argument("--fix-placement", default="", help="Optional section placement for add_instrument/add_sample (e.g. breakdown_drop2, turnarounds)")
     parser.add_argument("--redo-cover", default=None, help="Safely regenerate cover art ('album', 'all', or 1-based track numbers like '3' or '2,4') without killing active pipeline")
     parser.add_argument("--redo-cover-feedback", default=None, help="Visual direction to apply with --redo-cover")
+    parser.add_argument("--publish-status", action="store_true", help="Publish/refresh the pinned live Telegram phase & ETA card from current state")
     parser.add_argument("--test", action="store_true")
     args = parser.parse_args()
+
+    if args.publish_status:
+        st = load_state()
+        prop = st.get("proposal") or {}
+        if not prop:
+            print(json.dumps({"status": "idle", "message": "No active pipeline_state.json"}))
+            sys.exit(0)
+        tl = st.get("tracklist") or st.get("completed_tracks") or []
+        ph = int(st.get("phase") or 1)
+        is_wait = ph in (3,) or (ph == 6 and bool(st.get("phase_6_package_sent")))
+        dash = LiveStatusDashboard(
+            album_name=prop.get("album", "Unknown Album"),
+            mode=st.get("mode", "full"),
+            duration=int(st.get("duration") or 220),
+            subgenre=prop.get("subgenre", ""),
+            total_tracks=max(1, len(prop.get("tracks") or tl or [1, 2, 3, 4, 5])),
+            state=st,
+        )
+        costs_d = st.get("costs") or {}
+        dash.live_cost = round(sum(float(v) for k, v in costs_d.items() if isinstance(v, (int, float)) and k not in ("redo_count", "cover_regen_count", "cover_edit_count")), 2)
+        dash.set_phase(ph, waiting_review=is_wait, items_done=len(tl) if ph in (1, 2) else 0, force_new_card=True)
+        print(json.dumps({"status": "ok", "album": dash.album_name, "phase": ph, "message_id": dash.message_id}))
+        sys.exit(0)
 
     if args.redo_cover is not None:
         rc = run_redo_cover_cli(args.proposal_index, args.redo_cover, feedback=args.redo_cover_feedback or "")
@@ -5231,13 +5986,19 @@ def main():
             logger.info(f"Pipeline phase set to [{current_phase}/6]")
             save_state(state)
 
-    # Internal status tracker (dashboard messages disabled)
+    # Live pinned Telegram status card + adaptive phase ETA tracker
     dashboard = LiveStatusDashboard(
         album_name=proposal.get("album", "Unknown Album"),
         mode=mode,
         duration=duration,
         subgenre=proposal.get("subgenre", ""),
-        total_tracks=5
+        total_tracks=max(1, len(proposal.get("tracks") or tracklist or [1, 2, 3, 4, 5])),
+        state=state,
+    )
+    _existing_costs = state.get("costs") or {}
+    dashboard.live_cost = round(
+        sum(float(v) for k, v in _existing_costs.items() if isinstance(v, (int, float)) and k not in ("redo_count", "cover_regen_count", "cover_edit_count")),
+        2,
     )
 
     # Immediate CLI multi-track redo before entering main loop
@@ -5264,7 +6025,6 @@ def main():
             try:
                 # Phase 1: Music Production
                 if current_phase <= 1:
-                    dashboard.set_phase(1)
                     state["phase"] = 1
                     save_state(state)
                     tracklist = phase_1_produce(
@@ -5286,7 +6046,6 @@ def main():
                         logger.info("Sample preview mode: bypassing DAW mastering.")
                         current_phase = 3
                     else:
-                        dashboard.set_phase(2)
                         phase_2_daw_handoff(proposal, tracklist, mode=mode, dashboard=dashboard)
                         state["tracklist"] = tracklist
                         state["phase"] = 3
@@ -5295,7 +6054,6 @@ def main():
 
                 # Phase 3: Song Review
                 if current_phase == 3:
-                    dashboard.set_phase(3)
                     decision, payload = phase_3_song_review(
                         tracklist, proposal=proposal, dashboard=dashboard, updated_tracks=last_updated_tracks
                     )
@@ -5348,6 +6106,16 @@ def main():
                         else:
                             t_num, fb = payload
                             targets = [t_num]
+                        if targets:
+                            dashboard.set_phase(
+                                1,
+                                detail=f"Redoing Track(s) {', '.join(str(x) for x in targets)}...",
+                                items_total=len(targets),
+                                items_done=0,
+                                sub_action="redo",
+                                sub_action_label=f"Track Redo ({len(targets)})",
+                                force_new_card=True,
+                            )
                         for tn in targets:
                             tracklist = phase_1_redo_single(
                                 proposal, profile, tracklist, tn, fb,
@@ -5382,6 +6150,15 @@ def main():
                             proposal, tracklist, targets, feedback=fb, state=state
                         )
                         if upd:
+                            dashboard.set_phase(
+                                2,
+                                detail=f"Quick Re-Master ($0) on Track(s) {', '.join(str(x) for x in upd)}...",
+                                items_total=len(upd),
+                                items_done=0,
+                                sub_action="remaster",
+                                sub_action_label=f"Quick Re-Master ({len(upd)})",
+                                force_new_card=True,
+                            )
                             last_updated_tracks = upd
                             current_phase = 2
                         continue
@@ -5393,7 +6170,6 @@ def main():
 
                 # Phase 4: Album Cover Art
                 if current_phase == 4:
-                    dashboard.set_phase(4)
                     art_decision = phase_4_album_cover(proposal, tracklist, state=state, dashboard=dashboard)
                     if art_decision == "approved":
                         state["phase"] = 5
@@ -5404,7 +6180,6 @@ def main():
 
                 # Phase 5: Track Cover Art
                 if current_phase == 5:
-                    dashboard.set_phase(5)
                     covers_decision = phase_5_track_covers(proposal, tracklist, state=state, dashboard=dashboard)
                     if covers_decision == "approved":
                         state["phase"] = 6
@@ -5415,7 +6190,6 @@ def main():
 
                 # Phase 6: Final Review & Publishing Gate
                 if current_phase == 6:
-                    dashboard.set_phase(6)
                     final_decision = phase_6_final_review(proposal, tracklist=tracklist, state=state, dashboard=dashboard)
                     if final_decision == "edit_songs":
                         send_message("🎵 <b>Returning to Phase 3: Song Review...</b>")
@@ -5436,6 +6210,9 @@ def main():
                         current_phase = 5
                         continue
                     else:  # "published" or "cancelled"
+                        dashboard.mark_complete(
+                            detail="Published to SoundCloud!" if final_decision == "published" else "Finalized locally (kept on hold)"
+                        )
                         cost_summary = format_cost_summary(state, proposal.get('album', 'Release'), proposal=proposal, tracklist=tracklist)
                         send_message(cost_summary)
                         if os.path.exists(STATE_FILE):

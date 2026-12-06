@@ -31,6 +31,81 @@ PATCH_CODE = '''
             # Normalize choice string
             choice = data[3:] if data.startswith("ap:") else data
 
+            # ── Live Workflow Status Popup (native TG middle-screen alert) & Refresh ──
+            if choice in ("status:popup", "status:refresh"):
+                import json as _sj, time as _st, importlib.util as _silu
+                _snap = None
+                for _sp in ("/tmp/pipeline_live_status.json", "/opt/data/music/pipeline_live_status.json"):
+                    if os.path.exists(_sp):
+                        try:
+                            with open(_sp, "r", encoding="utf-8") as _sf:
+                                _snap = _sj.load(_sf)
+                            if isinstance(_snap, dict) and _snap.get("album"):
+                                break
+                        except Exception:
+                            _snap = None
+                if not _snap and os.path.exists("/opt/data/music/pipeline_state.json"):
+                    try:
+                        with open("/opt/data/music/pipeline_state.json", "r", encoding="utf-8") as _sf:
+                            _pst = _sj.load(_sf)
+                        _pprop = _pst.get("proposal") or {}
+                        if _pprop.get("album"):
+                            _pph = int(_pst.get("phase") or 1)
+                            _snap = {
+                                "album": _pprop.get("album"),
+                                "mode": _pst.get("mode", "full"),
+                                "total_tracks": max(1, len(_pprop.get("tracks") or [1, 2, 3, 4, 5])),
+                                "phase": _pph,
+                                "status": "waiting_review" if _pph == 3 else "processing",
+                                "started_at": float(_pst.get("workflow_started_at") or _st.time()),
+                                "phase_started_at": _st.time(),
+                                "detail": "Waiting for your review" if _pph == 3 else "Running workflow...",
+                            }
+                    except Exception:
+                        _snap = None
+
+                _ap_mod = None
+                try:
+                    _spec = _silu.spec_from_file_location("_ap_live_st", "/opt/data/scripts/album_pipeline.py")
+                    _ap_mod = _silu.module_from_spec(_spec)
+                    _spec.loader.exec_module(_ap_mod)
+                except Exception:
+                    _ap_mod = None
+
+                if choice == "status:popup":
+                    if _ap_mod is not None:
+                        _pop = _ap_mod.render_live_status_popup(_snap)
+                    elif _snap:
+                        _pop = f"⏳ [{_snap.get('phase', '?')}/6] {_snap.get('phase_name', 'Processing')}\\nAlbum: {_snap.get('album', '?')}\\n{_snap.get('detail', '')}"[:198]
+                    else:
+                        _pop = "ℹ️ No active album production right now."
+                    await query.answer(text=_pop, show_alert=True)
+                    return
+
+                # status:refresh -> edit live status card in-place with fresh countdown ETA
+                if not _snap:
+                    await query.answer(text="ℹ️ No active production right now.", show_alert=True)
+                    return
+                if _ap_mod is not None:
+                    _card_html = _ap_mod.render_live_status_card(_snap)
+                    _eta_d = _ap_mod.compute_live_eta_from_snapshot(_snap)
+                    _kb_d = _ap_mod.build_live_status_keyboard() if _snap.get("status") != "complete" else None
+                    _toast = (
+                        f"⏸ [{_snap.get('phase')}/6] Waiting for review"
+                        if _snap.get("status") == "waiting_review"
+                        else f"⏳ [{_snap.get('phase')}/6] {_eta_d['phase_pct']}% · ~{_ap_mod.format_duration_short(_eta_d['phase_eta_sec'])} left"
+                    )
+                else:
+                    _card_html = f"⏳ <b>[{_snap.get('phase', '?')}/6] {_snap.get('album', 'Album')}</b>\\n{_snap.get('detail', '')}"
+                    _kb_d = None
+                    _toast = "✅ Status refreshed"
+                await query.answer(text=_toast[:198])
+                try:
+                    await query.edit_message_text(text=_card_html, parse_mode="HTML", reply_markup=_kb_d)
+                except Exception:
+                    pass
+                return
+
             # ── SP2 Self-Update & Rollback Handlers ──
             if choice.startswith("sp2:patch:"):
                 sp_parts = choice.split(":")
@@ -378,9 +453,9 @@ PATCH_CODE = '''
                 os.makedirs('/tmp/pipeline_flags', exist_ok=True)
                 with open('/tmp/pipeline_flags/songs_approved', 'w') as f:
                     f.write('approved')
-                await query.answer(text='✅ Songs approved!')
+                await query.answer(text='✅ Songs approved! Starting Phase [4/6] Album Cover Art (~1m 05s)...', show_alert=True)
                 try:
-                    await query.message.reply_text("✅ <b>Songs approved!</b> Starting Phase 4: Album Cover Art generation...", parse_mode="HTML")
+                    await query.message.reply_text("✅ <b>Songs approved!</b> Starting Phase [4/6]: Album Cover Art generation (~1m 05s est.)...", parse_mode="HTML")
                 except Exception: pass
                 try: await query.edit_message_reply_markup(reply_markup=None)
                 except: pass
@@ -672,7 +747,8 @@ PATCH_CODE = '''
                 _fb = _preset_table.get((_fmode, _code), _code)
                 _write_song_fix_flag(_fmode, _tgt, _fb)
                 _tgt_label = "ALL 5 Tracks" if _tgt == "all" else f"Track(s) {_tgt}"
-                await query.answer(text=f"✅ Queued {_fmode} for {_tgt_label}!")
+                _est_map = {"remaster": "~55s/track ($0)", "add_instrument": "~1m 50s/track", "add_sample": "~1m 25s/track"}
+                await query.answer(text=f"⏳ Queued {_fmode} on {_tgt_label}\\nEst: {_est_map.get(_fmode, '~2m/track')}", show_alert=True)
                 try:
                     await query.edit_message_text(
                         f"🚀 <b>Running <code>{_fmode}</code> on {_tgt_label}</b>\\n"
@@ -746,7 +822,7 @@ PATCH_CODE = '''
                 }
                 directive = preset_map.get(preset_type, "Enhanced VØIDRIDE Witch-House Bass mix and cohesive energy")
                 _write_song_fix_flag("redo", track_num, directive)
-                await query.answer(text=f'🔄 Redoing Track {track_num} ({preset_type})...')
+                await query.answer(text=f'⏳ Phase [1/6] Redoing Track {track_num} ({preset_type})\\nEst: ~5m gen + ~55s mastering', show_alert=True)
                 try:
                     await query.edit_message_text(
                         f"🔄 <b>Redoing Track {track_num}</b>\\n• Directive: <i>{directive}</i>\\n<i>Prior master archived safely before replacing.</i>",
@@ -811,7 +887,7 @@ PATCH_CODE = '''
                 }
                 directive = reject_map.get(preset_type, "Fresh cohesive VØIDRIDE Witch-House Bass take with heavier 808 sub-bass")
                 _write_song_fix_flag("remake_album", "all", directive)
-                await query.answer(text=f'🔁 Remaking album ({preset_type})...')
+                await query.answer(text=f'⏳ Phase [1/6] Full Album Remake ({preset_type})\\nPrior take archived safely · Est: ~26m gen + ~4m 40s master', show_alert=True)
                 try:
                     await query.edit_message_text(
                         f"🔁 <b>Full Album Remake Started</b>\\n• New Direction: <i>{directive}</i>\\n<i>Current 5 masters are being archived safely before Phase 1 regenerates fresh tracks.</i>",
@@ -926,7 +1002,7 @@ PATCH_CODE = '''
                 os.makedirs('/tmp/pipeline_flags', exist_ok=True)
                 with open('/tmp/pipeline_flags/albumcover_approved', 'w') as f:
                     f.write('approved')
-                await query.answer(text='✅ Album cover approved!')
+                await query.answer(text='✅ Album cover approved! Starting 3000×3000 upscale (~35s) → Phase [5/6] Track Covers (~4m 25s)...', show_alert=True)
                 try:
                     await query.message.reply_text("✅ <b>Album cover approved!</b> Moving to track cover art generation...", parse_mode="HTML")
                 except Exception: pass
@@ -1034,7 +1110,7 @@ PATCH_CODE = '''
                 os.makedirs('/tmp/pipeline_flags', exist_ok=True)
                 with open('/tmp/pipeline_flags/trackcovers_approved', 'w') as f:
                     f.write('approved')
-                await query.answer(text='✅ Track covers approved!')
+                await query.answer(text='✅ Track covers approved! Upscaling 5 covers (~2m 20s) → Phase [6/6] Packaging (~45s)...', show_alert=True)
                 try:
                     await query.message.reply_text("✅ <b>Track covers approved!</b> Upscaling to 3000×3000 and packaging release archive...", parse_mode="HTML")
                 except Exception: pass
@@ -1157,7 +1233,7 @@ PATCH_CODE = '''
                 os.makedirs('/tmp/pipeline_flags', exist_ok=True)
                 with open('/tmp/pipeline_flags/final_publish', 'w') as f:
                     f.write('publish')
-                await query.answer(text='🚀 Confirmed: Proceeding to SoundCloud...')
+                await query.answer(text='🚀 Phase [6/6] Uploading 24-bit FLACs & covers to SoundCloud (~1-2m)...', show_alert=True)
                 try:
                     await query.message.reply_text("🚀 <b>Good to proceed confirmed!</b> Uploading studio masters and artwork to SoundCloud...", parse_mode="HTML")
                 except Exception: pass
@@ -1691,8 +1767,58 @@ TEXT_PATCH_CODE = '''        # --- Pending song/album action text capture ---
 '''
 
 
+CMD_PATCH_MARKER = "# --- Live pipeline /status and /eta command shortcut ---"
+CMD_PATCH_END = "# --- End live pipeline /status and /eta command shortcut ---"
+
+CMD_PATCH_CODE = '''        # --- Live pipeline /status and /eta command shortcut ---
+        _cmd_raw = (msg.text or "").strip().split()[0].lower().split("@")[0] if (msg.text or "").strip() else ""
+        if _cmd_raw in ("/status", "/eta", "/phase"):
+            try:
+                import json as _cj, time as _ct, importlib.util as _cilu
+                _csnap = None
+                for _csp in ("/tmp/pipeline_live_status.json", "/opt/data/music/pipeline_live_status.json"):
+                    if os.path.exists(_csp):
+                        try:
+                            with open(_csp, "r", encoding="utf-8") as _cf:
+                                _csnap = _cj.load(_cf)
+                            if isinstance(_csnap, dict) and _csnap.get("album"):
+                                break
+                        except Exception:
+                            _csnap = None
+                if not _csnap and os.path.exists("/opt/data/music/pipeline_state.json"):
+                    with open("/opt/data/music/pipeline_state.json", "r", encoding="utf-8") as _cf:
+                        _cpst = _cj.load(_cf)
+                    _cprop = _cpst.get("proposal") or {}
+                    if _cprop.get("album"):
+                        _cph = int(_cpst.get("phase") or 1)
+                        _csnap = {
+                            "album": _cprop.get("album"),
+                            "mode": _cpst.get("mode", "full"),
+                            "total_tracks": max(1, len(_cprop.get("tracks") or [1, 2, 3, 4, 5])),
+                            "phase": _cph,
+                            "status": "waiting_review" if _cph == 3 else "processing",
+                            "started_at": float(_cpst.get("workflow_started_at") or _ct.time()),
+                            "phase_started_at": _ct.time(),
+                            "detail": "Waiting for your review" if _cph == 3 else "Running workflow...",
+                        }
+                if not _csnap:
+                    await msg.reply_text("ℹ️ <b>Pipeline Idle</b> — no active album production right now.", parse_mode="HTML")
+                    return
+                _cspec = _cilu.spec_from_file_location("_ap_cmd_st", "/opt/data/scripts/album_pipeline.py")
+                _cap = _cilu.module_from_spec(_cspec)
+                _cspec.loader.exec_module(_cap)
+                _ctxt = _cap.render_live_status_card(_csnap)
+                _ckb = _cap.build_live_status_keyboard() if _csnap.get("status") != "complete" else None
+                await msg.reply_text(_ctxt, parse_mode="HTML", reply_markup=_ckb)
+                return
+            except Exception as _ce:
+                logger.warning("[Telegram] /status shortcut error: %s", _ce)
+        # --- End live pipeline /status and /eta command shortcut ---
+'''
+
+
 def patch():
-    """Apply the ap:/sp2: callback handler & pending song action text capture patches to telegram.py."""
+    """Apply the ap:/sp2: callback handler, pending song action text capture & /status shortcut patches to telegram.py."""
     if not os.path.exists(GATEWAY_FILE):
         print(f"[patch] {GATEWAY_FILE} not found, skipping")
         return False
@@ -1733,10 +1859,23 @@ def patch():
     else:
         print("[patch] Warning: _handle_text_message injection anchor not found; callback patch still applied.")
 
+    # Remove old /status command patch if present, then re-apply inside _handle_command
+    if CMD_PATCH_MARKER in new_content and CMD_PATCH_END in new_content:
+        c_start = new_content.find(CMD_PATCH_MARKER) - len("        ")
+        c_end = new_content.find(CMD_PATCH_END, c_start) + len(CMD_PATCH_END)
+        if c_end < len(new_content) and new_content[c_end] == "\n":
+            c_end += 1
+        new_content = new_content[:c_start] + new_content[c_end:]
+
+    cmd_target = "        event = self._build_message_event(msg, MessageType.COMMAND, update_id=update.update_id)"
+    if cmd_target in new_content:
+        new_content = new_content.replace(cmd_target, CMD_PATCH_CODE + cmd_target, 1)
+        print("[patch] Applied live /status, /eta, /phase shortcut in _handle_command.")
+
     with open(GATEWAY_FILE, "w") as f:
         f.write(new_content)
 
-    print(f"[patch] Successfully patched {GATEWAY_FILE} with ap:/sp2: handlers, multi-track picker, album update menus & text reply capture.")
+    print(f"[patch] Successfully patched {GATEWAY_FILE} with ap:/sp2: handlers, live status popup/refresh, /status command & text reply capture.")
     return True
 
 

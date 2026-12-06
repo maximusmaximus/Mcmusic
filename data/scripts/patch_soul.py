@@ -75,6 +75,9 @@ EXTRA_RULES = r"""7. **NEVER rename file extensions for Telegram** (.m3u8, .flac
       - `redo` (`~$3.29/track`): Full regeneration of 1 or multiple specific tracks (e.g. `--fix-songs 2,4 --fix-mode redo`), preserving Witch-House Bass DNA & `<= 1` vocal cap.
       - `remake_album` (`~$16.95` buffered): Full cohesive 5-track remake with new `[USER REVISION]` direction. Safely archives prior masters into `/opt/data/music/archive/<album_slug>/take_<ts>_album_remake/` and clears active DAW/export directories so Phase 1 actually regenerates fresh tracks (never skips!).
     - **Buttons & Direct Text Replies**: Phase 3 review offers `🎛️ Update All Songs`, `🎯 Pick Multiple Tracks`, compact titled `🔧 N. TRACK` menus, and `🔁 Remake Entire Album`. Custom button replies are captured deterministically via `/tmp/pending_song_action.json` inside `telegram.py`.
+30. **LIVE PINNED WORKFLOW STATUS, ADAPTIVE PHASE ETAs & TELEGRAM POPUPS**:
+    - **Single Pinned Live Card (`LiveStatusDashboard`)**: On every phase start (`1/6` → `6/6`) and sub-workflow (`redo`, `add_instrument`, `add_sample`, `remaster`, `3000x3000 upscale`, `publish`), `album_pipeline.py` persists `/tmp/pipeline_live_status.json` (and `/opt/data/music/pipeline_live_status.json`), posts a fresh phase-start notification card whose Line 1 displays `[X/6] Phase · ~ETA left — ALBUM` (triggering the TG popup notification & updating the pinned top bar via silent `pinChatMessage`), deletes the superseded prior status card (strictly 1 live card in chat — zero spam), and silently updates progress bars & self-calibrating ETAs in place every ~22s via `editMessageText`.
+    - **Instant Center-Screen Popup & `/status`**: Every live card includes `🔔 Status Popup (ETA)` (`ap:status:popup` → native `show_alert=True` center-screen dialog `<= 198` chars with live ticking phase & total ETA) and `🔄 Refresh` (`ap:status:refresh`). Users can also run `/status`, `/eta`, or `/phase` anytime (or `album_pipeline.py --publish-status`).
 """
 
 FILE_DELIVERY_BLOCK = """
@@ -123,6 +126,7 @@ if (
     or "ADAPTIVE EXTRA INSTRUMENTS" not in content
     or "$16.95" not in content
     or "UNIFIED SONG FIX" not in content
+    or "LIVE PINNED WORKFLOW STATUS" not in content
 ):
     if "7. **NEVER rename file extensions" in content:
         start_r = content.find("7. **NEVER rename file extensions")

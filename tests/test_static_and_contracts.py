@@ -702,6 +702,80 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertIn("pending_song_action.json", gw_txt)
         self.assertIn("TEXT_PATCH_CODE", gw_txt)
 
+    def test_12_live_status_dashboard_eta_and_tg_popup_contracts(self):
+        """Verify live phase-start dashboard, adaptive ETA math, Line 1 banner, <=198-char center popup & gateway /status."""
+        pipe_mod = _load_module_from_path("album_pipeline_status_contract", SCRIPTS_DIR / "album_pipeline.py")
+        t0 = 1_700_000_000.0
+        snap = {
+            "album": "GRAPHITE SPINE",
+            "mode": "full",
+            "total_tracks": 5,
+            "phase": 2,
+            "status": "processing",
+            "detail": "Track 4/5 — ALLOY CORE (Calf LV2 mastering)",
+            "started_at": t0 - 1700,
+            "phase_started_at": t0 - 150,
+            "item_started_at": t0 - 20,
+            "phase_items_total": 5,
+            "phase_items_done": 3,
+            "item_durations_sec": [42.0, 50.0, 40.0],
+            "completed_phases": {"1": 1550},
+            "live_cost": 16.47,
+        }
+        eta = pipe_mod.compute_live_eta_from_snapshot(snap, now=t0)
+        self.assertGreater(eta["phase_eta_sec"], 30)
+        self.assertLess(eta["phase_eta_sec"], 140)
+        self.assertGreater(eta["total_eta_sec"], eta["phase_eta_sec"])
+        self.assertGreaterEqual(eta["phase_pct"], 60)
+        self.assertLessEqual(eta["phase_pct"], 80)
+
+        card = pipe_mod.render_live_status_card(snap, now=t0)
+        first_line = card.splitlines()[0]
+        self.assertIn("[2/6] DAW Mastering", first_line)
+        self.assertIn("left", first_line)
+        self.assertIn("GRAPHITE SPINE", first_line)
+        self.assertIn("✅ [1/6] Music Production", card)
+        self.assertIn("⏳ <b>[2/6] DAW Mastering</b>", card)
+        self.assertIn("$16.47 USD", card)
+
+        popup = pipe_mod.render_live_status_popup(snap, now=t0)
+        self.assertLessEqual(len(popup), 198, "Telegram show_alert popup must be strictly <= 200 chars")
+        self.assertIn("[2/6] DAW Mastering", popup)
+        self.assertIn("Phase left:", popup)
+        self.assertIn("Total left:", popup)
+
+        # Waiting review state
+        snap_wait = dict(snap, phase=3, status="waiting_review", phase_items_total=0, phase_items_done=0)
+        pop_w = pipe_mod.render_live_status_popup(snap_wait, now=t0)
+        self.assertLessEqual(len(pop_w), 198)
+        self.assertIn("[3/6] Song Review", pop_w)
+        self.assertIn("Waiting", pop_w)
+
+        # Live dashboard snapshot persistence (offline mode)
+        import shutil
+        import tempfile
+        tmp_snap = Path(tempfile.mkdtemp(prefix="status_dash_")) / "live.json"
+        try:
+            dash = pipe_mod.LiveStatusDashboard("GRAPHITE SPINE", mode="full", total_tracks=5, status_paths=[str(tmp_snap)], telegram_enabled=False)
+            dash.set_phase(1, detail="Track 1/5 — CARBON LATTICE", items_total=5)
+            self.assertTrue(tmp_snap.exists())
+            saved = json.loads(tmp_snap.read_text(encoding="utf-8"))
+            self.assertEqual(saved["phase"], 1)
+            self.assertEqual(saved["status"], "processing")
+            self.assertEqual(saved["phase_items_total"], 5)
+            dash.set_phase(3, waiting_review=True)
+            saved3 = json.loads(tmp_snap.read_text(encoding="utf-8"))
+            self.assertEqual(saved3["phase"], 3)
+            self.assertEqual(saved3["status"], "waiting_review")
+        finally:
+            shutil.rmtree(tmp_snap.parent, ignore_errors=True)
+
+        gw_txt = (SCRIPTS_DIR / "patch_gateway.py").read_text(encoding="utf-8")
+        self.assertIn("status:popup", gw_txt)
+        self.assertIn("status:refresh", gw_txt)
+        self.assertIn("show_alert=True", gw_txt)
+        self.assertIn('"/status"', gw_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

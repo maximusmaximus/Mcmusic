@@ -1064,6 +1064,9 @@ class TestHermeticE2EPipeline(unittest.TestCase):
                 "        return\n"
                 "    async def _handle_text_message(self, update, context, msg):\n"
                 "        event = self._build_message_event(msg, MessageType.TEXT, update_id=update.update_id)\n"
+                "        return event\n"
+                "    async def _handle_command(self, update, context, msg):\n"
+                "        event = self._build_message_event(msg, MessageType.COMMAND, update_id=update.update_id)\n"
                 "        return event\n",
                 encoding="utf-8",
             )
@@ -1075,6 +1078,7 @@ class TestHermeticE2EPipeline(unittest.TestCase):
             ast.parse(patched_src)
             self.assertEqual(patched_src.count(gw_mod.PATCH_MARKER), 1)
             self.assertEqual(patched_src.count(gw_mod.TEXT_PATCH_MARKER), 1)
+            self.assertEqual(patched_src.count(gw_mod.CMD_PATCH_MARKER), 1)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

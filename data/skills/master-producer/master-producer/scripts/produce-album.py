@@ -1324,6 +1324,22 @@ def main():
         stop_progress = threading.Event()
         track_start = time.time()
 
+        # Publish immediate track-start snapshot for LiveStatusDashboard
+        try:
+            with open("/tmp/pipeline_progress.json", "w") as ppf:
+                json.dump({
+                    "track_num": track_num,
+                    "track_title": current_title,
+                    "tracks_total": args.tracks,
+                    "tracks_done": len(completed),
+                    "elapsed_sec": 0,
+                    "avg_track_sec": round(avg_track_time, 1) if avg_track_time > 0 else 0.0,
+                    "phase_name": "Generating stems",
+                    "total_cost": round(total_cost, 2),
+                }, ppf)
+        except Exception:
+            pass
+
         def _update_progress():
             while not stop_progress.is_set():
                 stop_progress.wait(10)
@@ -1331,17 +1347,27 @@ def main():
                     break
                 elapsed = time.time() - track_start
                 phase_info = ""
+                cur_phase_name = "Generating stems"
                 try:
-                    with open(progress_file) as pf:
-                        prog = json.load(pf)
-                    phase_info = f"  Phase: {prog.get('phase_name', '?')}"
-                    # Update pipeline_progress.json for album_pipeline LiveStatusDashboard
+                    if os.path.exists(progress_file):
+                        with open(progress_file) as pf:
+                            prog = json.load(pf)
+                        cur_phase_name = prog.get("phase_name", "Generating stems")
+                        phase_info = f"  Phase: {cur_phase_name}"
+                except Exception:
+                    pass
+                try:
+                    # Update pipeline_progress.json for album_pipeline LiveStatusDashboard even before track_progress exists
                     with open("/tmp/pipeline_progress.json", "w") as ppf:
                         json.dump({
                             "track_num": track_num,
+                            "track_title": current_title,
+                            "tracks_total": args.tracks,
+                            "tracks_done": len(completed),
                             "elapsed_sec": int(elapsed),
-                            "phase_name": prog.get("phase_name", "Generating stems"),
-                            "total_cost": round(total_cost, 2)
+                            "avg_track_sec": round(avg_track_time, 1) if avg_track_time > 0 else 0.0,
+                            "phase_name": cur_phase_name,
+                            "total_cost": round(total_cost, 2),
                         }, ppf)
                 except Exception:
                     pass
