@@ -641,6 +641,67 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertIn("$0.63", card_txt)
         self.assertLess(len(card_txt), 4096, "Telegram proposal card must remain safely under 4096-char limit")
 
+    def test_11_song_fix_remaster_augment_and_album_remake_contracts(self):
+        """Verify unified song fix modes, safe archive-before-remake, DAW mix_tweaks, gateway picker & text reply capture."""
+        pipe_mod = _load_module_from_path("album_pipeline_fix_contract", SCRIPTS_DIR / "album_pipeline.py")
+        # 1. Unified flag parsing (legacy + structured JSON)
+        p_rej = pipe_mod.parse_song_fix_flag("songs_rejected", "Way more bass and start/stop trap", total_tracks=5)
+        self.assertEqual(p_rej["mode"], "remake_album")
+        self.assertEqual(p_rej["targets"], [1, 2, 3, 4, 5])
+        p_one = pipe_mod.parse_song_fix_flag("songs_redo_3", "Darker pads", total_tracks=5)
+        self.assertEqual(p_one["mode"], "redo")
+        self.assertEqual(p_one["targets"], [3])
+        p_add = pipe_mod.parse_song_fix_flag(
+            "songs_fix",
+            json.dumps({"mode": "add_instrument", "targets": "1,3,5", "feedback": "dark bowed cello", "placement": "breakdown_drop2"}),
+            total_tracks=5,
+        )
+        self.assertEqual(p_add["mode"], "add_instrument")
+        self.assertEqual(p_add["targets"], [1, 3, 5])
+        self.assertEqual(p_add["placement"], "breakdown_drop2")
+        p_rem = pipe_mod.parse_song_fix_flag("songs_fix", json.dumps({"mode": "remaster", "targets": "all", "feedback": "more sub bass"}), total_tracks=5)
+        self.assertEqual(p_rem["mode"], "remaster")
+        self.assertEqual(p_rem["targets"], [1, 2, 3, 4, 5])
+
+        # 2. Compact Phase 3 review keyboard contains album-wide, multi-track & titled track buttons
+        kb = pipe_mod.build_song_review_keyboard([
+            {"track": i, "title": nm}
+            for i, nm in enumerate(["CARBON LATTICE", "MOLECULAR CHAIN", "STATIC BOND", "ALLOY CORE", "CRYSTAL FRACTURE"], 1)
+        ])
+        flat_cb = [b["callback_data"] for row in kb for b in row]
+        self.assertIn("ap:songs:album_menu", flat_cb)
+        self.assertIn("ap:songs:multi_start", flat_cb)
+        self.assertIn("ap:songs:redo:1", flat_cb)
+        self.assertIn("ap:songs:redo:5", flat_cb)
+        self.assertIn("ap:songs:reject", flat_cb)
+
+        # 3. DAWAGENT mix_tweaks parser & Calf LV2 bass/punch boost modulation
+        ap_path = REPO_ROOT / "data" / "skills" / "dawagent" / "dawagent" / "scripts" / "auto_processor.py"
+        ap_mod = _load_module_from_path("auto_proc_mix_tweaks", ap_path)
+        tw = ap_mod.parse_mix_tweaks_from_feedback("Way more bass, darker warm tone, catchy start/stop bounce")
+        self.assertGreaterEqual(tw["sub_boost_db"], 2.5)
+        self.assertIn("dark_lpf_hz", tw)
+        self.assertGreater(tw["sc_mix"], 0.65)
+        base_main = ap_mod.build_stem_daw_chain("01_main", bpm=136, use_lv2=True)
+        boost_main = ap_mod.build_stem_daw_chain("01_main", bpm=136, use_lv2=True, mix_tweaks=tw)
+        self.assertNotEqual(base_main, boost_main)
+        self.assertIn("amount=0.64", boost_main)
+
+        # 4. master-producer.py exposes additive --augment-session engine
+        mp_path = REPO_ROOT / "data" / "skills" / "master-producer" / "master-producer" / "scripts" / "master-producer.py"
+        mp_mod = _load_module_from_path("master_prod_augment_contract", mp_path)
+        self.assertTrue(callable(mp_mod.augment_existing_session))
+        self.assertIn("--augment-session", mp_path.read_text(encoding="utf-8"))
+
+        # 5. patch_gateway.py removes outdated vocal-chop/cowbell presets & includes multi-picker + text reply capture
+        gw_txt = (SCRIPTS_DIR / "patch_gateway.py").read_text(encoding="utf-8")
+        self.assertNotIn("Memphis vocal chops", gw_txt)
+        self.assertNotIn("piercing cowbells", gw_txt)
+        self.assertIn("songs:album_menu", gw_txt)
+        self.assertIn("songs:multi_start", gw_txt)
+        self.assertIn("pending_song_action.json", gw_txt)
+        self.assertIn("TEXT_PATCH_CODE", gw_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

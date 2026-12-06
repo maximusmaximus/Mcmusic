@@ -224,6 +224,15 @@ def cmd_write(args):
     if "has_vocals" in context:
         manifest["has_vocals"] = context["has_vocals"]
 
+    raw_tweaks = getattr(args, "mix_tweaks", None)
+    if raw_tweaks:
+        try:
+            parsed_tw = json.loads(raw_tweaks) if isinstance(raw_tweaks, str) else raw_tweaks
+            if isinstance(parsed_tw, dict) and parsed_tw:
+                manifest["mix_tweaks"] = parsed_tw
+        except Exception:
+            pass
+
     # Copy unmastered premaster_mix.wav to session root (OUTSIDE interchange/ so find_stems() never double-sums it!)
     premaster_src = context.get("premaster_file")
     if premaster_src and os.path.exists(premaster_src):
@@ -332,6 +341,8 @@ def main():
                    help="Path to production_metadata.json for enriched handoff context")
     w.add_argument("--production-dir", default=None,
                    help="Production session directory containing metadata and plan files")
+    w.add_argument("--mix-tweaks", default=None,
+                   help="Optional JSON dict of remix/DSP tweaks (sub_boost_db, dark_lpf_hz, air_boost_db, stereo_width, punch_drive, bed_gain, extra_inst_gain, custom_sample_gain, sc_mix)")
 
     # read
     r = sub.add_parser("read", help="Read a handoff manifest")

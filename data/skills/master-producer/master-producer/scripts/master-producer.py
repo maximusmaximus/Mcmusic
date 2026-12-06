@@ -4293,10 +4293,221 @@ def save_production_metadata(session_dir, args, target_profile, generated_stems,
     return metadata_path
 
 
+def _probe_wav_duration_sec(filepath, default_sec=220.0):
+    try:
+        res = subprocess.run(
+            ["ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", str(filepath)],
+            capture_output=True, text=True, timeout=15,
+        )
+        return float(json.loads(res.stdout)["format"]["duration"])
+    except Exception:
+        return float(default_sec)
+
+
+def _next_augmented_stem_path(daw_stems_dir, role):
+    """Return non-destructive discrete stem filename inside daw_stems/."""
+    if role == "extra_instrument":
+        base = os.path.join(daw_stems_dir, "07_extra_instrument.wav")
+        if not os.path.exists(base):
+            return base
+        idx = 2
+        while True:
+            cand = os.path.join(daw_stems_dir, f"{7 + idx:02d}_extra_instrument_{idx}.wav")
+            if not os.path.exists(cand):
+                return cand
+            idx += 1
+    else:
+        base = os.path.join(daw_stems_dir, "08_custom_sample.wav")
+        if not os.path.exists(base):
+            return base
+        idx = 2
+        while True:
+            cand = os.path.join(daw_stems_dir, f"{8 + idx:02d}_custom_sample_{idx}.wav")
+            if not os.path.exists(cand):
+                return cand
+            idx += 1
+
+
+def augment_existing_session(session_dir, role, layer_prompt, placement=None, bpm_override=None, key_override=None):
+    """Add a new key/BPM-locked extra_instrument (~$0.19) or beat-locked custom_sample (~$0.02)
+    onto an existing production session's daw_stems/ WITHOUT regenerating the main song.
+    """
+    role = str(role or "extra_instrument").strip().lower()
+    if role not in ("extra_instrument", "custom_sample"):
+        raise ValueError(f"Unsupported augment role: {role}")
+    if not session_dir or not os.path.isdir(session_dir):
+        raise FileNotFoundError(f"Session directory not found: {session_dir}")
+
+    daw_stems_dir = os.path.join(session_dir, "daw_stems")
+    os.makedirs(daw_stems_dir, exist_ok=True)
+    main_wav = os.path.join(daw_stems_dir, "01_main.wav")
+    if not os.path.isfile(main_wav):
+        raise FileNotFoundError(f"Missing primary stem: {main_wav}")
+
+    plan_path = os.path.join(session_dir, "production_plan.json")
+    plan_data = {}
+    if os.path.isfile(plan_path):
+        try:
+            with open(plan_path, "r", encoding="utf-8") as pf:
+                plan_data = json.load(pf)
+        except Exception:
+            plan_data = {}
+
+    bpm_val = 136
+    raw_bpm = bpm_override or plan_data.get("bpm") or 136
+    try:
+        bpm_val = max(75, min(185, int(float(str(raw_bpm).split("-")[0].strip()))))
+    except Exception:
+        bpm_val = 136
+    key_val = str(key_override or plan_data.get("key") or "Fm").strip()
+    main_dur = _probe_wav_duration_sec(main_wav, default_sec=220.0)
+
+    clean_prompt = str(layer_prompt or "").strip()
+    if role == "extra_instrument":
+        if _cr is not None:
+            clean_prompt = _cr.scrub_vocal_terms_from_prompt(clean_prompt, allow_vocal_texture=False)
+        full_prompt = (
+            f"Solo {clean_prompt}, dark melancholic counter-melody in {key_val} at {bpm_val} BPM, "
+            f"cavernous witch-house atmosphere, sparse expressive phrases leaving space, "
+            f"strictly solo instrument only, NO drums, NO 808 bass, NO percussion, NO vocals."
+        )
+        registry_role = "music.extra_instrument"
+        default_chain = [_EXTRA_INSTRUMENT_MODEL, "sonilo-v1-1-music", "lyria-3-pro"]
+        est_cost = 0.19
+        use_placement = (placement or "breakdown_drop2").strip().lower()
+    else:
+        full_prompt = (
+            f"{clean_prompt}, crisp dark atmospheric studio percussion one-shot or moody world sound motif, "
+            f"velvet smooth resonant tail, NO speech, NO vocals, NO harsh clipping."
+        )
+        registry_role = "music.custom_sample"
+        default_chain = [_CUSTOM_SAMPLE_MODEL, "sonilo-v1-1-sound-effects", "mmaudio-v2-text-to-audio"]
+        est_cost = 0.02
+        use_placement = (placement or "turnarounds").strip().lower()
+
+    model_chain = _mr.get_role_chain(registry_role, default_chain) if _mr else default_chain
+    aug_dir = os.path.join(session_dir, "stems", "augmented")
+    os.makedirs(aug_dir, exist_ok=True)
+
+    raw_file = None
+    used_model = model_chain[0]
+    for cand_model in model_chain:
+        log(f"  🎛️ Augmenting session ({role}) with Venice model '{cand_model}' ({key_val} · {bpm_val} BPM)...")
+        try:
+            gen_path = generate_stem(
+                role,
+                full_prompt,
+                duration=(min(int(round(main_dur)), 180) if role == "extra_instrument" else 6),
+                stems_dir=aug_dir,
+                model_override=cand_model,
+            )
+            if gen_path and os.path.isfile(gen_path) and os.path.getsize(gen_path) > 4000:
+                raw_file = gen_path
+                used_model = cand_model
+                break
+        except Exception as ge:
+            log(f"  ⚠️ Augment model '{cand_model}' failed: {ge}")
+
+    if not raw_file:
+        raise RuntimeError(f"All Venice models failed for {role} augmentation: {model_chain}")
+
+    dest_wav = _next_augmented_stem_path(daw_stems_dir, role)
+
+    if role == "extra_instrument":
+        stem_info = analyze_stem(raw_file) if os.path.isfile(raw_file) else {}
+        aligned = align_stem_to_main(raw_file, "extra_instrument", stem_info, bpm_val, key_val, main_dur)
+        fx_out = os.path.join(aug_dir, f"aug_inst_{int(time.time())}_fx.wav")
+        processed = process_stem_effects(aligned, "extra_instrument", output_path=fx_out) or aligned
+        levels = measure_post_fx_stem_levels([
+            {"role": "main", "file": main_wav, "analysis": {}},
+            {"role": "extra_instrument", "file": processed, "analysis": {}},
+        ])
+        ov = compute_deterministic_mix_overrides(levels).get("extra_instrument", {})
+        base_vol = float(ov.get("volume", 0.42))
+        vol_expr = build_arrangement_volume("extra_instrument", main_dur, base_vol_override=base_vol, placement=use_placement)
+        af = f"highpass=f=210,volume='{vol_expr}':eval=frame,afade=t=in:ss=0:d=0.4,afade=t=out:st={max(0.0, main_dur - 12.0):.2f}:d=12.0:curve=hsin"
+        cmd = [
+            "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+            "-i", processed,
+            "-af", af,
+            "-t", f"{main_dur:.3f}",
+            "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le",
+            dest_wav,
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        if res.returncode != 0:
+            raise RuntimeError(f"ffmpeg envelope render failed: {res.stderr[-250:]}")
+    else:
+        grid = detect_transition_grid(main_wav, bpm=bpm_val, duration=main_dur)
+        arranged = build_custom_sample_track(
+            {"file": raw_file, "placement": use_placement},
+            grid,
+            aug_dir,
+        )
+        if not arranged or not os.path.isfile(arranged):
+            raise RuntimeError("build_custom_sample_track returned no output")
+        levels = measure_post_fx_stem_levels([
+            {"role": "main", "file": main_wav, "analysis": {}},
+            {"role": "custom_sample", "file": arranged, "analysis": {}},
+        ])
+        ov = compute_deterministic_mix_overrides(levels).get("custom_sample", {})
+        base_vol = float(ov.get("volume", 0.48))
+        cmd = [
+            "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+            "-i", arranged,
+            "-af", f"highpass=f=125,volume={base_vol:.4f}",
+            "-t", f"{main_dur:.3f}",
+            "-ar", "48000", "-ac", "2", "-c:a", "pcm_s24le",
+            dest_wav,
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        if res.returncode != 0:
+            raise RuntimeError(f"ffmpeg custom_sample export failed: {res.stderr[-250:]}")
+
+    # Persist augmentation history onto production_plan.json
+    try:
+        aug_hist = plan_data.get("augmentations")
+        if not isinstance(aug_hist, list):
+            aug_hist = []
+        aug_hist.append({
+            "timestamp": datetime.now().isoformat(),
+            "role": role,
+            "model": used_model,
+            "prompt": clean_prompt,
+            "placement": use_placement,
+            "stem_file": dest_wav,
+            "cost_usd": est_cost,
+        })
+        plan_data["augmentations"] = aug_hist
+        with open(plan_path, "w", encoding="utf-8") as pf:
+            json.dump(plan_data, pf, indent=2)
+    except Exception:
+        pass
+
+    return {
+        "success": True,
+        "session_dir": session_dir,
+        "role": role,
+        "model": used_model,
+        "placement": use_placement,
+        "bpm": bpm_val,
+        "key": key_val,
+        "stem_file": dest_wav,
+        "stem_name": os.path.splitext(os.path.basename(dest_wav))[0],
+        "cost_usd": est_cost,
+    }
+
+
 def main():
-    global _CHAT_ID, _BOT_TOKEN
+    global _CHAT_ID, _BOT_TOKEN, _SILENT_MODE
     parser = argparse.ArgumentParser(description="Master Producer — Multi-model AI music production")
-    parser.add_argument("--prompt", required=True, help="Song/audio description")
+    parser.add_argument("--prompt", default=None, help="Song/audio description (required unless --augment-session is set)")
+    parser.add_argument("--augment-session", default=None, help="Existing production session dir to add a discrete extra_instrument or custom_sample stem without regenerating the main track")
+    parser.add_argument("--augment-role", default="extra_instrument", choices=["extra_instrument", "custom_sample"], help="Additive stem role when using --augment-session")
+    parser.add_argument("--augment-prompt", default=None, help="Description of the instrument or sample to add with --augment-session")
+    parser.add_argument("--augment-placement", default=None, help="Section placement (breakdown_drop2, verse_outro, build_drop2, call_response, turnarounds, breakdown_accent, drop_punctuate)")
+    parser.add_argument("--augment-bpm", default=None, help="Optional BPM override for --augment-session")
+    parser.add_argument("--augment-key", default=None, help="Optional musical key override for --augment-session")
     parser.add_argument("--lyrics", default=None, help="Song lyrics (triggers vocal model)")
     parser.add_argument("--quality", default="standard", choices=["quick", "standard", "premium", "hyperspatial"],
                         help="Production quality tier (default: standard)")
@@ -4335,6 +4546,31 @@ def main():
 
     args = parser.parse_args()
 
+    # Fast non-destructive augmentation mode (--augment-session)
+    if args.augment_session:
+        if args.no_deliver:
+            _SILENT_MODE = True
+            os.environ["HERMES_SILENT"] = "1"
+        aug_prompt = args.augment_prompt or args.prompt
+        if not aug_prompt:
+            fail("--augment-session requires --augment-prompt (or --prompt)")
+        try:
+            result = augment_existing_session(
+                args.augment_session,
+                args.augment_role,
+                aug_prompt,
+                placement=args.augment_placement,
+                bpm_override=args.augment_bpm,
+                key_override=args.augment_key,
+            )
+            print(json.dumps(result))
+            return
+        except Exception as ae:
+            fail(f"Session augmentation failed: {ae}")
+
+    if not args.prompt:
+        parser.error("--prompt is required unless --augment-session is specified")
+
     # Set up Telegram notifications — auto-detect if --chat-id not passed
     _CHAT_ID = args.chat_id
     _auto_detect_telegram()
@@ -4344,7 +4580,6 @@ def main():
     mode_label = "20s SAMPLE PREVIEW (MP3)" if is_sample_mode else f"FULL TRACK ({args.duration}s, Lossless FLAC)"
 
     # Suppress Telegram spam in batch/album mode
-    global _SILENT_MODE
     if args.no_deliver:
         _SILENT_MODE = True
         os.environ["HERMES_SILENT"] = "1"  # Propagate to venice-music.py subprocesses

@@ -126,6 +126,8 @@ def audit_and_heal():
             issues.append("album_pipeline.py missing --closer-duration handoff")
         if "plan_album_visual_showrunner" not in txt or "--redo-cover" not in txt or "_is_cover_3k_ready" not in txt:
             issues.append("album_pipeline.py missing cohesive Album Visual Showrunner, --redo-cover CLI, or 3000x3000 gate")
+        if "--fix-songs" not in txt or "_archive_and_clear_album_tracks" not in txt or "parse_song_fix_flag" not in txt:
+            issues.append("album_pipeline.py missing unified --fix-songs CLI, safe take archival, or parse_song_fix_flag")
     else:
         issues.append("album_pipeline.py missing")
 
@@ -167,6 +169,9 @@ def audit_and_heal():
                 or "credit:pause" not in tg_txt
                 or "sp2:model_pr:" not in tg_txt
                 or "if len(parts) >= 4:" not in tg_txt
+                or "pending_song_action" not in tg_txt
+                or "songs:album_menu" not in tg_txt
+                or "songs:multi_start" not in tg_txt
             ):
                 patch_gw = os.path.join(SCRIPTS_DIR, "patch_gateway.py")
                 if os.path.exists(patch_gw):

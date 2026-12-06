@@ -396,28 +396,180 @@ PATCH_CODE = '''
                 except Exception: pass
                 return
             
-            # Interactive Redo: present preset options instead of instant pending write
-            if choice.startswith('songs:redo:'):
-                track_num = choice.split(':')[-1]
-                await query.answer(text=f'🔄 Select tweak for Track {track_num}')
+            # ── Helper for Writing Structured Song Fix Flags & Auto-Resuming Pipeline ──
+            def _write_song_fix_flag(_mode, _targets, _feedback, _placement=""):
+                import json as _j, subprocess as _sub
+                os.makedirs('/tmp/pipeline_flags', exist_ok=True)
+                _payload = {
+                    "mode": str(_mode),
+                    "targets": _targets,
+                    "feedback": str(_feedback or "").strip(),
+                    "placement": str(_placement or "").strip(),
+                }
+                with open('/tmp/pipeline_flags/songs_fix', 'w', encoding='utf-8') as _ff:
+                    _j.dump(_payload, _ff, indent=2)
+                try:
+                    _chk = _sub.run(["pgrep", "-f", "album_pipeline.py"], capture_output=True)
+                    if _chk.returncode != 0 and os.path.exists("/opt/data/music/pipeline_state.json"):
+                        _rcmd = "nohup /opt/hermes/.venv/bin/python3 -B /opt/data/scripts/album_pipeline.py --resume >> /opt/data/logs/pipeline.log 2>&1 &"
+                        _sub.Popen(_rcmd, shell=True, env={**dict(os.environ)})
+                except Exception:
+                    pass
+
+            def _set_pending_song_action(_chat_id, _mode, _targets, _label, _placement=""):
+                import json as _j, time as _t
+                _data = {
+                    "chat_id": str(_chat_id),
+                    "mode": str(_mode),
+                    "targets": _targets,
+                    "label": str(_label),
+                    "placement": str(_placement or ""),
+                    "created_at": _t.time(),
+                    "expires_at": _t.time() + 1800,
+                }
+                with open('/tmp/pending_song_action.json', 'w', encoding='utf-8') as _pf:
+                    _j.dump(_data, _pf, indent=2)
+
+            def _load_active_track_titles():
+                import json as _j
+                try:
+                    with open('/opt/data/music/pipeline_state.json', 'r', encoding='utf-8') as _sf:
+                        _st = _j.load(_sf)
+                    _tl = _st.get('tracklist') or _st.get('completed_tracks') or []
+                    if _tl:
+                        return [(int(t.get('track', idx)), str(t.get('title', f'Track {idx}')).upper()) for idx, t in enumerate(_tl, 1)]
+                    _pt = (_st.get('proposal') or {}).get('tracks') or []
+                    if _pt:
+                        return [(idx, str(nm).upper()) for idx, nm in enumerate(_pt, 1)]
+                except Exception:
+                    pass
+                return [(i, f"TRACK {i}") for i in range(1, 6)]
+
+            # ── Update All Songs Menu ──
+            if choice == 'songs:album_menu':
+                await query.answer(text='🎛️ Update all songs options')
                 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
-                _redo_buttons = [
+                _all_kb = [
                     [
-                        InlineKeyboardButton("🔊 More Sub-Bass", callback_data=f"ap:redo_preset:{track_num}:bass"),
-                        InlineKeyboardButton("⚡ Faster Tempo", callback_data=f"ap:redo_preset:{track_num}:faster")
+                        InlineKeyboardButton("🎻 Add Instrument to ALL (~$0.95)", callback_data="ap:songfix_menu:all:add_instrument"),
                     ],
                     [
-                        InlineKeyboardButton("🌫️ Darker / Witchy", callback_data=f"ap:redo_preset:{track_num}:darker"),
-                        InlineKeyboardButton("🚫 Clean Instrumental", callback_data=f"ap:redo_preset:{track_num}:clean")
+                        InlineKeyboardButton("🪘 Add Sample to ALL (~$0.10)", callback_data="ap:songfix_menu:all:add_sample"),
                     ],
                     [
-                        InlineKeyboardButton("✏️ Custom Instructions", callback_data=f"ap:redo_custom:{track_num}"),
-                        InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel")
-                    ]
+                        InlineKeyboardButton("🎛️ Quick Mix / Bass Boost ALL ($0)", callback_data="ap:songfix_menu:all:remaster"),
+                    ],
+                    [
+                        InlineKeyboardButton("🔄 Redo ALL w/ Custom Note", callback_data="ap:songfix_custom:all:redo"),
+                    ],
+                    [
+                        InlineKeyboardButton("🔁 Remake Entire Album (~$16.95)", callback_data="ap:songs:reject"),
+                        InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel"),
+                    ],
                 ]
                 try:
                     await query.message.reply_text(
-                        f"🔄 <b>What should be adjusted for Track {track_num}?</b>",
+                        "🎛️ <b>Update All Songs on This Album</b>\\n"
+                        "Choose how to update all 5 tracks (prior masters are safely archived before any change):",
+                        parse_mode="HTML",
+                        reply_markup=InlineKeyboardMarkup(_all_kb),
+                    )
+                except Exception as _e:
+                    logger.error("[Telegram] Failed to send album_menu: %s", _e)
+                return
+
+            # ── Multi-Track Toggle Picker ──
+            if choice == 'songs:multi_start' or choice.startswith('multi_toggle:'):
+                import json as _j
+                from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+                _cid = str(query.message.chat_id) if query.message else "default"
+                _pick_file = '/tmp/multi_track_pick.json'
+                _picked = set()
+                if choice.startswith('multi_toggle:') and os.path.exists(_pick_file):
+                    try:
+                        _pd = _j.load(open(_pick_file, 'r', encoding='utf-8'))
+                        if str(_pd.get('chat_id')) == _cid:
+                            _picked = {int(x) for x in (_pd.get('tracks') or []) if str(x).isdigit()}
+                    except Exception:
+                        _picked = set()
+                if choice.startswith('multi_toggle:'):
+                    _tn_s = choice.split(':')[-1]
+                    if _tn_s.isdigit():
+                        _tn = int(_tn_s)
+                        if _tn in _picked:
+                            _picked.remove(_tn)
+                        else:
+                            _picked.add(_tn)
+                with open(_pick_file, 'w', encoding='utf-8') as _pf:
+                    _j.dump({"chat_id": _cid, "tracks": sorted(_picked)}, _pf)
+
+                _tracks_meta = _load_active_track_titles()
+                _mkb = []
+                _row = []
+                for _num, _ttl in _tracks_meta:
+                    _mark = "✅" if _num in _picked else "⬜"
+                    _sttl = (_ttl[:13].rstrip() + "…") if len(_ttl) > 14 else _ttl
+                    _row.append(InlineKeyboardButton(f"{_mark} {_num}. {_sttl}", callback_data=f"ap:multi_toggle:{_num}"))
+                    if len(_row) == 2:
+                        _mkb.append(_row)
+                        _row = []
+                if _row:
+                    _mkb.append(_row)
+                _sel_spec = ",".join(str(x) for x in sorted(_picked)) if _picked else "none"
+                _mkb.append([
+                    InlineKeyboardButton("🎛️ Mix/DSP ($0)", callback_data=f"ap:songfix_menu:{_sel_spec}:remaster"),
+                    InlineKeyboardButton("🎻 Add Instrument", callback_data=f"ap:songfix_menu:{_sel_spec}:add_instrument"),
+                ])
+                _mkb.append([
+                    InlineKeyboardButton("🪘 Add Sample", callback_data=f"ap:songfix_menu:{_sel_spec}:add_sample"),
+                    InlineKeyboardButton("🔄 Full Redo", callback_data=f"ap:songfix_custom:{_sel_spec}:redo"),
+                ])
+                _mkb.append([InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel")])
+                _sel_txt = (", ".join(f"#{x}" for x in sorted(_picked))) if _picked else "<i>none selected yet</i>"
+                _body = f"🎯 <b>Pick Tracks to Update Together</b>\\nSelected: {_sel_txt}\\n<i>Tap tracks to check/uncheck, then pick an action below:</i>"
+                await query.answer(text=f"Selected: {len(_picked)} track(s)")
+                try:
+                    if choice == 'songs:multi_start':
+                        await query.message.reply_text(_body, parse_mode="HTML", reply_markup=InlineKeyboardMarkup(_mkb))
+                    else:
+                        await query.edit_message_text(_body, parse_mode="HTML", reply_markup=InlineKeyboardMarkup(_mkb))
+                except Exception as _e:
+                    logger.error("[Telegram] multi picker error: %s", _e)
+                return
+
+            # ── Interactive Single-Track Menu (Non-destructive + Full Redo) ──
+            if choice.startswith('songs:redo:'):
+                track_num = choice.split(':')[-1]
+                _titles = dict(_load_active_track_titles())
+                _t_label = _titles.get(int(track_num), f"TRACK {track_num}") if track_num.isdigit() else f"TRACK {track_num}"
+                await query.answer(text=f'🔧 Options for Track {track_num}')
+                from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+                _redo_buttons = [
+                    [
+                        InlineKeyboardButton("🎛️ Quick Mix/DSP ($0)", callback_data=f"ap:songfix_menu:{track_num}:remaster"),
+                        InlineKeyboardButton("🎻 Add Instrument (+$0.19)", callback_data=f"ap:songfix_menu:{track_num}:add_instrument"),
+                    ],
+                    [
+                        InlineKeyboardButton("🪘 Add Sample (+$0.02)", callback_data=f"ap:songfix_menu:{track_num}:add_sample"),
+                        InlineKeyboardButton("✏️ Custom Full Redo", callback_data=f"ap:songfix_custom:{track_num}:redo"),
+                    ],
+                    [
+                        InlineKeyboardButton("🔥 Start/Stop + Heavy 808", callback_data=f"ap:redo_preset:{track_num}:bounce"),
+                        InlineKeyboardButton("🔊 Way More Sub-Bass", callback_data=f"ap:redo_preset:{track_num}:bass"),
+                    ],
+                    [
+                        InlineKeyboardButton("🌫️ Darker Witch-House", callback_data=f"ap:redo_preset:{track_num}:darker"),
+                        InlineKeyboardButton("⚡ Faster Nightride", callback_data=f"ap:redo_preset:{track_num}:faster"),
+                    ],
+                    [
+                        InlineKeyboardButton("🚫 Pure Instrumental", callback_data=f"ap:redo_preset:{track_num}:clean"),
+                        InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel"),
+                    ],
+                ]
+                try:
+                    await query.message.reply_text(
+                        f"🔧 <b>Track {track_num}: {_t_label}</b>\\n"
+                        f"<i>Keep the song &amp; tweak/layer (top rows), or regenerate from scratch (~$3.29):</i>",
                         parse_mode="HTML",
                         reply_markup=InlineKeyboardMarkup(_redo_buttons),
                     )
@@ -425,81 +577,223 @@ PATCH_CODE = '''
                     logger.error("[Telegram] Failed to send redo buttons: %s", _e)
                 return
 
-            # Apply Redo Preset
+            # ── Mode Sub-Menus for remaster / add_instrument / add_sample (1, multi, or all) ──
+            if choice.startswith('songfix_menu:'):
+                _sp = choice.split(':')
+                _tgt = _sp[1] if len(_sp) > 1 else 'all'
+                _fmode = _sp[2] if len(_sp) > 2 else 'remaster'
+                if _tgt == 'none':
+                    await query.answer(text='⚠️ Tap at least 1 track first!', show_alert=True)
+                    return
+                from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+                _tgt_label = "ALL 5 Tracks" if _tgt == "all" else f"Track(s) {_tgt}"
+                await query.answer(text=f"Choose preset for {_tgt_label}")
+                if _fmode == 'remaster':
+                    _kb = [
+                        [
+                            InlineKeyboardButton("🔊 Way More Sub-Bass", callback_data=f"ap:songfix_apply:{_tgt}:remaster:bass"),
+                            InlineKeyboardButton("🔥 Start/Stop Pump", callback_data=f"ap:songfix_apply:{_tgt}:remaster:pump"),
+                        ],
+                        [
+                            InlineKeyboardButton("🌫️ Darker & Warmer", callback_data=f"ap:songfix_apply:{_tgt}:remaster:dark"),
+                            InlineKeyboardButton("🌌 Wider 3D Halo", callback_data=f"ap:songfix_apply:{_tgt}:remaster:wide"),
+                        ],
+                        [
+                            InlineKeyboardButton("✨ Cleaner / Less Mud", callback_data=f"ap:songfix_apply:{_tgt}:remaster:clean"),
+                            InlineKeyboardButton("✏️ Custom Mix Note", callback_data=f"ap:songfix_custom:{_tgt}:remaster"),
+                        ],
+                        [InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel")],
+                    ]
+                    _hdr = f"🎛️ <b>Quick Studio Re-Master ($0.00) — {_tgt_label}</b>\\n<i>Adjusts Calf LV2 plugins, EQ &amp; 808 sidechain on existing stems:</i>"
+                elif _fmode == 'add_instrument':
+                    _kb = [
+                        [
+                            InlineKeyboardButton("🎻 Dark Bowed Cello", callback_data=f"ap:songfix_apply:{_tgt}:add_instrument:cello"),
+                            InlineKeyboardButton("🔔 Cold FM Glass Bells", callback_data=f"ap:songfix_apply:{_tgt}:add_instrument:bells"),
+                        ],
+                        [
+                            InlineKeyboardButton("🎹 Gothic Pipe Organ", callback_data=f"ap:songfix_apply:{_tgt}:add_instrument:organ"),
+                            InlineKeyboardButton("🎸 Industrial Guitar Harm.", callback_data=f"ap:songfix_apply:{_tgt}:add_instrument:guitar"),
+                        ],
+                        [
+                            InlineKeyboardButton("🎺 Muted Low Brass", callback_data=f"ap:songfix_apply:{_tgt}:add_instrument:brass"),
+                            InlineKeyboardButton("✏️ Custom Instrument", callback_data=f"ap:songfix_custom:{_tgt}:add_instrument"),
+                        ],
+                        [InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel")],
+                    ]
+                    _hdr = f"🎻 <b>Add Solo Instrument (~$0.19/track) — {_tgt_label}</b>\\n<i>Key &amp; BPM locked onto your existing songs (section-gated, no vocals):</i>"
+                else:
+                    _kb = [
+                        [
+                            InlineKeyboardButton("⛓️ Chain / Anvil Strike", callback_data=f"ap:songfix_apply:{_tgt}:add_sample:chain"),
+                            InlineKeyboardButton("📡 Submarine Sonar Ping", callback_data=f"ap:songfix_apply:{_tgt}:add_sample:sonar"),
+                        ],
+                        [
+                            InlineKeyboardButton("🛎️ Ritual Iron Bell Toll", callback_data=f"ap:songfix_apply:{_tgt}:add_sample:bell"),
+                            InlineKeyboardButton("⚙️ Hydraulic / Laser Hiss", callback_data=f"ap:songfix_apply:{_tgt}:add_sample:hydraulic"),
+                        ],
+                        [
+                            InlineKeyboardButton("✏️ Custom Sample", callback_data=f"ap:songfix_custom:{_tgt}:add_sample"),
+                            InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel"),
+                        ],
+                    ]
+                    _hdr = f"🪘 <b>Add World Sample (~$0.02/track) — {_tgt_label}</b>\\n<i>Beat-locked across 4-bar turnarounds &amp; breakdowns on existing songs:</i>"
+                try:
+                    await query.edit_message_text(_hdr, parse_mode="HTML", reply_markup=InlineKeyboardMarkup(_kb))
+                except Exception:
+                    try:
+                        await query.message.reply_text(_hdr, parse_mode="HTML", reply_markup=InlineKeyboardMarkup(_kb))
+                    except Exception:
+                        pass
+                return
+
+            # ── Apply Preset for remaster / add_instrument / add_sample ──
+            if choice.startswith('songfix_apply:'):
+                _sp = choice.split(':')
+                _tgt = _sp[1] if len(_sp) > 1 else 'all'
+                _fmode = _sp[2] if len(_sp) > 2 else 'remaster'
+                _code = _sp[3] if len(_sp) > 3 else 'bass'
+                _preset_table = {
+                    ("remaster", "bass"): "Way more sub-bass, heavier 808 low-end weight and punchy analog saturation",
+                    ("remaster", "pump"): "Stronger start/stop rhythmic bounce with deeper 808 sidechain pumping and snappy punch",
+                    ("remaster", "dark"): "Darker, warmer ominous witch-house tone with smoothed top-end highs",
+                    ("remaster", "wide"): "Wider 3D spatial stereo halo around a tight mono 808 sub center",
+                    ("remaster", "clean"): "Cleaner, tighter mix with less reverb mud and sharper lead/808 focus",
+                    ("add_instrument", "cello"): "dark bowed solo cello lament",
+                    ("add_instrument", "bells"): "cold haunting FM glass bell plucks",
+                    ("add_instrument", "organ"): "dark Gothic cathedral pipe organ minor chords",
+                    ("add_instrument", "guitar"): "distorted industrial electric guitar harmonic swells",
+                    ("add_instrument", "brass"): "pitched-down muted dark low brass horn stabs",
+                    ("add_sample", "chain"): "heavy wet rusted iron mooring chain & damped anvil metallic strike",
+                    ("add_sample", "sonar"): "cold deep submarine sonar hull ping with cavernous echo",
+                    ("add_sample", "bell"): "distant ritual iron bell toll in fog",
+                    ("add_sample", "hydraulic"): "low-passed pneumatic hydraulic press clank and subtle laser cutting hiss",
+                }
+                _fb = _preset_table.get((_fmode, _code), _code)
+                _write_song_fix_flag(_fmode, _tgt, _fb)
+                _tgt_label = "ALL 5 Tracks" if _tgt == "all" else f"Track(s) {_tgt}"
+                await query.answer(text=f"✅ Queued {_fmode} for {_tgt_label}!")
+                try:
+                    await query.edit_message_text(
+                        f"🚀 <b>Running <code>{_fmode}</code> on {_tgt_label}</b>\\n"
+                        f"• Direction: <i>{_fb}</i>\\n"
+                        f"<i>Prior master(s) will be archived safely before remastering.</i>",
+                        parse_mode="HTML",
+                        reply_markup=None,
+                    )
+                except Exception:
+                    pass
+                return
+
+            # ── Deterministic Custom Text Prompt (captured directly in _handle_text_message!) ──
+            if choice.startswith('songfix_custom:') or choice.startswith('redo_custom:') or choice == 'reject_custom':
+                if choice == 'reject_custom':
+                    _tgt = 'all'
+                    _fmode = 'remake_album'
+                    _label = 'Full Album Remake (~$16.95 buffered)'
+                    _hint = 'e.g. "Way more 808 sub-bass, catchy start/stop trap vibes, solid nightride feel, slower hypnotic tempo, less trippy"'
+                elif choice.startswith('redo_custom:'):
+                    _tgt = choice.split(':')[-1]
+                    _fmode = 'redo'
+                    _label = f'Full Redo of Track {_tgt}'
+                    _hint = 'e.g. "Heavier gliding 808s, catchier start/stop groove, darker synth hook"'
+                else:
+                    _sp = choice.split(':')
+                    _tgt = _sp[1] if len(_sp) > 1 else 'all'
+                    _fmode = _sp[2] if len(_sp) > 2 else 'redo'
+                    if _tgt == 'none':
+                        await query.answer(text='⚠️ Tap at least 1 track first!', show_alert=True)
+                        return
+                    _tgt_disp = 'ALL 5 Tracks' if _tgt == 'all' else f'Track(s) {_tgt}'
+                    _mode_names = {
+                        'remaster': ('Quick Mix/DSP Fix ($0)', 'e.g. "Way more bass, darker top end, cleaner reverb, harder sidechain pump"'),
+                        'add_instrument': ('Add Extra Instrument (~$0.19/track)', 'e.g. "Dark bowed solo cello in breakdowns" or "haunted acid 303 counter-arp"'),
+                        'add_sample': ('Add Custom Sample (~$0.02/track)', 'e.g. "Distant metallic train brake screech" or "cold cathedral bell toll"'),
+                        'redo': ('Full Track Redo (~$3.29/track)', 'e.g. "Heavier West Coast 808 slides, tighter start/stop trap drops, darker atmosphere"'),
+                    }
+                    _mn, _hint = _mode_names.get(_fmode, ('Song Update', 'Describe what you want changed'))
+                    _label = f'{_mn} — {_tgt_disp}'
+
+                _chat_id = str(query.message.chat_id) if query.message else None
+                if _chat_id:
+                    _set_pending_song_action(_chat_id, _fmode, _tgt, _label)
+                await query.answer(text='💬 Type your instructions in chat now!')
+                try:
+                    await query.edit_message_text(
+                        f"💬 <b>{_label}</b>\\n\\n"
+                        f"Type your instructions directly in this chat and send — it will execute immediately!\\n"
+                        f"<i>{_hint}</i>\\n\\n"
+                        f"<i>(Type <code>cancel</code> to abort without changing anything.)</i>",
+                        parse_mode="HTML",
+                        reply_markup=None,
+                    )
+                except Exception:
+                    try: await query.edit_message_reply_markup(reply_markup=None)
+                    except Exception: pass
+                return
+
+            # Apply Single-Track Redo Preset (authentic Witch-House Bass + West Coast 808)
             if choice.startswith('redo_preset:'):
                 parts = choice.split(':')
                 track_num = parts[1]
                 preset_type = parts[2]
                 preset_map = {
-                    "bass": "Aggressive 808 sub-bass with distorted slides and heavier saturation",
-                    "faster": "Faster tempo, relentless driving groove, sharp high-energy percussion",
-                    "darker": "Darker atmospheric witch house pads, eerie nocturnal textures",
-                    "clean": "Clean minimal instrumental, no vocal chops, focused rhythmic bounce"
+                    "bounce": "Catchy start/stop trap vibes with tight 1-2 beat rhythmic drum pauses & tension/release over lingering reverb tails, massive gliding West Coast 808 sub-bass, structured cohesive composition, not too trippy",
+                    "bass": "Way more bass: dominant chest-rattling California 808 sub-bass slides with deep saturation and coiling Reese undertow",
+                    "faster": "Faster tempo (+8 BPM), relentless driving nightride groove, sharp gated snares and tight rolling percussion",
+                    "darker": "Darker, slower hypnotic witch-house tempo, ominous detuned analog Hoover leads and cavernous synth pads",
+                    "clean": "Clean pure synth-and-bass instrumental, strictly zero vocal elements or chops, focused structured rhythmic bounce",
                 }
-                directive = preset_map.get(preset_type, "Enhanced mix and energy")
-                os.makedirs('/tmp/pipeline_flags', exist_ok=True)
-                with open(f'/tmp/pipeline_flags/songs_redo_{track_num}', 'w') as f:
-                    f.write(directive)
+                directive = preset_map.get(preset_type, "Enhanced VØIDRIDE Witch-House Bass mix and cohesive energy")
+                _write_song_fix_flag("redo", track_num, directive)
                 await query.answer(text=f'🔄 Redoing Track {track_num} ({preset_type})...')
                 try:
-                    await query.edit_message_text(text=f"🔄 <b>Redoing Track {track_num}</b>\\nDirective: <i>{directive}</i>", parse_mode="HTML", reply_markup=None)
+                    await query.edit_message_text(
+                        f"🔄 <b>Redoing Track {track_num}</b>\\n• Directive: <i>{directive}</i>\\n<i>Prior master archived safely before replacing.</i>",
+                        parse_mode="HTML",
+                        reply_markup=None,
+                    )
                 except Exception:
                     try: await query.edit_message_reply_markup(reply_markup=None)
                     except Exception: pass
-                return
-
-            if choice.startswith('redo_custom:'):
-                track_num = choice.split(':')[-1]
-                await query.answer(text="💬 Tell agent your custom direction...")
-                try:
-                    await query.edit_message_text(text=f"💬 <b>Custom Redo for Track {track_num}</b>\\nType your instructions in the chat, and the agent will remake the track.", parse_mode="HTML", reply_markup=None)
-                except Exception:
-                    try: await query.edit_message_reply_markup(reply_markup=None)
-                    except Exception: pass
-                from gateway.session import SessionSource
-                from gateway.platforms.base import MessageEvent, MessageType
-                from datetime import datetime as _dt
-                _chat_id = str(query.message.chat_id) if query.message else None
-                _user_id = str(query.from_user.id) if query.from_user else None
-                _user_name = getattr(query.from_user, "first_name", "User")
-                if _chat_id:
-                    _source = SessionSource(platform=self.platform, chat_id=_chat_id, chat_type="dm", user_id=_user_id, user_name=_user_name)
-                    _event = MessageEvent(text=f'The user wants to redo Track {track_num}. Ask them what they want changed, then write their feedback to /tmp/pipeline_flags/songs_redo_{track_num}')
-                    _event.message_type = MessageType.TEXT
-                    _event.source = _source
-                    _event.internal = False
-                    _event.timestamp = _dt.now()
-                    import asyncio
-                    asyncio.create_task(self.handle_message(_event))
                 return
 
             if choice == 'redo_cancel':
-                await query.answer(text="↩️ Redo cancelled")
                 try:
-                    await query.edit_message_text(text="↩️ <i>Track redo cancelled.</i>", parse_mode="HTML", reply_markup=None)
+                    if os.path.exists('/tmp/pending_song_action.json'):
+                        os.remove('/tmp/pending_song_action.json')
+                except Exception:
+                    pass
+                await query.answer(text="↩️ Cancelled")
+                try:
+                    await query.edit_message_text(text="↩️ <i>Song update cancelled. Keeping current masters.</i>", parse_mode="HTML", reply_markup=None)
                 except Exception:
                     try: await query.edit_message_reply_markup(reply_markup=None)
                     except Exception: pass
                 return
 
-            # Interactive Reject: preset directions
+            # Interactive Remake Entire Album: authentic VØIDRIDE preset directions (archives Take 1 safely!)
             if choice == 'songs:reject':
-                await query.answer(text='❌ Select new direction for album')
+                await query.answer(text='🔁 Select direction for album remake')
                 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
                 _reject_buttons = [
                     [
-                        InlineKeyboardButton("🌑 Darker / Witch House", callback_data="ap:reject_preset:dark"),
-                        InlineKeyboardButton("🏎️ Faster Drift Phonk", callback_data="ap:reject_preset:phonk")
+                        InlineKeyboardButton("🔥 Start/Stop Trap + Heavy 808", callback_data="ap:reject_preset:bounce"),
                     ],
                     [
-                        InlineKeyboardButton("📻 Cosmic Industrial Trap", callback_data="ap:reject_preset:industrial"),
-                        InlineKeyboardButton("✏️ Custom Direction", callback_data="ap:reject_custom")
+                        InlineKeyboardButton("🌑 Darker / Slower Witch-House", callback_data="ap:reject_preset:dark"),
+                        InlineKeyboardButton("⚡ Faster Nightride", callback_data="ap:reject_preset:faster"),
                     ],
-                    [InlineKeyboardButton("↩️ Cancel", callback_data="ap:reject_cancel")]
+                    [
+                        InlineKeyboardButton("🏭 Heavy Industrial Bass", callback_data="ap:reject_preset:industrial"),
+                        InlineKeyboardButton("✏️ Custom Direction", callback_data="ap:reject_custom"),
+                    ],
+                    [InlineKeyboardButton("↩️ Cancel", callback_data="ap:reject_cancel")],
                 ]
                 try:
                     await query.message.reply_text(
-                        "❌ <b>Select a new sonic direction for the album remake:</b>",
+                        "🔁 <b>Remake Entire Album</b> <i>(~$16.95 buffered · archives current 5 masters safely first)</i>\\n"
+                        "Choose a new cohesive sonic direction, or tap <b>✏️ Custom Direction</b> to type your own:",
                         parse_mode="HTML",
                         reply_markup=InlineKeyboardMarkup(_reject_buttons),
                     )
@@ -510,50 +804,34 @@ PATCH_CODE = '''
             if choice.startswith('reject_preset:'):
                 preset_type = choice.split(':')[-1]
                 reject_map = {
-                    "dark": "Darker, heavier 808 sub-bass, slower hypnotic witch house tempo and ominous pads",
-                    "phonk": "High-velocity aggressive drift phonk with piercing cowbells and Memphis vocal chops",
-                    "industrial": "Weightless cosmic industrial trap with metallic reverb and glitch textures"
+                    "bounce": "Way more bass (deeper, dominant West Coast 808 sub-bass), catchy start/stop trap vibes with dynamic rhythmic pauses & tension/release, solid nightride feel throughout, every track a structured intentional cohesive composition — NOT too trippy or weird",
+                    "dark": "Darker, heavier 808 sub-bass, slower hypnotic witch-house tempo, coiling Reese bass, and ominous detuned analog pads (pure instrumental, cohesive compositions)",
+                    "faster": "Faster relentless nightride momentum, heavy gliding West Coast 808 sub-bass, sharp gated ritual snares, crisp rolling hi-hats, and cohesive dark synth leads (strictly instrumental)",
+                    "industrial": "Heavy industrial witch-house bass with distorted metallic textures, massive sub-bass pressure, cavernous gated snares, and structured driving nightride energy",
                 }
-                directive = reject_map.get(preset_type, "New stylistic direction")
-                os.makedirs('/tmp/pipeline_flags', exist_ok=True)
-                with open('/tmp/pipeline_flags/songs_rejected', 'w') as f:
-                    f.write(directive)
-                await query.answer(text=f'❌ Remaking album ({preset_type})...')
+                directive = reject_map.get(preset_type, "Fresh cohesive VØIDRIDE Witch-House Bass take with heavier 808 sub-bass")
+                _write_song_fix_flag("remake_album", "all", directive)
+                await query.answer(text=f'🔁 Remaking album ({preset_type})...')
                 try:
-                    await query.edit_message_text(text=f"❌ <b>Album Remake Scheduled</b>\\nNew Direction: <i>{directive}</i>", parse_mode="HTML", reply_markup=None)
+                    await query.edit_message_text(
+                        f"🔁 <b>Full Album Remake Started</b>\\n• New Direction: <i>{directive}</i>\\n<i>Current 5 masters are being archived safely before Phase 1 regenerates fresh tracks.</i>",
+                        parse_mode="HTML",
+                        reply_markup=None,
+                    )
                 except Exception:
                     try: await query.edit_message_reply_markup(reply_markup=None)
                     except Exception: pass
-                return
-
-            if choice == 'reject_custom':
-                await query.answer(text="💬 Tell agent your new album direction...")
-                try:
-                    await query.edit_message_text(text="💬 <b>Custom Album Remake</b>\\nType your instructions in the chat, and the agent will regenerate the album.", parse_mode="HTML", reply_markup=None)
-                except Exception:
-                    try: await query.edit_message_reply_markup(reply_markup=None)
-                    except Exception: pass
-                from gateway.session import SessionSource
-                from gateway.platforms.base import MessageEvent, MessageType
-                from datetime import datetime as _dt
-                _chat_id = str(query.message.chat_id) if query.message else None
-                _user_id = str(query.from_user.id) if query.from_user else None
-                _user_name = getattr(query.from_user, "first_name", "User")
-                if _chat_id:
-                    _source = SessionSource(platform=self.platform, chat_id=_chat_id, chat_type="dm", user_id=_user_id, user_name=_user_name)
-                    _event = MessageEvent(text='The user rejected the album. Ask them what direction they want instead, then write their response to /tmp/pipeline_flags/songs_rejected')
-                    _event.message_type = MessageType.TEXT
-                    _event.source = _source
-                    _event.internal = False
-                    _event.timestamp = _dt.now()
-                    import asyncio
-                    asyncio.create_task(self.handle_message(_event))
                 return
 
             if choice == 'reject_cancel':
-                await query.answer(text="↩️ Reject cancelled")
                 try:
-                    await query.edit_message_text(text="↩️ <i>Remake cancelled. Keeping current tracks.</i>", parse_mode="HTML", reply_markup=None)
+                    if os.path.exists('/tmp/pending_song_action.json'):
+                        os.remove('/tmp/pending_song_action.json')
+                except Exception:
+                    pass
+                await query.answer(text="↩️ Remake cancelled")
+                try:
+                    await query.edit_message_text(text="↩️ <i>Album remake cancelled. Keeping current tracks.</i>", parse_mode="HTML", reply_markup=None)
                 except Exception:
                     try: await query.edit_message_reply_markup(reply_markup=None)
                     except Exception: pass
@@ -1365,8 +1643,56 @@ PATCH_CODE = '''
 
 '''
 
+TEXT_PATCH_MARKER = "# --- Pending song/album action text capture ---"
+TEXT_PATCH_END = "# --- End pending song/album action text capture ---"
+
+TEXT_PATCH_CODE = '''        # --- Pending song/album action text capture ---
+        _psa_path = "/tmp/pending_song_action.json"
+        if os.path.exists(_psa_path):
+            try:
+                import json as _pj, time as _pt, html as _ph, subprocess as _psub
+                with open(_psa_path, "r", encoding="utf-8") as _pf:
+                    _psa = _pj.load(_pf)
+                if _pt.time() > float(_psa.get("expires_at", 0) or 0):
+                    os.remove(_psa_path)
+                elif str(_psa.get("chat_id", "")) == str(msg.chat_id):
+                    _raw_txt = (msg.text or "").strip()
+                    if _raw_txt and not _raw_txt.startswith("/"):
+                        os.remove(_psa_path)
+                        if _raw_txt.lower() in ("cancel", "nevermind", "never mind", "abort", "stop", "back"):
+                            await msg.reply_text("↩️ <i>Song update cancelled. Keeping current masters.</i>", parse_mode="HTML")
+                            return
+                        os.makedirs("/tmp/pipeline_flags", exist_ok=True)
+                        _fix_payload = {
+                            "mode": str(_psa.get("mode", "redo")),
+                            "targets": _psa.get("targets", "all"),
+                            "feedback": _raw_txt,
+                            "placement": str(_psa.get("placement", "")),
+                        }
+                        with open("/tmp/pipeline_flags/songs_fix", "w", encoding="utf-8") as _ff:
+                            _pj.dump(_fix_payload, _ff, indent=2)
+                        try:
+                            _chk = _psub.run(["pgrep", "-f", "album_pipeline.py"], capture_output=True)
+                            if _chk.returncode != 0 and os.path.exists("/opt/data/music/pipeline_state.json"):
+                                _rcmd = "nohup /opt/hermes/.venv/bin/python3 -B /opt/data/scripts/album_pipeline.py --resume >> /opt/data/logs/pipeline.log 2>&1 &"
+                                _psub.Popen(_rcmd, shell=True, env={**dict(os.environ)})
+                        except Exception:
+                            pass
+                        await msg.reply_text(
+                            f"✅ <b>Got it! Starting {_ph.escape(str(_psa.get('label', _fix_payload['mode'])))}</b>\\n"
+                            f"• Instructions: <i>{_ph.escape(_raw_txt[:400])}</i>\\n"
+                            f"<i>Prior master(s) are safely archived before updating.</i>",
+                            parse_mode="HTML",
+                        )
+                        return
+            except Exception as _pe:
+                logger.warning("[Telegram] pending_song_action capture warning: %s", _pe)
+        # --- End pending song/album action text capture ---
+'''
+
+
 def patch():
-    """Apply the ap: and sp2: callback handler patch to telegram.py."""
+    """Apply the ap:/sp2: callback handler & pending song action text capture patches to telegram.py."""
     if not os.path.exists(GATEWAY_FILE):
         print(f"[patch] {GATEWAY_FILE} not found, skipping")
         return False
@@ -1374,7 +1700,7 @@ def patch():
     with open(GATEWAY_FILE, "r") as f:
         content = f.read()
 
-    # Remove old patch if present, then re-apply
+    # Remove old callback patch if present, then re-apply
     if PATCH_MARKER in content:
         start = content.find(PATCH_MARKER) - len("        ")
         end_marker = "        # --- Update prompt callbacks ---"
@@ -1383,19 +1709,34 @@ def patch():
             content = content[:start] + content[end:]
         print("[patch] Removed old ap: handler, re-applying...")
 
-    # Find the injection point
+    # Find the callback injection point
     target = "        # --- Update prompt callbacks ---"
     if target not in content:
         print(f"[patch] Could not find injection point: {target!r}")
         return False
 
-    # Inject our patch right before the update prompt callbacks
+    # Inject callback patch right before the update prompt callbacks
     new_content = content.replace(target, PATCH_CODE + "\n" + target, 1)
+
+    # Remove old text capture patch if present, then re-apply inside _handle_text_message
+    if TEXT_PATCH_MARKER in new_content and TEXT_PATCH_END in new_content:
+        t_start = new_content.find(TEXT_PATCH_MARKER) - len("        ")
+        t_end = new_content.find(TEXT_PATCH_END, t_start) + len(TEXT_PATCH_END)
+        if t_end < len(new_content) and new_content[t_end] == "\n":
+            t_end += 1
+        new_content = new_content[:t_start] + new_content[t_end:]
+
+    text_target = "        event = self._build_message_event(msg, MessageType.TEXT, update_id=update.update_id)"
+    if text_target in new_content:
+        new_content = new_content.replace(text_target, TEXT_PATCH_CODE + text_target, 1)
+        print("[patch] Applied deterministic pending_song_action text reply capture in _handle_text_message.")
+    else:
+        print("[patch] Warning: _handle_text_message injection anchor not found; callback patch still applied.")
 
     with open(GATEWAY_FILE, "w") as f:
         f.write(new_content)
 
-    print(f"[patch] Successfully patched {GATEWAY_FILE} with ap: and sp2: handlers (0-index fixed, redo presets, and rollback support).")
+    print(f"[patch] Successfully patched {GATEWAY_FILE} with ap:/sp2: handlers, multi-track picker, album update menus & text reply capture.")
     return True
 
 

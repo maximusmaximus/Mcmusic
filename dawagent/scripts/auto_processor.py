@@ -84,12 +84,62 @@ def probe_lv2_support(force_refresh=False):
     return _LV2_SUPPORTED_CACHE
 
 
-def build_stem_daw_chain(stem_name, bpm=134, use_lv2=False):
+def parse_mix_tweaks_from_feedback(feedback):
+    """Map plain-English remix/mastering feedback into bounded DSP/Calf LV2 tweak parameters."""
+    fb = str(feedback or "").lower()
+    if not fb.strip():
+        return {}
+    tweaks = {}
+    if any(k in fb for k in ("way more bass", "massive bass", "heavy bass", "heavier 808", "more bass", "sub-bass", "sub bass", "boost bass", "deeper 808", "harder 808")):
+        tweaks["sub_boost_db"] = 3.2 if any(k in fb for k in ("way more", "massive", "extreme")) else 2.2
+        tweaks["punch_drive"] = 1.65
+    elif any(k in fb for k in ("less bass", "reduce bass", "lighter bass", "tame sub")):
+        tweaks["sub_boost_db"] = -1.8
+
+    if any(k in fb for k in ("darker", "dark", "warmer", "warm", "witch", "ominous", "muffled", "less bright", "less harsh")):
+        tweaks["dark_lpf_hz"] = 8600
+        tweaks["air_boost_db"] = -0.8
+    elif any(k in fb for k in ("brighter", "crisper", "more air", "sparkle", "sharper")):
+        tweaks["air_boost_db"] = 2.1
+
+    if any(k in fb for k in ("wider", "wide", "spatial", "huge stereo", "3d", "spacious")):
+        tweaks["stereo_width"] = 1.26
+    elif any(k in fb for k in ("tighter stereo", "narrower", "mono focus", "focused center")):
+        tweaks["stereo_width"] = 0.96
+
+    if any(k in fb for k in ("start/stop", "start and stop", "bounce", "pump", "duck", "dropout", "catchy", "groove", "punch", "snappy")):
+        tweaks["sc_mix"] = 0.76
+        tweaks["punch_drive"] = max(float(tweaks.get("punch_drive", 1.30)), 1.55)
+
+    if any(k in fb for k in ("cleaner", "less mud", "less reverb", "minimal", "dry", "focused", "less trippy", "not too trippy")):
+        tweaks["bed_gain"] = 0.78
+    elif any(k in fb for k in ("more atmosphere", "lush", "more pads", "bigger pads", "heavier pads")):
+        tweaks["bed_gain"] = 1.22
+
+    if any(k in fb for k in ("louder instrument", "more cello", "more guitar", "more bell", "more organ", "more synth", "bring up instrument", "boost instrument")):
+        tweaks["extra_inst_gain"] = 1.35
+    elif any(k in fb for k in ("quieter instrument", "lower instrument", "tuck instrument")):
+        tweaks["extra_inst_gain"] = 0.72
+
+    if any(k in fb for k in ("louder sample", "more sample", "boost sample")):
+        tweaks["custom_sample_gain"] = 1.35
+    elif any(k in fb for k in ("quieter sample", "lower sample")):
+        tweaks["custom_sample_gain"] = 0.72
+
+    if not tweaks:
+        # Gentle studio polish fallback when custom prose didn't match a keyword
+        tweaks["sub_boost_db"] = 1.4
+        tweaks["punch_drive"] = 1.45
+    return tweaks
+
+
+def build_stem_daw_chain(stem_name, bpm=134, use_lv2=False, mix_tweaks=None):
     """Build a composition-enhancing per-stem DAW DSP chain tailored to each stem role.
     Uses real Calf LV2 studio plugins inside dawagent-sp2 (analog tape saturation, harmonic exciter,
     BPM-locked VintageDelay tape dub, MultiChorus, BassEnhancer, Hall Reverb) with graceful native FFmpeg fallback.
     """
     sname = str(stem_name or "").lower()
+    tw = mix_tweaks if isinstance(mix_tweaks, dict) else {}
     try:
         bpm_val = max(75.0, min(185.0, float(bpm or 134)))
     except Exception:
@@ -138,12 +188,18 @@ def build_stem_daw_chain(stem_name, bpm=134, use_lv2=False):
         return "highpass=f=110,lowpass=f=6800"
 
     if any(k in sname for k in ("main", "bass", "drum")):
+        sub_boost = max(-3.0, min(4.5, float(tw.get("sub_boost_db", 0.0) or 0.0)))
+        punch_drv = max(1.0, min(2.2, float(tw.get("punch_drive", 1.30) or 1.30)))
         if use_lv2:
+            bass_amt = round(max(0.15, min(0.85, 0.32 + (sub_boost * 0.10))), 2)
+            bass_drv = round(max(1.2, min(4.5, 2.0 + (sub_boost * 0.45))), 2)
+            sat_mix = round(max(0.14, min(0.42, 0.20 + max(0.0, punch_drv - 1.30) * 0.22)), 2)
             return ",".join([
-                _lv2_filter("calf_bass_enhancer", {"amount": 0.32, "drive": 2.0, "freq": 95, "floor_active": 1, "floor": 30}),
-                _lv2_filter("calf_saturator", {"drive": 1.30, "blend": 0.0, "mix": 0.20}),
+                _lv2_filter("calf_bass_enhancer", {"amount": bass_amt, "drive": bass_drv, "freq": 95, "floor_active": 1, "floor": 30}),
+                _lv2_filter("calf_saturator", {"drive": round(punch_drv, 2), "blend": 0.0, "mix": sat_mix}),
             ])
-        return "equalizer=f=52:t=q:w=1.1:g=0.6"
+        eq_g = round(0.6 + sub_boost * 0.65, 2)
+        return f"equalizer=f=52:t=q:w=1.1:g={eq_g}"
 
     return ""
 
@@ -257,6 +313,12 @@ def build_premix_from_stems(stems, manifest, premix_out, use_sidechain=True, use
         use_lv2 = probe_lv2_support()
 
     bpm_val = manifest.get("bpm", 134)
+    tw = manifest.get("mix_tweaks") if isinstance(manifest.get("mix_tweaks"), dict) else {}
+    bed_gain = max(0.55, min(1.45, float(tw.get("bed_gain", 1.0) or 1.0)))
+    extra_inst_gain = max(0.45, min(1.65, float(tw.get("extra_inst_gain", 1.0) or 1.0)))
+    custom_samp_gain = max(0.45, min(1.65, float(tw.get("custom_sample_gain", 1.0) or 1.0)))
+    sc_mix = max(0.30, min(0.85, float(tw.get("sc_mix", 0.56) or 0.56)))
+
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]
     for stem in stems:
         cmd.extend(["-i", str(stem)])
@@ -269,7 +331,13 @@ def build_premix_from_stems(stems, manifest, premix_out, use_sidechain=True, use
     for i, stem in enumerate(stems):
         vol = get_stem_volume(stem, manifest)
         sname = stem.stem.lower()
-        stem_chain = build_stem_daw_chain(sname, bpm=bpm_val, use_lv2=use_lv2)
+        if "extra_instrument" in sname:
+            vol = round(vol * extra_inst_gain, 3)
+        elif "custom_sample" in sname:
+            vol = round(vol * custom_samp_gain, 3)
+        elif any(k in sname for k in ("texture", "atmosphere", "spatial", "b_section", "ear_candy")):
+            vol = round(vol * bed_gain, 3)
+        stem_chain = build_stem_daw_chain(sname, bpm=bpm_val, use_lv2=use_lv2, mix_tweaks=tw)
         if stem_chain:
             filters.append(f"[{i}:a]volume={vol},{stem_chain}[s{i}]")
         else:
@@ -297,7 +365,7 @@ def build_premix_from_stems(stems, manifest, premix_out, use_sidechain=True, use
 
         filters.append("[core_bus]asplit=2[core_main][sc_raw]")
         filters.append("[sc_raw]lowpass=f=115,highpass=f=32[sc_key]")
-        filters.append("[bed_bus][sc_key]sidechaincompress=threshold=0.055:ratio=2.8:attack=6:release=160:detection=peak:mix=0.56[bed_ducked]")
+        filters.append(f"[bed_bus][sc_key]sidechaincompress=threshold=0.055:ratio=2.8:attack=6:release=160:detection=peak:mix={sc_mix:.2f}[bed_ducked]")
         filters.append("[core_main][bed_ducked]amix=inputs=2:duration=longest:normalize=0:weights=1.0 1.0[out]")
     else:
         mix_inputs = "".join(f"[s{i}]" for i in range(n))
@@ -337,9 +405,16 @@ def master_two_pass(input_wav, manifest, flac_output):
     lra = float(mastering.get("lra", DEFAULT_LRA))
 
     plan_text = json.dumps(manifest.get("processing_plan", {})).lower()
+    tw = manifest.get("mix_tweaks") if isinstance(manifest.get("mix_tweaks"), dict) else {}
     sub_gain = 1.5 if ("sub" in plan_text or "808" in plan_text or lufs >= -12.0) else 1.2
     air_gain = 1.1 if ("air" in plan_text or "spatial" in plan_text or "shimmer" in plan_text) else 0.9
     side_w = 1.12 if ("stereo" in plan_text or "wide" in plan_text or "haas" in plan_text) else 1.08
+    if "sub_boost_db" in tw:
+        sub_gain = round(max(-2.0, min(5.5, sub_gain + float(tw["sub_boost_db"]))), 2)
+    if "air_boost_db" in tw:
+        air_gain = round(max(-2.5, min(3.8, air_gain + float(tw["air_boost_db"]))), 2)
+    if "stereo_width" in tw:
+        side_w = round(max(0.85, min(1.38, float(tw["stereo_width"]))), 2)
 
     # Tone & spatial sculpt BEFORE loudness normalization (NO heavy compressor — preserves 808 sub, crest factor & inter-stem level space!)
     pre_stages = [
@@ -350,6 +425,9 @@ def master_two_pass(input_wav, manifest, flac_output):
         f"equalizer=f=10500:t=h:w=0.7:g={air_gain}",
         f"stereotools=mlev=1.0:slev={side_w}",
     ]
+    if tw.get("dark_lpf_hz"):
+        lpf_hz = max(4800, min(16000, int(float(tw["dark_lpf_hz"]))))
+        pre_stages.append(f"lowpass=f={lpf_hz}:p=1")
     pre_chain = ",".join(pre_stages)
 
     # Compute natural raised-cosine S-curve fade-out window (applied AFTER alimiter so ending decays cleanly to -inf dB!)

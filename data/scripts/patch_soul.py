@@ -65,6 +65,16 @@ EXTRA_RULES = r"""7. **NEVER rename file extensions for Telegram** (.m3u8, .flac
     - **Fit-As-Needed Cohesive Layers & Telegram Preview**: `catalog_research.py` (`recommend_world_instrumentation_and_samples`), `propose_albums.py` (`signature_instruments` / `signature_samples`, rendered on Telegram proposal & mode cards with `🎻` / `🪘`), `produce-album.py` (`plan_album_showrunner` + Showrunner-aware per-track credit estimates), and `master-producer.py` (`creative_director`) selectively add optional solo `extra_instrument` stems and world-matched `custom_sample` one-shots ONLY when warranted by the album or song prompt — locked to the album's key/BPM, scrubbed of vocal bleed, and placed in optimal contrasting sections (`breakdown_drop2`, `verse_outro`, `build_drop2`, `call_response`, `turnarounds`) so Drop 1 stays uncluttered and tracks feel deeply cohesive.
     - **Governed Venice Audio Models**: `model_registry.json` routes `music.extra_instrument` to `stable-audio-25` -> `sonilo-v1-1-music` -> `lyria-3-pro`, and `music.custom_sample` to `elevenlabs-sound-effects-v2` -> `sonilo-v1-1-sound-effects` -> `mmaudio-v2-text-to-audio`.
     - **Native Studio LV2 DAW Enhancement (`dawagent-sp2`)**: `auto_processor.py` detects native Calf LV2 plugin support (`probe_lv2_support`) and processes discrete stems (`01_main` through `07_extra_instrument` & `08_custom_sample`) through tailored studio LV2 chains (`Calf BassEnhancer`, `Calf Saturator`, `Calf Exciter`, BPM-locked `Calf VintageDelay`, `Calf MultiChorus`, `Calf Reverb`) before 808-pocket sidechain glue and transparent 2-pass `-11.5 LUFS` / `-1.0 dBTP` / `LRA 11.0` mastering with natural 8-bar S-curve fade-outs.
+29. **UNIFIED SONG FIX, ADDITIVE LAYERING & FULL ALBUM REMAKE WORKFLOW (`--fix-songs`)**:
+    - **NEVER Kill Active Pipeline to Fix/Redo Songs**: Whenever the user asks in Telegram chat (without tapping a button) to tweak, boost bass, add an instrument/sample, redo 1 or multiple tracks, or remake the entire album, ALWAYS call the unified safe CLI:
+      `/opt/hermes/.venv/bin/python3 /opt/data/scripts/album_pipeline.py --fix-songs <album|all|1|2,4> --fix-mode <remaster|add_instrument|add_sample|redo|remake_album> --fix-feedback "<user direction>" [--fix-placement <breakdown_drop2|turnarounds|...>]`
+    - **Choose the Cheapest Mode That Fits User Intent**:
+      - `remaster` (`$0.00`): EQ/mix/bass boost, darker warmth, wider stereo, cleaner reverb, stronger start/stop sidechain pump via DAWAGENT Calf LV2 `mix_tweaks` on existing stems.
+      - `add_instrument` (`~$0.19/track`): Add a solo key/BPM-locked instrument (`07_extra_instrument.wav`) onto 1, selected, or ALL existing songs without regenerating them (`master-producer.py --augment-session`).
+      - `add_sample` (`~$0.02/track`): Add a beat-locked world sample (`08_custom_sample.wav`) across turnarounds/breakdowns on 1, selected, or ALL existing songs.
+      - `redo` (`~$3.29/track`): Full regeneration of 1 or multiple specific tracks (e.g. `--fix-songs 2,4 --fix-mode redo`), preserving Witch-House Bass DNA & `<= 1` vocal cap.
+      - `remake_album` (`~$16.95` buffered): Full cohesive 5-track remake with new `[USER REVISION]` direction. Safely archives prior masters into `/opt/data/music/archive/<album_slug>/take_<ts>_album_remake/` and clears active DAW/export directories so Phase 1 actually regenerates fresh tracks (never skips!).
+    - **Buttons & Direct Text Replies**: Phase 3 review offers `🎛️ Update All Songs`, `🎯 Pick Multiple Tracks`, compact titled `🔧 N. TRACK` menus, and `🔁 Remake Entire Album`. Custom button replies are captured deterministically via `/tmp/pending_song_action.json` inside `telegram.py`.
 """
 
 FILE_DELIVERY_BLOCK = """
@@ -112,6 +122,7 @@ if (
     or "WITCH-HOUSE BASS ANCHOR" not in content
     or "ADAPTIVE EXTRA INSTRUMENTS" not in content
     or "$16.95" not in content
+    or "UNIFIED SONG FIX" not in content
 ):
     if "7. **NEVER rename file extensions" in content:
         start_r = content.find("7. **NEVER rename file extensions")

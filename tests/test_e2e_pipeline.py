@@ -990,6 +990,94 @@ class TestHermeticE2EPipeline(unittest.TestCase):
                     os.environ[k] = v
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_08_song_fix_archive_clear_and_gateway_patch_e2e(self):
+        """E2E: Full album remake safely archives & clears stale masters (never skips Phase 1), --fix-songs signals live pipeline safely, and patch_gateway produces valid Python."""
+        import ast
+        tmp = Path(tempfile.mkdtemp(prefix="e2e_songfix_"))
+        try:
+            pipe = _load_module("album_pipeline_songfix_e2e", SCRIPTS_DIR / "album_pipeline.py")
+            daw_exp = tmp / "daw_exports"
+            daw_sess = tmp / "daw_sessions"
+            mus_exp = tmp / "music_exports"
+            arch_dir = tmp / "archive"
+            comp_file = tmp / "completed_tracks.json"
+            comp_file.write_text('{"completed": [1,2,3,4,5]}', encoding="utf-8")
+
+            # Seed stale Take 1 masters for graphite-spine
+            slugs = ["graphite-spine-carbon_lattice", "graphite-spine-molecular_chain"]
+            for s in slugs:
+                (daw_exp / s).mkdir(parents=True)
+                (daw_exp / s / f"{s}_MASTER.flac").write_bytes(b"FLAC_FAKE" * 2000)
+                (daw_exp / s / "handoff.json").write_text('{"stems": []}', encoding="utf-8")
+                (daw_sess / s).mkdir(parents=True)
+                (daw_sess / s / "handoff.json").write_text('{"stems": []}', encoding="utf-8")
+                (mus_exp / s).mkdir(parents=True)
+                (mus_exp / s / f"{s}_MASTER.flac").write_bytes(b"FLAC_FAKE" * 2000)
+            (mus_exp / "graphite-spine").mkdir(parents=True)
+            (mus_exp / "graphite-spine" / "01_CARBON_LATTICE_MASTER.flac").write_bytes(b"FLAC_FAKE" * 2000)
+
+            res = pipe._archive_and_clear_album_tracks(
+                "graphite-spine",
+                session_slugs=None,
+                reason="album_remake",
+                daw_exports_base=str(daw_exp),
+                daw_sessions_base=str(daw_sess),
+                music_exports_base=str(mus_exp),
+                archive_base=str(arch_dir),
+                completed_tracks_file=str(comp_file),
+            )
+            self.assertTrue(res["archive_dir"] and os.path.isdir(res["archive_dir"]))
+            self.assertGreaterEqual(res["archived_count"], 5)
+            # Active dirs must be gone so Phase 1 never falsely skips!
+            for s in slugs:
+                self.assertFalse((daw_exp / s).exists())
+                self.assertFalse((daw_sess / s).exists())
+                self.assertFalse((mus_exp / s).exists())
+            self.assertFalse((mus_exp / "graphite-spine").exists())
+            self.assertFalse(comp_file.exists())
+
+            # Safe active-pipeline --fix-songs signaling writes JSON flag without killing PID
+            flags_dir = tmp / "flags"
+            old_flags = pipe.FLAGS_DIR
+            old_chk = pipe._is_pipeline_lock_active
+            try:
+                pipe.FLAGS_DIR = str(flags_dir)
+                pipe._is_pipeline_lock_active = lambda: (True, 88888)
+                rc = pipe.run_fix_songs_cli(None, "all", fix_mode="add_instrument", feedback="dark bowed solo cello", placement="breakdown_drop2")
+                self.assertEqual(rc, 0)
+                sig = json.loads((flags_dir / "songs_fix").read_text(encoding="utf-8"))
+                self.assertEqual(sig["mode"], "add_instrument")
+                self.assertEqual(sig["targets"], "all")
+                self.assertEqual(sig["feedback"], "dark bowed solo cello")
+                self.assertEqual(sig["placement"], "breakdown_drop2")
+            finally:
+                pipe.FLAGS_DIR = old_flags
+                pipe._is_pipeline_lock_active = old_chk
+
+            # patch_gateway.py injects valid, AST-compilable Python into both callback & text handlers (idempotently!)
+            mock_tg = tmp / "telegram.py"
+            mock_tg.write_text(
+                "import os, logging\nlogger = logging.getLogger(__name__)\n"
+                "class MockTG:\n"
+                "    async def _cb(self, query, data):\n"
+                "        # --- Update prompt callbacks ---\n"
+                "        return\n"
+                "    async def _handle_text_message(self, update, context, msg):\n"
+                "        event = self._build_message_event(msg, MessageType.TEXT, update_id=update.update_id)\n"
+                "        return event\n",
+                encoding="utf-8",
+            )
+            gw_mod = _load_module("patch_gateway_e2e", SCRIPTS_DIR / "patch_gateway.py")
+            gw_mod.GATEWAY_FILE = str(mock_tg)
+            self.assertTrue(gw_mod.patch())
+            self.assertTrue(gw_mod.patch(), "patch_gateway.patch() must be cleanly idempotent")
+            patched_src = mock_tg.read_text(encoding="utf-8")
+            ast.parse(patched_src)
+            self.assertEqual(patched_src.count(gw_mod.PATCH_MARKER), 1)
+            self.assertEqual(patched_src.count(gw_mod.TEXT_PATCH_MARKER), 1)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main()

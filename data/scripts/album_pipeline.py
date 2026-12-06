@@ -1056,7 +1056,23 @@ def discover_existing_album_production(proposal):
                 title = track_slug.replace("_", " ").upper()
                 processed_at = rcpt_data.get("processed_at", "")
                 mtime = os.path.getmtime(flac)
-                bpm = rcpt_data.get("summary", {}).get("bpm") or proposal.get("bpm", 130)
+                bpm = rcpt_data.get("summary", {}).get("bpm") or rcpt_data.get("bpm") or proposal.get("bpm", 130)
+                rec_key = rcpt_data.get("key") or proposal.get("key", "Cm")
+                rec_prod_dir = ""
+                hoff_path = os.path.join(d, "handoff.json")
+                if os.path.exists(hoff_path):
+                    try:
+                        with open(hoff_path, "r", encoding="utf-8") as hf:
+                            hdata = json.load(hf)
+                        for st_item in hdata.get("stems") or []:
+                            orig = str(st_item.get("original") or "")
+                            if "/daw_stems/" in orig.replace("\\", "/"):
+                                cand_pd = os.path.dirname(os.path.dirname(orig))
+                                if os.path.isdir(cand_pd):
+                                    rec_prod_dir = cand_pd
+                                    break
+                    except Exception:
+                        pass
 
                 found_sessions[bname] = {
                     "session": bname,
@@ -1065,8 +1081,9 @@ def discover_existing_album_production(proposal):
                     "mp3_path": mp3 if os.path.exists(mp3) else "",
                     "master_path": flac,
                     "master_mp3": mp3 if os.path.exists(mp3) else "",
+                    "production_dir": rec_prod_dir,
                     "bpm": bpm,
-                    "key": proposal.get("key", "Cm"),
+                    "key": rec_key,
                     "genre": subgenre,
                     "dawagent_mastered": True,
                     "processed_at": processed_at,
@@ -1247,22 +1264,25 @@ def send_pipeline_error_card(album_name, phase_num, phase_name, diag, track_num=
 
 
 # ── Phase 1: Music Production (Granular Checkpoint & Resuming) ─────────
-def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode="full", duration=260, dashboard=None, state=None):
+def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode="full", duration=260, dashboard=None, state=None, force_fresh=False):
     album_name = proposal.get('album', 'Unknown Album')
     subgenre = proposal.get('subgenre', 'dark nightride trap')
 
     if logger_hub:
-        logger_hub.log_event("PHASE_START", {"mode": mode, "duration": duration}, album=album_name, phase=1)
+        logger_hub.log_event("PHASE_START", {"mode": mode, "duration": duration, "force_fresh": bool(force_fresh)}, album=album_name, phase=1)
 
-    # Auto-discover existing completed masters on disk
-    disc_tracks, disc_phase, _ = discover_existing_album_production(proposal)
-    if len(disc_tracks) >= 5:
-        logger.info(f"All 5 tracks already completed on disk as DAW masters for {album_name}. Skipping Phase 1 production.")
-        return disc_tracks
+    # Auto-discover existing completed masters on disk (SKIP when force_fresh=True for album remake!)
+    if not force_fresh:
+        disc_tracks, disc_phase, _ = discover_existing_album_production(proposal)
+        if len(disc_tracks) >= 5:
+            logger.info(f"All 5 tracks already completed on disk as DAW masters for {album_name}. Skipping Phase 1 production.")
+            return disc_tracks
+    else:
+        logger.info(f"force_fresh=True: bypassing cached DAW master discovery to regenerate {album_name} from scratch.")
 
-    # Check granular checkpoint in state
+    # Check granular checkpoint in state (unless force_fresh=True)
     completed_tracks = []
-    if state and state.get("completed_tracks"):
+    if not force_fresh and state and state.get("completed_tracks"):
         for ct in state.get("completed_tracks"):
             mp3 = ct.get("mp3_path")
             if mp3 and os.path.exists(mp3) and os.path.getsize(mp3) > 10000:
@@ -1747,15 +1767,460 @@ def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode
     return tracklist
 
 
+# ── Song Revision, Archive, Augmentation & Remaster Helpers ─────────────
+def _track_session_slug(album_slug, track_obj, fallback_num=1):
+    title = str((track_obj or {}).get("title") or f"Track {fallback_num}")
+    title_plain = re.sub(r'^\d+[\s_\-]*', '', title).replace('_', ' ').strip()
+    track_slug = title_plain.lower().replace(' ', '_')
+    return f"{album_slug}-{track_slug}", title_plain, track_slug
+
+
+def _resolve_track_production_dir(track_obj, album_slug,
+                                  daw_exports_base="/opt/data/dawagent/exports",
+                                  daw_sessions_base="/opt/data/dawagent/sessions",
+                                  productions_base="/opt/data/music/productions"):
+    """Locate the production_dir containing daw_stems/01_main.wav for a track, even after --resume."""
+    pd = str((track_obj or {}).get("production_dir") or "").strip()
+    if pd and os.path.isdir(os.path.join(pd, "daw_stems")):
+        return pd
+
+    session_slug, title_plain, _ = _track_session_slug(album_slug, track_obj, (track_obj or {}).get("track", 1))
+    sess_name = str((track_obj or {}).get("session") or session_slug).strip()
+    for base in (daw_exports_base, daw_sessions_base):
+        hoff = os.path.join(base, sess_name, "handoff.json")
+        if os.path.isfile(hoff):
+            try:
+                with open(hoff, "r", encoding="utf-8") as hf:
+                    hd = json.load(hf)
+                for st_item in hd.get("stems") or []:
+                    orig = str(st_item.get("original") or "")
+                    if "/daw_stems/" in orig.replace("\\", "/"):
+                        cand = os.path.dirname(os.path.dirname(orig))
+                        if os.path.isdir(os.path.join(cand, "daw_stems")):
+                            return cand
+            except Exception:
+                pass
+
+    # Fallback: scan production_plan.json / production_metadata.json matching album + title (newest first)
+    if os.path.isdir(productions_base):
+        cands = sorted(glob.glob(os.path.join(productions_base, f"*_{album_slug}-*")), reverse=True)
+        tp_low = title_plain.lower().strip()
+        for cdir in cands:
+            if not os.path.isdir(os.path.join(cdir, "daw_stems")):
+                continue
+            for mf in ("production_metadata.json", "production_plan.json"):
+                mp = os.path.join(cdir, mf)
+                if os.path.isfile(mp):
+                    try:
+                        raw = open(mp, "r", encoding="utf-8", errors="ignore").read().lower()
+                        if tp_low and tp_low in raw:
+                            return cdir
+                    except Exception:
+                        pass
+    return pd if (pd and os.path.isdir(pd)) else ""
+
+
+def _archive_and_clear_album_tracks(
+    album_slug,
+    session_slugs=None,
+    reason="remake",
+    daw_exports_base="/opt/data/dawagent/exports",
+    daw_sessions_base="/opt/data/dawagent/sessions",
+    music_exports_base="/opt/data/music/exports",
+    archive_base="/opt/data/music/archive",
+    completed_tracks_file="/tmp/completed_tracks.json",
+):
+    """Safely archive prior take masters/manifests before clearing active DAWAGENT & export dirs
+    so single-track redos, remasters, augmentations, and full album remakes NEVER silently skip Phase 1/2.
+    """
+    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    safe_reason = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(reason or "remake")).strip("_") or "remake"
+    arch_dir = os.path.join(archive_base, album_slug, f"take_{ts}_{safe_reason}")
+    archived_items = []
+    cleared_items = []
+
+    is_full_album = session_slugs is None
+    if is_full_album:
+        target_slugs = set()
+        for base in (daw_exports_base, daw_sessions_base, music_exports_base):
+            if os.path.isdir(base):
+                for p in glob.glob(os.path.join(base, f"{album_slug}-*")):
+                    if os.path.isdir(p):
+                        target_slugs.add(os.path.basename(p))
+        target_slugs = sorted(target_slugs)
+    else:
+        target_slugs = sorted({str(s).strip() for s in session_slugs if str(s).strip()})
+
+    def _safe_copy_masters(src_dir, dst_sub):
+        if not os.path.isdir(src_dir):
+            return
+        os.makedirs(dst_sub, exist_ok=True)
+        for fn in os.listdir(src_dir):
+            fpath = os.path.join(src_dir, fn)
+            if os.path.isfile(fpath) and fn.lower().endswith((".flac", ".mp3", ".json", ".m3u8")):
+                try:
+                    shutil.copy2(fpath, os.path.join(dst_sub, fn))
+                    archived_items.append(os.path.join(dst_sub, fn))
+                except Exception as ce:
+                    logger.warning(f"Archive copy warning for {fpath}: {ce}")
+
+    for s_slug in target_slugs:
+        dex = os.path.join(daw_exports_base, s_slug)
+        if os.path.isdir(dex):
+            _safe_copy_masters(dex, os.path.join(arch_dir, "daw_exports", s_slug))
+            try:
+                shutil.rmtree(dex)
+                cleared_items.append(dex)
+            except Exception as e:
+                logger.warning(f"Could not clear {dex}: {e}")
+
+        dsess = os.path.join(daw_sessions_base, s_slug)
+        if os.path.isdir(dsess):
+            hoff = os.path.join(dsess, "handoff.json")
+            if os.path.isfile(hoff):
+                try:
+                    h_dst = os.path.join(arch_dir, "daw_sessions", s_slug)
+                    os.makedirs(h_dst, exist_ok=True)
+                    shutil.copy2(hoff, os.path.join(h_dst, "handoff.json"))
+                except Exception:
+                    pass
+            try:
+                shutil.rmtree(dsess)
+                cleared_items.append(dsess)
+            except Exception as e:
+                logger.warning(f"Could not clear {dsess}: {e}")
+
+        mex = os.path.join(music_exports_base, s_slug)
+        if os.path.isdir(mex):
+            try:
+                shutil.rmtree(mex)
+                cleared_items.append(mex)
+            except Exception as e:
+                logger.warning(f"Could not clear {mex}: {e}")
+
+    if is_full_album:
+        pack_dir = os.path.join(music_exports_base, album_slug)
+        if os.path.isdir(pack_dir):
+            _safe_copy_masters(pack_dir, os.path.join(arch_dir, "pack"))
+            try:
+                shutil.rmtree(pack_dir)
+                cleared_items.append(pack_dir)
+            except Exception as e:
+                logger.warning(f"Could not clear {pack_dir}: {e}")
+        if completed_tracks_file and os.path.isfile(completed_tracks_file):
+            try:
+                os.remove(completed_tracks_file)
+                cleared_items.append(completed_tracks_file)
+            except Exception:
+                pass
+
+    return {
+        "archive_dir": arch_dir if archived_items else "",
+        "archived_count": len(archived_items),
+        "cleared_count": len(cleared_items),
+        "cleared": cleared_items,
+    }
+
+
+def _apply_revision_to_proposal_brief(proposal, feedback):
+    """Set/update [USER REVISION] cleanly on proposal['brief'] without runaway duplicate accumulation."""
+    fb = str(feedback or "").strip()
+    if not fb:
+        return proposal.get("brief", "")
+    cur = str(proposal.get("brief") or "").strip()
+    base = cur.split("\n[USER REVISION]:")[0].strip()
+    if "[USER REVISION]:" in cur:
+        prev_rev = cur.split("\n[USER REVISION]:", 1)[1].strip()
+        if fb.lower() in prev_rev.lower():
+            updated = f"{base}\n[USER REVISION]: {prev_rev}"
+        else:
+            # Keep previous revision concise + make latest user direction authoritative
+            updated = f"{base}\n[USER REVISION]: {fb}"
+    else:
+        updated = f"{base}\n[USER REVISION]: {fb}" if base else f"[USER REVISION]: {fb}"
+    proposal["brief"] = updated
+    proposal["revision_count"] = int(proposal.get("revision_count") or 0) + 1
+    return updated
+
+
+def _parse_mix_tweaks_local(feedback):
+    """Translate plain-English DSP/mix tweak feedback into bounded auto_processor mix_tweaks dict."""
+    try:
+        import importlib.util as _ilu
+        ap_cand = "/opt/data/skills/dawagent/dawagent/scripts/auto_processor.py"
+        if not os.path.isfile(ap_cand):
+            ap_cand = str(Path(__file__).resolve().parent.parent / "skills" / "dawagent" / "dawagent" / "scripts" / "auto_processor.py")
+        if os.path.isfile(ap_cand):
+            sp = _ilu.spec_from_file_location("_daw_ap_tw", ap_cand)
+            mod = _ilu.module_from_spec(sp)
+            sp.loader.exec_module(mod)
+            if hasattr(mod, "parse_mix_tweaks_from_feedback"):
+                return mod.parse_mix_tweaks_from_feedback(feedback)
+    except Exception:
+        pass
+    fb = str(feedback or "").lower()
+    tw = {}
+    if any(k in fb for k in ("bass", "808", "sub")):
+        tw["sub_boost_db"] = 3.0 if "way more" in fb or "massive" in fb else 2.2
+        tw["punch_drive"] = 1.65
+    if any(k in fb for k in ("dark", "warm", "witch", "ominous")):
+        tw["dark_lpf_hz"] = 8600
+        tw["air_boost_db"] = -0.8
+    if any(k in fb for k in ("wide", "spatial", "stereo")):
+        tw["stereo_width"] = 1.26
+    if any(k in fb for k in ("start/stop", "bounce", "pump", "duck", "punch", "catchy")):
+        tw["sc_mix"] = 0.76
+    if any(k in fb for k in ("clean", "less mud", "dry", "less reverb", "focused")):
+        tw["bed_gain"] = 0.78
+    return tw or {"sub_boost_db": 1.4, "punch_drive": 1.45}
+
+
+def _parse_target_track_nums(spec, total_tracks=5):
+    """Normalize 'all', 'album', '1', '1,3,5', or list[int] into sorted unique 1-based track ints."""
+    all_nums = list(range(1, max(1, int(total_tracks or 5)) + 1))
+    if isinstance(spec, (list, tuple, set)):
+        out = sorted({int(x) for x in spec if str(x).strip().isdigit() and 1 <= int(x) <= len(all_nums)})
+        return out or all_nums
+    s = str(spec or "").strip().lower()
+    if s in ("all", "album", "*", ""):
+        return all_nums
+    out = sorted({int(x.strip()) for x in s.split(",") if x.strip().isdigit() and 1 <= int(x.strip()) <= len(all_nums)})
+    return out
+
+
+def parse_song_fix_flag(flag, content, total_tracks=5):
+    """Normalize legacy & structured Phase 3 review flags into a unified song-fix action dict.
+    Returns dict with keys: mode ('redo'|'remake_album'|'add_instrument'|'add_sample'|'remaster'),
+    targets (list[int]), feedback (str), placement (str). Returns None if not a fix/redo flag.
+    """
+    f = str(flag or "").strip()
+    raw = str(content or "").strip()
+
+    if f == "songs_fix":
+        try:
+            data = json.loads(raw) if raw.startswith("{") else {}
+        except Exception:
+            data = {}
+        mode = str(data.get("mode") or "redo").strip().lower()
+        alias_map = {
+            "reject": "remake_album",
+            "remake": "remake_album",
+            "album": "remake_album",
+            "instrument": "add_instrument",
+            "add_inst": "add_instrument",
+            "sample": "add_sample",
+            "add_samp": "add_sample",
+            "mix": "remaster",
+            "dsp": "remaster",
+            "tweak": "remaster",
+            "redo_track": "redo",
+            "redo_tracks": "redo",
+            "redo_all": "redo",
+        }
+        mode = alias_map.get(mode, mode)
+        if mode not in ("redo", "remake_album", "add_instrument", "add_sample", "remaster"):
+            mode = "redo"
+        targets = (
+            list(range(1, max(1, int(total_tracks or 5)) + 1))
+            if mode == "remake_album"
+            else _parse_target_track_nums(data.get("targets", "all"), total_tracks=total_tracks)
+        )
+        return {
+            "mode": mode,
+            "targets": targets,
+            "feedback": str(data.get("feedback") or "").strip(),
+            "placement": str(data.get("placement") or "").strip().lower(),
+        }
+
+    if f == "songs_rejected" or f == "songs_remake_album":
+        return {
+            "mode": "remake_album",
+            "targets": list(range(1, max(1, int(total_tracks or 5)) + 1)),
+            "feedback": raw,
+            "placement": "",
+        }
+
+    if f.startswith("songs_redo_"):
+        suffix = f[len("songs_redo_"):]
+        if suffix.isdigit():
+            t_num = int(suffix)
+            if 1 <= t_num <= max(1, int(total_tracks or 5)):
+                return {"mode": "redo", "targets": [t_num], "feedback": raw, "placement": ""}
+        elif suffix in ("all", "multi"):
+            try:
+                data = json.loads(raw) if raw.startswith("{") else {"targets": "all", "feedback": raw}
+            except Exception:
+                data = {"targets": "all", "feedback": raw}
+            return {
+                "mode": "redo",
+                "targets": _parse_target_track_nums(data.get("targets", "all"), total_tracks=total_tracks),
+                "feedback": str(data.get("feedback") or "").strip(),
+                "placement": "",
+            }
+
+    if f in ("songs_remaster", "songs_add_instrument", "songs_add_sample"):
+        mode = f[len("songs_"):]
+        try:
+            data = json.loads(raw) if raw.startswith("{") else {"targets": "all", "feedback": raw}
+        except Exception:
+            data = {"targets": "all", "feedback": raw}
+        return {
+            "mode": mode,
+            "targets": _parse_target_track_nums(data.get("targets", "all"), total_tracks=total_tracks),
+            "feedback": str(data.get("feedback") or "").strip(),
+            "placement": str(data.get("placement") or "").strip().lower(),
+        }
+
+    return None
+
+
+def phase_1_augment_tracks(proposal, tracklist, target_nums, role, feedback, placement="", dashboard=None, state=None):
+    """Non-destructively add an extra_instrument (~$0.19/track) or custom_sample (~$0.02/track) stem
+    onto 1, multiple, or ALL existing tracks and clear their DAW exports so Phase 2 freshly remasters them.
+    """
+    album_name = proposal.get("album", "Unknown Album")
+    album_slug = album_name.lower().replace(" ", "-").replace("_", "-")
+    role = "extra_instrument" if "inst" in str(role).lower() else "custom_sample"
+    icon = "🎻" if role == "extra_instrument" else "🪘"
+    label = "extra instrument" if role == "extra_instrument" else "custom sample"
+    unit_cost = 0.19 if role == "extra_instrument" else 0.02
+    est_total = round(unit_cost * len(target_nums), 2)
+    t_str = "ALL tracks" if len(target_nums) == len(tracklist) else f"Track(s) {', '.join(str(n) for n in target_nums)}"
+
+    send_message(
+        f"{icon} <b>Adding {label} to {t_str}</b> (<b>{html.escape(album_name)}</b>)\n"
+        f"• Layer: <i>{html.escape(feedback[:220])}</i>\n"
+        f"• Mode: Non-destructive stem overlay (keeps existing tracks intact · est. ~${est_total:.2f} USD)"
+    )
+
+    updated = []
+    for t_num in target_nums:
+        t_obj = next((t for t in tracklist if int(t.get("track", 0) or 0) == t_num), None)
+        if not t_obj:
+            continue
+        session_slug, title_plain, _ = _track_session_slug(album_slug, t_obj, t_num)
+        prod_dir = _resolve_track_production_dir(t_obj, album_slug)
+        if not prod_dir or not os.path.isfile(os.path.join(prod_dir, "daw_stems", "01_main.wav")):
+            send_message(f"⚠️ Track {t_num} (<b>{html.escape(title_plain)}</b>): raw <code>daw_stems/</code> not found — cannot layer non-destructively (use Full Redo instead).")
+            continue
+        t_obj["production_dir"] = prod_dir
+        t_bpm = str(t_obj.get("bpm") or proposal.get("bpm", "136")).split("-")[0].strip()
+        t_key = str(t_obj.get("key") or proposal.get("key", "Fm")).strip()
+
+        cmd = [
+            "/opt/hermes/.venv/bin/python3", MASTER_PRODUCER_SCRIPT,
+            "--augment-session", prod_dir,
+            "--augment-role", role,
+            "--augment-prompt", feedback,
+            "--augment-bpm", t_bpm,
+            "--augment-key", t_key,
+            "--no-deliver",
+        ]
+        if placement:
+            cmd.extend(["--augment-placement", placement])
+
+        if dashboard:
+            dashboard.update_track(t_num, title_plain, "generating", progress_pct=45, sub_phase=f"Adding {label}")
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        if proc.returncode != 0:
+            diag = extract_root_cause_error(proc.stderr or proc.stdout, exit_code=proc.returncode)
+            send_message(f"❌ Failed adding {label} to Track {t_num} (<b>{html.escape(title_plain)}</b>): <i>{html.escape(diag['root_line'][:180])}</i>")
+            continue
+
+        aug_out = {}
+        for ln in reversed((proc.stdout or "").splitlines()):
+            ln_s = ln.strip()
+            if ln_s.startswith("{") and ln_s.endswith("}"):
+                try:
+                    aug_out = json.loads(ln_s)
+                    break
+                except Exception:
+                    pass
+        if not aug_out.get("success"):
+            send_message(f"⚠️ Track {t_num} augmentation returned error: <i>{html.escape(str(aug_out.get('error', 'unknown'))[:160])}</i>")
+            continue
+
+        actual_cost = float(aug_out.get("cost_usd", unit_cost))
+        if state is not None:
+            add_cost(state, "track_redos", actual_cost)
+            costs = init_cost_tracker(state)
+            costs["redo_count"] = costs.get("redo_count", 0) + 1
+            save_state(state)
+
+        _archive_and_clear_album_tracks(album_slug, session_slugs=[session_slug], reason=f"t{t_num}_{role}")
+        t_obj["master_path"] = None
+        t_obj["master_mp3"] = None
+        t_obj["dawagent_mastered"] = False
+        updated.append(t_num)
+        send_message(
+            f"✅ {icon} Track {t_num} (<b>{html.escape(title_plain)}</b>): added <code>{html.escape(aug_out.get('stem_name', role))}</code> "
+            f"via <code>{html.escape(str(aug_out.get('model', '')))}</code> ({t_key} · {t_bpm} BPM · ${actual_cost:.2f})."
+        )
+
+    if updated:
+        send_message(f"🎛️ Routing {len(updated)} augmented track(s) to DAWAGENT Calf LV2 mastering...")
+    return tracklist, updated
+
+
+def phase_2_prepare_remaster_tracks(proposal, tracklist, target_nums, feedback="", state=None):
+    """Apply zero-cost DSP / Calf LV2 mix tweaks to 1, multiple, or ALL existing tracks
+    without regenerating audio on Venice AI ($0.00 cost).
+    """
+    album_name = proposal.get("album", "Unknown Album")
+    album_slug = album_name.lower().replace(" ", "-").replace("_", "-")
+    tweaks = _parse_mix_tweaks_local(feedback)
+    t_str = "ALL tracks" if len(target_nums) == len(tracklist) else f"Track(s) {', '.join(str(n) for n in target_nums)}"
+    tw_summary = ", ".join(f"{k}={v}" for k, v in tweaks.items())
+
+    send_message(
+        f"🎛️ <b>Quick Studio Re-Master ($0.00) on {t_str}</b> (<b>{html.escape(album_name)}</b>)\n"
+        f"• Direction: <i>{html.escape(feedback[:200] or 'Enhanced sub-bass & punch')}</i>\n"
+        f"• Calf LV2 / Master DSP: <code>{html.escape(tw_summary)}</code>"
+    )
+
+    updated = []
+    for t_num in target_nums:
+        t_obj = next((t for t in tracklist if int(t.get("track", 0) or 0) == t_num), None)
+        if not t_obj:
+            continue
+        session_slug, title_plain, _ = _track_session_slug(album_slug, t_obj, t_num)
+        prod_dir = _resolve_track_production_dir(t_obj, album_slug)
+        if prod_dir:
+            t_obj["production_dir"] = prod_dir
+        _archive_and_clear_album_tracks(album_slug, session_slugs=[session_slug], reason=f"t{t_num}_remaster")
+        t_obj["mix_tweaks"] = dict(tweaks)
+        t_obj["mix_tweaks_feedback"] = str(feedback or "").strip()
+        t_obj["master_path"] = None
+        t_obj["master_mp3"] = None
+        t_obj["dawagent_mastered"] = False
+        updated.append(t_num)
+
+    if state is not None and updated:
+        state["tracklist"] = tracklist
+        save_state(state)
+    return tracklist, updated
+
+
 # ── Single Track Redo ───────────────────────────────────────────────────
 def phase_1_redo_single(proposal, profile, tracklist, track_num, feedback=None, duration=220, dashboard=None, state=None):
     album_name = proposal.get('album', 'Unknown Album')
     album_slug = album_name.lower().replace(' ', '-').replace('_', '-')
-    subgenre = proposal.get('subgenre', 'dark nightride trap')
+    subgenre = proposal.get('subgenre', 'witch-house bass / dark west coast 808')
 
-    original = next((t for t in tracklist if t.get('track') == track_num), None)
+    original = next((t for t in tracklist if int(t.get('track', 0) or 0) == int(track_num)), None)
     if not original:
         send_message(f"❌ Track {track_num} not found in tracklist")
+        return tracklist
+
+    # Pre-flight single-track credit check
+    b_chk = evaluate_venice_budget(remaining_tracks=1, mode="full", include_covers=False, album_name=album_name)
+    if b_chk.get("ok") and b_chk.get("completable_tracks", 1) == 0:
+        send_message(
+            f"⚠️ <b>Insufficient Venice Credits to redo Track {track_num}</b>\n"
+            f"• Available: <b>${b_chk['total_usd']:.2f} USD</b> vs ~<b>${b_chk['cost_per_track']:.2f} USD</b> needed "
+            f"(shortfall: <b>${b_chk['shortfall_tracks']:.2f} USD</b>).\n"
+            f"Top up credits at <code>venice.ai/settings/api</code> or use <b>🎛️ Quick Mix/DSP Fix ($0)</b>."
+        )
         return tracklist
 
     title = original.get('title', f'Track {track_num}')
@@ -1768,8 +2233,14 @@ def phase_1_redo_single(proposal, profile, tracklist, track_num, feedback=None, 
         bpm_int = int(float(raw_bpm))
     except Exception:
         bpm_int = 134
-    if bpm_int < 120 or bpm_int > 154:
-        bpm_int = 138 if track_num == 1 else (124 if track_num == len(tracklist) else 134)
+    if bpm_int < 118 or bpm_int > 154:
+        bpm_int = 138 if track_num == 1 else (126 if track_num == len(tracklist) else 134)
+    # Honor explicit slower/faster feedback on BPM pocket
+    fb_low = str(feedback or "").lower()
+    if any(k in fb_low for k in ("slower", "slow down", "hypnotic witch house tempo", "half-time")):
+        bpm_int = max(120, bpm_int - 8)
+    elif any(k in fb_low for k in ("faster", "speed up", "higher tempo", "high-velocity")):
+        bpm_int = min(152, bpm_int + 8)
     bpm = str(bpm_int)
     original['bpm'] = bpm
 
@@ -1777,14 +2248,29 @@ def phase_1_redo_single(proposal, profile, tracklist, track_num, feedback=None, 
     closer_dur = profile.get("defaults", {}).get("closer_duration", 236) if profile else 236
     duration = closer_dur if (track_num == len(tracklist) and len(tracklist) >= 2 and duration <= 235) else (duration if duration <= 240 else 220)
 
-    key = original.get('key') or proposal.get('key', 'Dm')
+    key = original.get('key') or proposal.get('key', 'Fm')
+
+    # Strict <= 1 vocal track/album guard (only Track 3 centerpiece if explicitly requested)
+    wants_breath = any(k in fb_low for k in ("breath pad", "ghostly vocal", "vocal texture", "recessed vocal"))
+    allow_vocal_tex = bool(int(track_num) == 3 and wants_breath)
+    clean_fb = str(feedback or "").strip()
+    if _cr is not None and clean_fb and not allow_vocal_tex:
+        clean_fb = _cr.scrub_vocal_terms_from_prompt(clean_fb, allow_vocal_texture=False)
+
+    sig_inst = ", ".join(str(x) for x in (proposal.get("signature_instruments") or [])[:3] if str(x).strip())
+    sig_samp = ", ".join(str(x) for x in (proposal.get("signature_samples") or [])[:3] if str(x).strip())
 
     cover_visual = proposal.get("visual", "")
     brief = (
-        f"California bass and heavy West Coast bass mixed with melodic nightride vibes, nocturnal cruising atmosphere, "
-        f"massive continuous 808 sub-bass dominance. {album_name} - {subgenre}. Track {track_num}: {title_plain}. "
+        f"Dark Witch-House Bass Music fused with heavy California / West Coast 808 sub-bass glides, "
+        f"coiling detuned Reese bass, haunted analog synthesis, and nocturnal cruising atmosphere. "
+        f"{album_name} - {subgenre}. Track {track_num}: {title_plain}. "
         f"{proposal.get('brief', '')} {bpm} BPM, {key}. "
     )
+    if sig_inst:
+        brief += f"Album signature instruments: {sig_inst}. "
+    if sig_samp:
+        brief += f"Album signature world samples: {sig_samp}. "
     if cover_visual:
         brief += f"Auditory interpretation of cover scene: {cover_visual}. "
     if profile:
@@ -1802,27 +2288,31 @@ def phase_1_redo_single(proposal, profile, tracklist, track_num, feedback=None, 
             "make them velvet-smooth, warm, low-pass filtered, and deeply blended with lush reverb fade-ins/outs — "
             "NEVER jarring, harsh, piercing, or abrupt.\n"
         )
-    if feedback:
-        brief += f"\n[REDO FEEDBACK]: {feedback}\n"
+    if not allow_vocal_tex:
+        brief += "VOCAL CAP RULE: Pure synth and bass instrumental — strictly NO vocals, NO choir, NO singing, NO vocal chops.\n"
+    if clean_fb:
+        brief += f"\n[REDO FEEDBACK — HIGHEST PRIORITY]: {clean_fb}\n"
 
     if dashboard:
         dashboard.update_track(track_num, title_plain, "generating", progress_pct=30, sub_phase=f"Redoing ({bpm} BPM)")
 
     send_message(
-        f"🔄 Redoing Track {track_num}: <b>{html.escape(title_plain)}</b> ({bpm} BPM, {key}) with strict VØIDRIDE California bass nightride DNA..."
+        f"🔄 Redoing Track {track_num}: <b>{html.escape(title_plain)}</b> ({bpm} BPM, {key}) "
+        f"with Witch-House Bass & West Coast 808 DNA..."
+        + (f"\n• Direction: <i>{html.escape(clean_fb[:200])}</i>" if clean_fb else "")
     )
 
     prev_tracks = [
         {
             "number": t.get("track"),
             "title": t.get("title"),
-            "bpm": int(float(str(t.get("bpm", 130)).split("-")[0])) if str(t.get("bpm", "")).replace(".", "").isdigit() else 130,
-            "key": t.get("key", "Dm"),
+            "bpm": int(float(str(t.get("bpm", 134)).split("-")[0])) if str(t.get("bpm", "")).replace(".", "").isdigit() else 134,
+            "key": t.get("key", "Fm"),
             "genre": subgenre,
-            "energy": "heavy California West Coast nightride bass",
+            "energy": "heavy witch-house bass & West Coast 808 nightride",
         }
         for t in tracklist
-        if t.get("track") != track_num
+        if int(t.get("track", 0) or 0) != int(track_num)
     ]
 
     ctx = {
@@ -1834,19 +2324,21 @@ def phase_1_redo_single(proposal, profile, tracklist, track_num, feedback=None, 
         "track_title": title_plain,
         "brief": brief,
         "previous_tracks": prev_tracks,
+        "signature_instruments": proposal.get("signature_instruments") or [],
+        "signature_samples": proposal.get("signature_samples") or [],
         "sonic_translation": {
             "rule_1_environment": f"Cavernous nocturnal space ({cover_visual[:120]}) translated into wide 3D binaural delay throws and cold spectral witch-house reverb tails.",
-            "rule_2_transients": "Crisp West Coast snap snares, punchy acoustic-sampled transient kicks, rolling syncopated hi-hats, and metallic industrial micro-accents.",
-            "rule_3_harmonic": f"Dark minor-pentatonic detuned analog brass and melancholic sine plucks in {key} at {bpm} BPM over heavy gliding California 808 sub-bass.",
-            "rule_4_energy_arc": "Smooth atmospheric buildup dropping into relentless, chest-rattling California 808 sub-bass dominance with zero mid-track silence drops.",
+            "rule_2_transients": "Dragged half-time gated ritual snares, crisp West Coast snap snares, punchy kicks, rolling syncopated hi-hats, and dynamic start/stop pocket control.",
+            "rule_3_harmonic": f"Dark minor detuned analog Hoover/supersaw leads and cold FM bell plucks in {key} at {bpm} BPM over heavy gliding West Coast 808 sub-bass and coiling Reese bass.",
+            "rule_4_energy_arc": "Cohesive, catchy structured composition with relentless chest-rattling 808 sub-bass dominance, tasteful rhythmic tension/release, and natural 8-bar fade-out.",
             "tempo_bpm": bpm_int,
             "musical_key": key,
         },
         "variation_rules": [
-            f"Keep strict VØIDRIDE California bass & heavy West Coast nightride aesthetic at {bpm} BPM in {key}. "
-            f"Dominant gliding 808 sub-bass from start to finish, crisp snap snares, detuned nightride synth leads, zero silence drops. "
+            f"Keep strict VØIDRIDE Witch-House Bass & heavy West Coast 808 nightride aesthetic at {bpm} BPM in {key}. "
+            f"Dominant gliding 808 sub-bass, coiling Reese undertow, crisp gated snares, detuned analog synth leads, pure instrumental focus. "
             f"Ensure all special effects and transitions are velvet-smooth, filtered, and reverb-washed — never jarring or abrupt."
-            + (f" Redo direction: {feedback}" if feedback else "")
+            + (f" Redo direction (HIGHEST PRIORITY): {clean_fb}" if clean_fb else "")
         ],
     }
     ctx_file = f"/tmp/album_ctx_redo_{track_num}.json"
@@ -1866,6 +2358,8 @@ def phase_1_redo_single(proposal, profile, tracklist, track_num, feedback=None, 
         "--total-tracks", str(len(tracklist)),
         "--no-deliver",
     ]
+    if allow_vocal_tex:
+        cmd.append("--allow-vocal-texture")
     env = os.environ.copy()
     env["ALBUM_CONTEXT_FILE"] = ctx_file
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
@@ -1943,21 +2437,16 @@ def phase_1_redo_single(proposal, profile, tracklist, track_num, feedback=None, 
         costs["redo_count"] = costs.get("redo_count", 0) + 1
         save_state(state)
 
-    # CRITICAL: Clear stale DAWAGENT master references and delete old export/session files
+    # CRITICAL: Archive prior take safely, then clear stale DAWAGENT/export directories
     # so phase_2_daw_handoff freshly masters the newly generated stems!
     original["master_path"] = None
     original["master_mp3"] = None
     original["dawagent_mastered"] = False
 
-    stale_export_dir = f"/opt/data/dawagent/exports/{session_slug}"
-    stale_session_dir = f"/opt/data/dawagent/sessions/{session_slug}"
-    for stale_dir in (stale_export_dir, stale_session_dir):
-        if os.path.isdir(stale_dir):
-            try:
-                shutil.rmtree(stale_dir)
-                logger.info(f"Cleared stale DAWAGENT directory for redo: {stale_dir}")
-            except Exception as e:
-                logger.warning(f"Could not clear {stale_dir}: {e}")
+    arch_res = _archive_and_clear_album_tracks(album_slug, session_slugs=[session_slug], reason=f"t{track_num}_redo")
+    if arch_res.get("archive_dir"):
+        logger.info(f"Archived prior Track {track_num} master ({arch_res['archived_count']} files) -> {arch_res['archive_dir']}")
+    logger.info(f"Cleared {arch_res.get('cleared_count', 0)} stale DAWAGENT/export directory(s) for Track {track_num} redo.")
 
     if dashboard:
         dashboard.update_track(track_num, title_plain, "complete")
@@ -2090,8 +2579,10 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
             t['dawagent_mastered'] = True
             continue
 
-        # 2. Collect stems or mix file for this track
-        prod_dir = t.get('production_dir') or ""
+        # 2. Collect stems or mix file for this track (recovering production_dir after --resume if needed)
+        prod_dir = _resolve_track_production_dir(t, album_slug)
+        if prod_dir:
+            t['production_dir'] = prod_dir
         stems_to_use = []
         stem_names = []
 
@@ -2173,6 +2664,8 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
         ]
         if prod_dir and os.path.isdir(prod_dir):
             handoff_cmd.extend(["--production-dir", prod_dir])
+        if isinstance(t.get("mix_tweaks"), dict) and t["mix_tweaks"]:
+            handoff_cmd.extend(["--mix-tweaks", json.dumps(t["mix_tweaks"])])
         h_res = subprocess.run(handoff_cmd, capture_output=True, text=True)
         if h_res.returncode != 0:
             logger.error(f"Handoff write failed for {title_plain}: {h_res.stderr[-200:]}")
@@ -2207,6 +2700,9 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
                 subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", master_flac, "-codec:a", "libmp3lame", "-b:a", "320k", "-ar", "48000", master_mp3], capture_output=True, timeout=30)
             t['master_mp3'] = master_mp3 if os.path.exists(master_mp3) else t.get('mp3_path')
             t['dawagent_mastered'] = True
+            if t.get("mix_tweaks"):
+                t["last_mix_tweaks"] = dict(t["mix_tweaks"])
+                t.pop("mix_tweaks", None)
             send_message(f"✅ <i>[{i}/{len(tracklist)}]</i> <b>{html.escape(title_plain)}</b> mastered by DAWAGENT! (48kHz/32-bit studio master)")
             if dashboard:
                 dashboard.update_track(i, title_plain, "complete")
@@ -2221,23 +2717,66 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
 
 
 # ── Phase 3: Song Review ────────────────────────────────────────────────
-def phase_3_song_review(tracklist, proposal=None, dashboard=None):
+def build_song_review_keyboard(tracklist):
+    """Build compact interactive Telegram review keyboard supporting single-track, multi-track,
+    album-wide updates (add instrument/sample/mix tweak), and full album remake.
+    """
+    buttons = [
+        [{"text": "✅ Approve All Songs", "callback_data": "ap:songs:approve"}],
+        [
+            {"text": "🎛️ Update All Songs", "callback_data": "ap:songs:album_menu"},
+            {"text": "🎯 Pick Multiple Tracks", "callback_data": "ap:songs:multi_start"},
+        ],
+    ]
+    row = []
+    for t in tracklist:
+        n = t.get("track")
+        raw_title = re.sub(r"^\d+[\s_\-]*", "", str(t.get("title") or f"Track {n}")).replace("_", " ").strip().upper()
+        short_t = (raw_title[:15].rstrip() + "…") if len(raw_title) > 16 else raw_title
+        row.append({"text": f"🔧 {n}. {short_t}", "callback_data": f"ap:songs:redo:{n}"})
+        if len(row) == 2:
+            buttons.append(row)
+            row = []
+    if row:
+        buttons.append(row)
+    buttons.append([
+        {"text": "📥 Re-package FLACs", "callback_data": "ap:songs:flac"},
+        {"text": "🔁 Remake Entire Album", "callback_data": "ap:songs:reject"},
+    ])
+    return buttons
+
+
+def phase_3_song_review(tracklist, proposal=None, dashboard=None, updated_tracks=None):
     if dashboard:
         dashboard.set_phase(3)
 
     album_name = proposal.get("album", "Release") if proposal else "Album"
     total_tracks = len(tracklist)
+    upd_set = {int(x) for x in (updated_tracks or []) if str(x).isdigit()}
 
     # 1. Send clear, structured master preview announcement
-    send_message(
-        f"🎚️ <b>{html.escape(album_name)} — All {total_tracks} Tracks Mastered</b>\n"
-        f"━━━━━━━━━━━━━━━━━━━━━━\n"
-        f"✨ Every track has completed 48kHz/32-bit DAW stem mastering & DSP processing.\n"
-        f"🎧 <b>Reference Masters (320kbps MP3) for inline preview below:</b>"
-    )
+    if upd_set and len(upd_set) < total_tracks:
+        upd_label = ", ".join(str(x) for x in sorted(upd_set))
+        send_message(
+            f"✨ <b>{html.escape(album_name)} — Track(s) {upd_label} Updated & Mastered</b>\n"
+            f"━━━━━━━━━━━━━━━━━━━━━━\n"
+            f"🎧 Listen to the refreshed 320kbps MP3 preview(s) below (full album archive updated too):"
+        )
+    else:
+        send_message(
+            f"🎚️ <b>{html.escape(album_name)} — All {total_tracks} Tracks Mastered</b>\n"
+            f"━━━━━━━━━━━━━━━━━━━━━━\n"
+            f"✨ Every track has completed 48kHz/32-bit DAW stem mastering & Calf LV2 processing.\n"
+            f"🎧 <b>Reference Masters (320kbps MP3) for inline preview below:</b>"
+        )
 
-    # 2. Deliver all masters together for inline preview
-    for t in tracklist:
+    # 2. Deliver masters for inline preview (if partial fix, send updated tracks clearly; full review sends all)
+    preview_list = (
+        [t for t in tracklist if int(t.get("track", 0) or 0) in upd_set]
+        if (upd_set and len(upd_set) < total_tracks)
+        else tracklist
+    )
+    for t in preview_list:
         track_num = t.get('track', '?')
         title = t.get('title', f"Track {track_num}")
         bpm = t.get('bpm', proposal.get('bpm', '?') if proposal else '?')
@@ -2259,24 +2798,22 @@ def phase_3_song_review(tracklist, proposal=None, dashboard=None):
             mp3 = t.get('mp3_path')
 
         if mp3 and os.path.exists(mp3):
-            send_audio(mp3, caption=f"🎵 [{track_num}/{total_tracks}] {title} (Mastered · {bpm} BPM · {key})")
+            badge = "✨ UPDATED · " if (upd_set and int(track_num or 0) in upd_set) else ""
+            send_audio(mp3, caption=f"🎵 {badge}[{track_num}/{total_tracks}] {title} (Mastered · {bpm} BPM · {key})")
 
     # 3. Always package and deliver BOTH external and internal download links
     _package_and_share_flacs(tracklist, proposal)
 
-    # 4. Interactive review buttons (Approve / Redo / Reject - NO premature publish button!)
-    buttons = [
-        [{"text": "✅ Approve All Songs", "callback_data": "ap:songs:approve"}],
-        [{"text": "📥 Re-package Master Archive", "callback_data": "ap:songs:flac"}]
-    ]
-    for t in tracklist:
-        n = t.get('track')
-        buttons.append([{"text": f"🔄 Redo Track {n}", "callback_data": f"ap:songs:redo:{n}"}])
-    buttons.append([{"text": "❌ Remake Entire Album", "callback_data": "ap:songs:reject"}])
+    # 4. Upgraded interactive review buttons (Approve / Update All / Pick Multiple / Fix Track / Remake Album)
+    buttons = build_song_review_keyboard(tracklist)
 
     send_message(
-        "👆 <b>Listen to all masters above and review your options:</b>\n"
-        "<i>Tap <b>Approve All Songs</b> to proceed to Album Cover Art review, or select a track to revise.</i>",
+        "👆 <b>Review your tracks — tap a button below or reply in chat:</b>\n"
+        "• <b>🎛️ Update All Songs</b> — add an instrument/sample or tweak bass/mix on every track\n"
+        "• <b>🎯 Pick Multiple Tracks</b> — check specific tracks to tweak, layer, or redo together\n"
+        "• <b>🔧 1–5 Track Buttons</b> — quick DSP fix ($0), add layer (+$0.02–$0.19), or full redo\n"
+        "• <b>🔁 Remake Entire Album</b> — archives current take safely & regenerates all 5 tracks\n"
+        "<i>💬 Or just tell the bot naturally (e.g. \"add bowed cello to all tracks\", \"boost bass on 2 and 4\", or \"remake album darker\").</i>",
         reply_markup={"inline_keyboard": buttons}
     )
 
@@ -2300,39 +2837,39 @@ def phase_3_song_review(tracklist, proposal=None, dashboard=None):
             send_message("📦 Re-packaging FLACs + playlist via Cloudflare tunnel...")
             _package_and_share_flacs(tracklist, proposal)
             continue
-        elif flag.startswith("songs_redo_"):
-            try:
-                track_num = int(flag.split('_')[-1])
-                if _cr is not None:
-                    try:
-                        _redo_t = next((t for t in tracklist if isinstance(t, dict) and int(t.get("track", 0) or 0) == track_num), {})
-                        _cr.record_hitl_feedback(
-                            "track_redo",
-                            album=album_name,
-                            track_num=track_num,
-                            track_title=str(_redo_t.get("title", f"Track {track_num}")),
-                            subgenre=(proposal or {}).get("subgenre", ""),
-                            directive=str(content or ""),
-                            bpm=_redo_t.get("bpm"),
-                            key=str(_redo_t.get("key", "")),
-                        )
-                    except Exception as _he:
-                        logger.warning(f"HITL record track_redo warning: {_he}")
-                return "redo_track", (track_num, content)
-            except Exception:
-                continue
-        elif flag == "songs_rejected":
+
+        fix_action = parse_song_fix_flag(flag, content, total_tracks=total_tracks)
+        if fix_action:
+            f_mode = fix_action["mode"]
+            f_targets = fix_action["targets"]
+            f_fb = fix_action["feedback"]
             if _cr is not None:
                 try:
-                    _cr.record_hitl_feedback(
-                        "album_rejected",
-                        album=album_name,
-                        subgenre=(proposal or {}).get("subgenre", ""),
-                        directive=str(content or ""),
-                    )
+                    if f_mode == "remake_album":
+                        _cr.record_hitl_feedback(
+                            "album_rejected",
+                            album=album_name,
+                            subgenre=(proposal or {}).get("subgenre", ""),
+                            directive=f_fb,
+                        )
+                    else:
+                        for tn in f_targets:
+                            _rt = next((t for t in tracklist if isinstance(t, dict) and int(t.get("track", 0) or 0) == tn), {})
+                            _cr.record_hitl_feedback(
+                                f"track_{f_mode}",
+                                album=album_name,
+                                track_num=tn,
+                                track_title=str(_rt.get("title", f"Track {tn}")),
+                                subgenre=(proposal or {}).get("subgenre", ""),
+                                directive=f_fb,
+                                bpm=_rt.get("bpm"),
+                                key=str(_rt.get("key", "")),
+                            )
                 except Exception as _he:
-                    logger.warning(f"HITL record album_rejected warning: {_he}")
-            return "reject", content
+                    logger.warning(f"HITL record {f_mode} warning: {_he}")
+            if f_mode == "remake_album":
+                return "remake_album", f_fb
+            return f_mode, fix_action
 
 
 def _package_and_share_flacs(tracklist, proposal):
@@ -4391,6 +4928,133 @@ def run_redo_cover_cli(proposal_index, target_spec, feedback=""):
     return 0
 
 
+def run_fix_songs_cli(proposal_index, target_spec, fix_mode="redo", feedback="", placement=""):
+    """
+    Unified, safe song revision / layering / remaster / album-remake CLI entry point:
+      --fix-songs <album|all|1|2,4> --fix-mode <redo|remake_album|add_instrument|add_sample|remaster> --fix-feedback "..."
+    - If an active album_pipeline.py holds LOCK_FILE, NEVER kills it — writes /tmp/pipeline_flags/songs_fix
+      JSON so the live Phase 3 review loop executes it safely in-world.
+    - If no pipeline is active, executes the revision directly against the saved pipeline state,
+      remasters affected tracks via DAWAGENT, and sends refreshed audio previews + FLAC archive.
+    """
+    spec = str(target_spec or "").strip().lower()
+    if not spec:
+        logger.error("--fix-songs requires 'album', 'all', or 1-based track number(s) like '2' or '1,3,5'")
+        return 1
+
+    mode_norm = str(fix_mode or "redo").strip().lower()
+    alias_map = {
+        "reject": "remake_album",
+        "remake": "remake_album",
+        "instrument": "add_instrument",
+        "sample": "add_sample",
+        "mix": "remaster",
+        "dsp": "remaster",
+        "tweak": "remaster",
+    }
+    mode_norm = alias_map.get(mode_norm, mode_norm)
+    if spec == "album" and mode_norm == "redo":
+        mode_norm = "remake_album"
+    if mode_norm not in ("redo", "remake_album", "add_instrument", "add_sample", "remaster"):
+        logger.error(f"Invalid --fix-mode '{fix_mode}'")
+        return 1
+
+    payload = {
+        "mode": mode_norm,
+        "targets": "all" if (spec in ("all", "album") or mode_norm == "remake_album") else spec,
+        "feedback": str(feedback or "").strip(),
+        "placement": str(placement or "").strip().lower(),
+    }
+
+    is_active, active_pid = _is_pipeline_lock_active()
+    if is_active:
+        os.makedirs(FLAGS_DIR, exist_ok=True)
+        flag_path = os.path.join(FLAGS_DIR, "songs_fix")
+        with open(flag_path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=2)
+        logger.info(
+            f"Active pipeline detected (PID {active_pid}); signaled songs_fix ({mode_norm}, targets={payload['targets']}) without interrupting pipeline."
+        )
+        print(json.dumps({"status": "signaled_active_pipeline", "pid": active_pid, "flag": "songs_fix", "payload": payload}))
+        return 0
+
+    state = load_state()
+    proposal = state.get("proposal")
+    if not proposal and os.path.exists(PROPOSALS_FILE):
+        with open(PROPOSALS_FILE, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+            proposals = raw.get("proposals", raw) if isinstance(raw, dict) else raw
+            idx = proposal_index if proposal_index is not None else 0
+            if 0 <= idx < len(proposals):
+                proposal = proposals[idx]
+    if not proposal:
+        logger.error("Could not resolve album proposal for --fix-songs.")
+        return 1
+
+    profile = {}
+    if os.path.exists(PROFILE_FILE):
+        try:
+            with open(PROFILE_FILE, "r", encoding="utf-8") as pf:
+                profile = json.load(pf)
+        except Exception:
+            profile = {}
+
+    album_name = proposal.get("album", "Unknown Album")
+    album_slug = album_name.lower().replace(" ", "-").replace("_", "-")
+    duration = int(state.get("duration") or 220)
+    tracklist = state.get("tracklist") or state.get("completed_tracks") or []
+    if not tracklist:
+        disc_tracks, _, _ = discover_existing_album_production(proposal)
+        if disc_tracks:
+            tracklist = disc_tracks
+
+    if mode_norm == "remake_album":
+        if payload["feedback"]:
+            _apply_revision_to_proposal_brief(proposal, payload["feedback"])
+        arch = _archive_and_clear_album_tracks(album_slug, session_slugs=None, reason="album_remake")
+        state["proposal"] = proposal
+        state["tracklist"] = []
+        state["completed_tracks"] = []
+        state["phase"] = 1
+        state["force_fresh_phase1"] = True
+        save_state(state)
+        print(json.dumps({"status": "ok", "mode": "remake_album", "album": album_name, "archived": arch.get("archived_count", 0), "archive_dir": arch.get("archive_dir", "")}))
+        return 0
+
+    if not tracklist:
+        logger.error("No existing tracks found for --fix-songs.")
+        return 1
+
+    target_nums = _parse_target_track_nums(payload["targets"], total_tracks=len(tracklist))
+    if not target_nums:
+        logger.error(f"No valid track numbers parsed from --fix-songs '{target_spec}'")
+        return 1
+
+    updated = []
+    if mode_norm == "remaster":
+        tracklist, updated = phase_2_prepare_remaster_tracks(proposal, tracklist, target_nums, feedback=payload["feedback"], state=state)
+    elif mode_norm in ("add_instrument", "add_sample"):
+        role = "extra_instrument" if mode_norm == "add_instrument" else "custom_sample"
+        tracklist, updated = phase_1_augment_tracks(
+            proposal, tracklist, target_nums, role, payload["feedback"], placement=payload["placement"], state=state
+        )
+    else:
+        for tn in target_nums:
+            tracklist = phase_1_redo_single(proposal, profile, tracklist, tn, feedback=payload["feedback"], duration=duration, state=state)
+            updated.append(tn)
+
+    if updated:
+        phase_2_daw_handoff(proposal, tracklist, mode=state.get("mode", "full"))
+        state["tracklist"] = tracklist
+        state["completed_tracks"] = tracklist
+        state["phase"] = 3
+        save_state(state)
+        _package_and_share_flacs(tracklist, proposal)
+
+    print(json.dumps({"status": "ok", "mode": mode_norm, "album": album_name, "updated_tracks": updated}))
+    return 0
+
+
 def run_test_mode(proposal_index):
     print(f"--- PIPELINE TEST MODE (Proposal Index: {proposal_index}) ---")
     try:
@@ -4418,6 +5082,10 @@ def main():
     parser.add_argument("--force", action="store_true", help="Force acquire lock by terminating any existing pipeline")
     parser.add_argument("--redo-tracks", default=None, help="Comma-separated 1-based track numbers to redo immediately (e.g. '1,5')")
     parser.add_argument("--redo-feedback", default=None, help="Feedback direction to apply when redoing tracks")
+    parser.add_argument("--fix-songs", default=None, help="Unified safe song update target ('album', 'all', '2', or '1,3,5') without killing an active pipeline")
+    parser.add_argument("--fix-mode", default="redo", choices=["redo", "remake_album", "add_instrument", "add_sample", "remaster"], help="Action mode for --fix-songs")
+    parser.add_argument("--fix-feedback", default="", help="Musical direction, mix tweak, or instrument/sample description for --fix-songs")
+    parser.add_argument("--fix-placement", default="", help="Optional section placement for add_instrument/add_sample (e.g. breakdown_drop2, turnarounds)")
     parser.add_argument("--redo-cover", default=None, help="Safely regenerate cover art ('album', 'all', or 1-based track numbers like '3' or '2,4') without killing active pipeline")
     parser.add_argument("--redo-cover-feedback", default=None, help="Visual direction to apply with --redo-cover")
     parser.add_argument("--test", action="store_true")
@@ -4425,6 +5093,16 @@ def main():
 
     if args.redo_cover is not None:
         rc = run_redo_cover_cli(args.proposal_index, args.redo_cover, feedback=args.redo_cover_feedback or "")
+        sys.exit(rc)
+
+    if args.fix_songs is not None:
+        rc = run_fix_songs_cli(
+            args.proposal_index,
+            args.fix_songs,
+            fix_mode=args.fix_mode,
+            feedback=args.fix_feedback or args.redo_feedback or "",
+            placement=args.fix_placement or "",
+        )
         sys.exit(rc)
 
     if args.proposal_index is None:
@@ -4537,7 +5215,8 @@ def main():
     init_cost_tracker(state)
 
     # Auto-discover existing completed masters and artwork on disk only if state tracklist is incomplete
-    if not (args.resume and len(tracklist) >= 5):
+    # and we are NOT launching a forced fresh full-album remake!
+    if not state.get("force_fresh_phase1") and not (args.resume and len(tracklist) >= 5):
         disc_tracks, disc_phase, disc_art = discover_existing_album_production(proposal)
         if len(disc_tracks) >= 5:
             logger.info(f"Auto-discovery found {len(disc_tracks)} completed masters on disk for {proposal.get('album')}.")
@@ -4577,6 +5256,9 @@ def main():
             state["phase"] = current_phase
             save_state(state)
 
+    force_fresh_phase1 = bool(state.get("force_fresh_phase1"))
+    last_updated_tracks = None
+
     try:
         while True:
             try:
@@ -4585,11 +5267,18 @@ def main():
                     dashboard.set_phase(1)
                     state["phase"] = 1
                     save_state(state)
-                    tracklist = phase_1_produce(proposal, profile, redo_track, redo_feedback, mode=mode, duration=duration, dashboard=dashboard, state=state)
+                    tracklist = phase_1_produce(
+                        proposal, profile, redo_track, redo_feedback,
+                        mode=mode, duration=duration, dashboard=dashboard, state=state,
+                        force_fresh=force_fresh_phase1,
+                    )
+                    force_fresh_phase1 = False
+                    state["force_fresh_phase1"] = False
                     state["tracklist"] = tracklist
                     state["phase"] = 2
                     save_state(state)
                     current_phase = 2
+                    last_updated_tracks = None
 
                 # Phase 2: DAW Mastering (bypassed if mode == sample)
                 if current_phase == 2:
@@ -4607,21 +5296,94 @@ def main():
                 # Phase 3: Song Review
                 if current_phase == 3:
                     dashboard.set_phase(3)
-                    decision, payload = phase_3_song_review(tracklist, proposal=proposal, dashboard=dashboard)
-                    if decision == "reject":
-                        send_message(f"❌ Album remaking with direction: <i>{payload}</i>")
-                        proposal['brief'] = proposal.get('brief', '') + f"\n[USER REVISION]: {payload}"
-                        current_phase = 1
+                    decision, payload = phase_3_song_review(
+                        tracklist, proposal=proposal, dashboard=dashboard, updated_tracks=last_updated_tracks
+                    )
+                    last_updated_tracks = None
+                    if decision in ("reject", "remake_album"):
+                        fb_text = str(payload or "").strip()
+                        # Check live buffered Venice credits BEFORE clearing old masters!
+                        b_remake = evaluate_venice_budget(
+                            remaining_tracks=len(proposal.get("tracks") or tracklist or [1, 2, 3, 4, 5]),
+                            mode=mode,
+                            include_covers=True,
+                            album_name=proposal.get("album", album_name),
+                        )
+                        if b_remake.get("ok") and not b_remake.get("can_complete_tracks"):
+                            send_message(
+                                f"⚠️ <b>Insufficient Venice Credits for Full Album Remake</b>\n"
+                                f"• Available: <b>${b_remake['total_usd']:.2f} USD</b> vs ~<b>${b_remake['total_needed_cost']:.2f} USD</b> "
+                                f"(incl. +${b_remake.get('optional_layers_buffer', 0.63):.2f} optional layers + covers; shortfall <b>${b_remake['shortfall_total']:.2f} USD</b>).\n"
+                                f"Current tracks were <b>NOT</b> cleared. Top up credits or use <b>🎛️ Update All Songs</b> (mix tweak $0 / add layer +$0.10–$0.95)."
+                            )
+                            continue
+
+                        if fb_text:
+                            _apply_revision_to_proposal_brief(proposal, fb_text)
+                        arch = _archive_and_clear_album_tracks(album_slug, session_slugs=None, reason="album_remake")
+                        arch_note = (
+                            f"\n📦 Prior take safely archived ({arch['archived_count']} files → <code>{html.escape(arch['archive_dir'])}</code>)."
+                            if arch.get("archive_dir") else ""
+                        )
+                        send_message(
+                            f"🔁 <b>Remaking Entire Album: {html.escape(proposal.get('album', album_name))}</b>\n"
+                            f"• New Direction: <i>{html.escape(fb_text[:400] or 'Fresh cohesive VØIDRIDE take')}</i>"
+                            f"{arch_note}\n"
+                            f"🚀 Starting fresh cohesive Phase 1 generation for all 5 tracks now..."
+                        )
+                        tracklist = []
+                        state["proposal"] = proposal
                         state["completed_tracks"] = []
+                        state["tracklist"] = []
+                        state["phase"] = 1
+                        state["force_fresh_phase1"] = True
+                        force_fresh_phase1 = True
                         save_state(state)
+                        current_phase = 1
                         continue
-                    elif decision == "redo_track":
-                        t_num, fb = payload
-                        tracklist = phase_1_redo_single(proposal, profile, tracklist, t_num, fb, duration=duration, dashboard=dashboard, state=state)
+                    elif decision in ("redo_track", "redo"):
+                        if isinstance(payload, dict):
+                            targets = payload.get("targets") or []
+                            fb = payload.get("feedback", "")
+                        else:
+                            t_num, fb = payload
+                            targets = [t_num]
+                        for tn in targets:
+                            tracklist = phase_1_redo_single(
+                                proposal, profile, tracklist, tn, fb,
+                                duration=duration, dashboard=dashboard, state=state
+                            )
+                            state["tracklist"] = tracklist
+                            state["completed_tracks"] = tracklist
+                            save_state(state)
+                        last_updated_tracks = list(targets)
+                        current_phase = 2 if mode != "sample" else 3
+                        continue
+                    elif decision in ("add_instrument", "add_sample"):
+                        targets = payload.get("targets") or list(range(1, len(tracklist) + 1))
+                        fb = payload.get("feedback", "")
+                        pl = payload.get("placement", "")
+                        role = "extra_instrument" if decision == "add_instrument" else "custom_sample"
+                        tracklist, upd = phase_1_augment_tracks(
+                            proposal, tracklist, targets, role, fb,
+                            placement=pl, dashboard=dashboard, state=state
+                        )
                         state["tracklist"] = tracklist
                         state["completed_tracks"] = tracklist
                         save_state(state)
-                        current_phase = 2 if mode != "sample" else 3
+                        if upd:
+                            last_updated_tracks = upd
+                            current_phase = 2 if mode != "sample" else 3
+                        continue
+                    elif decision == "remaster":
+                        targets = payload.get("targets") or list(range(1, len(tracklist) + 1))
+                        fb = payload.get("feedback", "")
+                        tracklist, upd = phase_2_prepare_remaster_tracks(
+                            proposal, tracklist, targets, feedback=fb, state=state
+                        )
+                        if upd:
+                            last_updated_tracks = upd
+                            current_phase = 2
                         continue
                     elif decision == "approved":
                         send_message("✅ All songs approved! Moving to album cover art.")

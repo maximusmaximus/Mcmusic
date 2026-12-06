@@ -740,8 +740,15 @@ def plan_album_showrunner(
         "5. ADAPTIVE EXTRA INSTRUMENTS & WORLD-MATCHED CUSTOM SAMPLES (COHESIVE & FIT-AS-NEEDED):\n"
         "   - In `album_sonic_palette`, define `extra_instrument_family` (1–2 cohesive world-matched solo instruments shared across the EP — e.g. dark bowed cello, cold glass marimba, muted low brass horn, Gothic pipe organ, distorted industrial guitar harmonic, haunted harpsichord, or acid 303 counter-arp — NEVER vocals/choirs) and `custom_sample_family` (1–2 bespoke mechanical/acoustic/ritual sample textures matching the cover world).\n"
         "   - For EACH track, selectively include `extra_instrument_prompt` (<420 chars, for `stable-audio-25`, strictly SOLO instrument in the exact locked key & BPM, no drums, no bass, no vocals) + `extra_instrument_placement` (`breakdown_drop2` | `verse_outro` | `build_drop2` | `call_response`) ONLY on tracks where an extra melodic/harmonic voice deepens cohesion & contrast (leave empty string `\"\"` on stripped-back tracks where it isn't needed!).\n"
-        "   - Similarly, selectively include `custom_sample_prompt` (<360 chars, for `elevenlabs-sound-effects-v2`, crisp world-matched one-shot/percussive/mechanical sample hit with natural decay, no speech/vocals) + `custom_sample_placement` (`turnarounds` | `breakdown_accent` | `drop_punctuate` | `intro_outro`) when it enhances that track's sonic world (or `\"\"` if unnecessary).\n\n"
-        "Return ONLY valid JSON matching this exact structure (no markdown fences):\n"
+        "   - Similarly, selectively include `custom_sample_prompt` (<360 chars, for `elevenlabs-sound-effects-v2`, crisp world-matched one-shot/percussive/mechanical sample hit with natural decay, no speech/vocals) + `custom_sample_placement` (`turnarounds` | `breakdown_accent` | `drop_punctuate` | `intro_outro`) when it enhances that track's sonic world (or `\"\"` if unnecessary).\n"
+        + (
+            "6. HIGHEST-PRIORITY USER REVISION DIRECTIVE (MANDATORY ON ALL 5 TRACKS): The user explicitly rejected the prior take and provided `[USER REVISION]` instructions in the album theme above. "
+            "Bake EVERY point of that `[USER REVISION]` directly into every track's `main_prompt` and `direction`! "
+            "If the user asks for start/stop catchy trap bounce or rhythmic tension/release, weave crisp, musical 1-beat / 2-beat drum-and-bass pocket pauses where dark reverb & analog pad tails breathe before slamming back into massive gliding 808 sub-bass (always grounded, structured, catchy, cohesive — never dead digital silence and never meandering/abstract).\n\n"
+            if "[user revision]" in str(album_theme or "").lower()
+            else "\n"
+        )
+        + "Return ONLY valid JSON matching this exact structure (no markdown fences):\n"
         "{\n"
         '  "album_sonic_palette": {\n'
         '    "signature_808_glide": "Shared West Coast 808 sub-bass & coiling Reese character across all chapters",\n'
