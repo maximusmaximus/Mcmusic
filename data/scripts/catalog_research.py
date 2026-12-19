@@ -893,31 +893,30 @@ def build_cumulative_catalog_digest(
     }
 
 
-def _call_venice_research_llm(system_prompt: str, user_prompt: str, max_tokens: int = 900) -> Optional[str]:
-    """Optional governed Venice LLM call (`llm.creative_director`) for research synthesis."""
+def _call_venice_research_llm(system_prompt: str, user_prompt: str, max_tokens: int = 1800) -> Optional[str]:
+    """Governed frontier Venice LLM call (`llm.research`) for pre-composition research."""
     api_key = os.environ.get("VENICE_API_KEY", "").strip()
     if not api_key:
         return None
 
-    chain = ["deepseek-v4-flash", "qwen-3-7-plus", "qwen-3-8-flash"]
+    chain = ["claude-sonnet-5-5", "grok-4-7", "deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-8-max"]
     if _mr is not None:
         try:
-            reg_chain = _mr.get_role_chain("llm.creative_director")
+            reg_chain = _mr.get_role_chain("llm.research", chain)
             if reg_chain:
                 chain = reg_chain
         except Exception:
             pass
 
-    for model_id in chain[:2]:
+    for model_id in chain[:3]:
         v_params: Dict[str, Any] = {"include_venice_system_prompt": False, "strip_thinking_response": True}
         if _mr is not None:
             try:
-                v_params = _mr.build_venice_parameters(model_id, role="llm.creative_director")
+                v_params = _mr.build_venice_parameters(model_id, role="llm.research", disable_thinking=False)
                 v_params["include_venice_system_prompt"] = False
+                v_params["strip_thinking_response"] = True
             except Exception:
                 pass
-        elif model_id.startswith(("qwen-3-", "kimi-")):
-            v_params["disable_thinking"] = True
 
         payload = {
             "model": model_id,
@@ -936,14 +935,15 @@ def _call_venice_research_llm(system_prompt: str, user_prompt: str, max_tokens: 
             headers={
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
-                "User-Agent": "Hermes-Music-CatalogResearch/1.0",
+                "User-Agent": "Hermes-Music-CatalogResearch/2.0",
             },
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=35) as resp:
+            with urllib.request.urlopen(req, timeout=65) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
-            content = str(body["choices"][0]["message"]["content"] or "").strip()
+            msg_obj = (body.get("choices") or [{}])[0].get("message", {}) or {}
+            content = str(msg_obj.get("content") or msg_obj.get("reasoning_content") or "").strip()
             content = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
             if len(content) >= 60:
                 return content
@@ -1007,20 +1007,25 @@ def run_initial_proposal_research(
     llm_notes = ""
     if use_llm:
         sys_p = (
-            "You are the Executive A&R Researcher for VØIDRIDE (dark Witch-House Bass Music fused with heavy West Coast 808 glides). "
-            "Synthesize concise, high-signal creative direction from the artist's cumulative song catalog and human-in-the-loop feedback. "
-            "Enforce two non-negotiable laws: (1) anchor every concept in authentic Witch-House Bass synthesis + crushing 808/Reese low-end, "
-            "and (2) minimize vocals strictly (0 foreground vocals; at most 1 track per album may have distant wordless breath pad texture; "
-            "at least 4/5 tracks must be 100% pure synth & bass instrumental). Keep output under 180 words."
+            "You are the Principal A&R & Sound-Architecture Researcher for VØIDRIDE (dark Witch-House Bass Music fused with "
+            "heavy West Coast / California 808 glides). Conduct deep pre-composition research synthesizing the artist's cumulative "
+            "song catalog, human-in-the-loop approvals/redos, and exact listener intent. "
+            "Enforce three non-negotiable laws: (1) anchor every concept in authentic Witch-House synthesis + dominant gliding "
+            "808/Reese low-end matching what the listener actually expects to hear; (2) prevent repetitive formulaic loops by demanding "
+            "distinct rhythmic pockets, lead synth timbres, and dynamic progressive song forms across chapters; and (3) minimize "
+            "vocals strictly (0 foreground vocals; <= 1 track per album may carry a distant wordless breath pad only; >= 4/5 tracks "
+            "100% pure synth & bass instrumental). Target ~260-340 words of high-density actionable creative architecture."
         )
         usr_p = (
             f"{deterministic_synthesis}\n"
             f"Seed themes: {seed_themes or 'open nocturnal exploration'}\n"
-            f"Refinement direction: {refine_direction or 'none'}\n\n"
-            "Provide 4 concise bullet directives for proposing 5 cohesive, non-overlapping Witch-House Bass albums "
-            "with stronger track-level sonic identity and higher approval rate."
+            f"Refinement direction / listener intent: {refine_direction or 'none'}\n\n"
+            "Provide concise, deeply researched directives covering: (1) Exact listener-intent translation into sonic world "
+            "expectations, (2) Cohesive album sonic glue (shared 808/Reese/FX palette) paired with anti-repetition rules so all "
+            "5 tracks feel distinct in pocket and timbre, (3) Recommended world-matched extra solo instruments/samples, and "
+            "(4) Mistakes that caused prior tracks to feel generic or repetitive and how to eliminate them."
         )
-        llm_notes = _call_venice_research_llm(sys_p, usr_p, max_tokens=420) or ""
+        llm_notes = _call_venice_research_llm(sys_p, usr_p, max_tokens=1400) or ""
         if llm_notes:
             llm_notes = scrub_vocal_terms_from_prompt(llm_notes, allow_vocal_texture=False)
 
@@ -1129,22 +1134,30 @@ def run_main_production_research(
     llm_production_notes = ""
     if use_llm:
         sys_p = (
-            "You are the Lead Witch-House Bass Sound Designer & Showrunner Researcher for VØIDRIDE. "
-            "Given the cumulative catalog research digest and target album concept, write crisp, actionable production "
-            "engineering notes for stem prompt generation (`elevenlabs-music` main + `stable-audio-25` dark synth beds & optional solo extra instruments + `elevenlabs-sound-effects-v2` bespoke world samples). "
-            "Strictly forbid choir/vocal-chop leads (4+/5 tracks must be 100% pure synth & bass instrumental; <= 1 track may have "
-            "recessed wordless breath pad only). Emphasize detuned Hoover/supersaw/FM witch-house synthesis, dragged gated ritual snares, "
-            "dominant gliding 808 + Reese bass, and where optional extra instruments/samples enter for maximum cohesion. Under 200 words."
+            "You are the Lead Witch-House Bass Sound Architect & Pre-Composition Researcher for VØIDRIDE. "
+            "Before any stem is written, perform thorough pre-composition research uniting: (a) what the listener intends and expects "
+            "to hear from the album concept, cover visual, track titles, and any `[USER REVISION]`, (b) VØIDRIDE's cumulative catalog "
+            "sound & HITL redo lessons, and (c) multi-stem engineering (`elevenlabs-music` main + `stable-audio-25` dark beds / solo "
+            "extra instruments + `elevenlabs-sound-effects-v2` bespoke world samples). Strictly forbid choir/vocal-chop leads (4+/5 "
+            "tracks 100% pure synth & bass instrumental; <= 1 track recessed wordless breath pad only). Design both cohesive shared "
+            "album sonic glue AND clear anti-repetition differentiation across chapters and internal bar sections (NO 4-bar static loops, "
+            "NO identical drum grooves or filler clichés). Target ~340-440 words."
         )
         usr_p = (
             f"{blueprint}\n"
-            f"Album Theme: {album_theme}\n"
-            f"Cover Visual World: {cover_visual[:300]}\n"
+            f"Album Theme & Listener Intent: {album_theme}\n"
+            f"Cover Visual World: {cover_visual[:400]}\n"
             f"Tracks: {track_names or []}\n\n"
-            "Output concise sound-design directives for: (1) 808 + Reese interaction, (2) Witch-House lead & pad synthesis "
-            "without vocals/choirs, (3) which tracks should weave the world-matched extra instruments & custom samples and in which sections (Breakdown/Drop 2/Outro/Turnarounds), and (4) cohesive 5-track tension arc."
+            "Synthesize an executable Pre-Composition Blueprint covering ALL FOUR areas:\n"
+            "1. LISTENER INTENT & COHESIVE SONIC GLUE: Translate the album premise, visual world, title semantics, and any [USER REVISION] "
+            "into exact shared 808 slide physics, Reese growl tone, witch-house lead/pad family, and nocturnal atmosphere.\n"
+            "2. ANTI-REPETITION CHAPTER CONTRAST (TRACKS 1-5): Assign each track a distinct rhythmic pocket, bass articulation, lead timbre, "
+            "and dynamic energy focus while remaining unmistakably inside the same album world.\n"
+            "3. INTRA-TRACK PROGRESSIVE STRUCTURE: Specify how each track evolves every 8-16 bars (intro tension -> Drop 1 groove -> "
+            "bar-8/16 drum/bass switchup -> contrasting breakdown with counter-melody -> Drop 2 evolved hook/harmonization -> 8-bar fade).\n"
+            "4. EXTRA INSTRUMENT & SAMPLE WEAVING: Specify which chapters best use solo extra instruments and world samples in breakdowns/Drop 2/turnarounds."
         )
-        llm_production_notes = _call_venice_research_llm(sys_p, usr_p, max_tokens=450) or ""
+        llm_production_notes = _call_venice_research_llm(sys_p, usr_p, max_tokens=1800) or ""
         if llm_production_notes:
             llm_production_notes = scrub_vocal_terms_from_prompt(llm_production_notes, allow_vocal_texture=False)
 

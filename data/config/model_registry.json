@@ -138,17 +138,37 @@
         "output_format": "mp3"
       }
     },
-    "llm.proposals": {
-      "primary": "qwen-3-7-plus",
+    "llm.research": {
+      "primary": "claude-sonnet-5-5",
       "fallbacks": [
-        "deepseek-v4-flash",
-        "qwen-3-8-flash"
+        "grok-4-7",
+        "deepseek-v4-pro",
+        "z-ai-glm-5-3",
+        "qwen-3-8-max"
+      ],
+      "modality": "text",
+      "description": "Deep pre-composition genre, user-intent, cumulative catalog & anti-repetition architecture synthesizer",
+      "params": {
+        "temperature": 0.45,
+        "max_tokens": 2200,
+        "venice_parameters": {
+          "strip_thinking_response": true
+        }
+      }
+    },
+    "llm.proposals": {
+      "primary": "qwen-3-8-max",
+      "fallbacks": [
+        "deepseek-v4-pro",
+        "z-ai-glm-5-3",
+        "qwen-3-7-plus",
+        "deepseek-v4-flash"
       ],
       "modality": "text",
       "description": "5-proposal cohesive V\u00d8IDRIDE nocturnal concept generator",
       "params": {
-        "temperature": 0.9,
-        "max_tokens": 4800,
+        "temperature": 0.85,
+        "max_tokens": 5200,
         "venice_parameters": {
           "include_venice_system_prompt": false,
           "strip_thinking_response": true,
@@ -157,33 +177,36 @@
       }
     },
     "llm.showrunner": {
-      "primary": "glm-5-3-flash-uncensored",
+      "primary": "deepseek-v4-pro",
       "fallbacks": [
-        "deepseek-v4-flash",
-        "qwen-3-7-plus",
-        "qwen-3-8-flash"
+        "z-ai-glm-5-3",
+        "claude-sonnet-5-5",
+        "grok-4-7",
+        "qwen-3-7-plus"
       ],
       "modality": "text",
-      "description": "Single-pass 5-track album showrunner & section planner",
+      "description": "Single-pass 5-track album showrunner & anti-repetition section planner",
       "params": {
-        "temperature": 0.6,
-        "max_tokens": 5500,
+        "temperature": 0.55,
+        "max_tokens": 7200,
         "venice_parameters": {
           "strip_thinking_response": true
         }
       }
     },
     "llm.creative_director": {
-      "primary": "deepseek-v4-flash",
+      "primary": "z-ai-glm-5-3",
       "fallbacks": [
-        "qwen-3-7-plus",
-        "qwen-3-8-flash"
+        "deepseek-v4-pro",
+        "claude-sonnet-5-5",
+        "qwen-3-8-max",
+        "deepseek-v4-flash"
       ],
       "modality": "text",
       "description": "Per-track creative director & prompt upscaler",
       "params": {
         "temperature": 0.55,
-        "max_tokens": 3500,
+        "max_tokens": 4200,
         "venice_parameters": {
           "strip_thinking_response": true
         }

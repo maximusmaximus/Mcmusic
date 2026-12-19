@@ -1109,7 +1109,7 @@ def render_live_status_card(snap, now=None):
     eta = compute_live_eta_from_snapshot(snap, now=now)
 
     phase_left_str = "&lt;15s · finishing…" if eta["finishing_soon"] else f"~{format_duration_short(eta['phase_eta_sec'])}"
-    phase_left_plain = "<15s" if eta["finishing_soon"] else f"~{format_duration_short(eta['phase_eta_sec'])}"
+    phase_left_plain = "&lt;15s" if eta["finishing_soon"] else f"~{format_duration_short(eta['phase_eta_sec'])}"
     total_left_str = f"~{format_duration_short(eta['total_eta_sec'])}"
 
     if status == "waiting_review":
@@ -2723,7 +2723,7 @@ def parse_song_fix_flag(flag, content, total_tracks=5):
     return None
 
 
-def phase_1_augment_tracks(proposal, tracklist, target_nums, role, feedback, placement="", dashboard=None, state=None):
+def phase_1_augment_tracks(proposal, tracklist, target_nums, role, feedback, placement="", dashboard=None, state=None, reuse_existing=False):
     """Non-destructively add an extra_instrument (~$0.19/track) or custom_sample (~$0.02/track) stem
     onto 1, multiple, or ALL existing tracks and clear their DAW exports so Phase 2 freshly remasters them.
     """
@@ -2777,6 +2777,8 @@ def phase_1_augment_tracks(proposal, tracklist, target_nums, role, feedback, pla
         ]
         if placement:
             cmd.extend(["--augment-placement", placement])
+        if reuse_existing:
+            cmd.append("--augment-reuse")
 
         if dashboard:
             dashboard.update_track(t_num, title_plain, "generating", progress_pct=45, sub_phase=f"Adding {label}")
@@ -2820,6 +2822,8 @@ def phase_1_augment_tracks(proposal, tracklist, target_nums, role, feedback, pla
 
     if updated:
         send_message(f"🎛️ Routing {len(updated)} augmented track(s) to DAWAGENT Calf LV2 mastering...")
+    elif dashboard:
+        dashboard.set_phase(3, detail="Returned to review (no tracks augmented)", waiting_review=True, force_new_card=False)
     return tracklist, updated
 
 
@@ -2998,6 +3002,7 @@ def phase_1_redo_single(proposal, profile, tracklist, track_num, feedback=None, 
         "variation_rules": [
             f"Keep strict VØIDRIDE Witch-House Bass & heavy West Coast 808 nightride aesthetic at {bpm} BPM in {key}. "
             f"Dominant gliding 808 sub-bass, coiling Reese undertow, crisp gated snares, detuned analog synth leads, pure instrumental focus. "
+            f"Build progressive multi-section movement every 8-16 bars (NO static 4-bar loops) and contrast groove/timbre sharply against sibling tracks. "
             f"Ensure all special effects and transitions are velvet-smooth, filtered, and reverb-washed — never jarring or abrupt."
             + (f" Redo direction (HIGHEST PRIORITY): {clean_fb}" if clean_fb else "")
         ],
@@ -3012,6 +3017,7 @@ def phase_1_redo_single(proposal, profile, tracklist, track_num, feedback=None, 
         "--prompt", brief,
         "--duration", str(duration),
         "--quality", quality,
+        "--research",
         "--director",
         "--title", title_plain,
         "--album", album_name,
@@ -5659,7 +5665,7 @@ def run_redo_cover_cli(proposal_index, target_spec, feedback=""):
     return 0
 
 
-def run_fix_songs_cli(proposal_index, target_spec, fix_mode="redo", feedback="", placement=""):
+def run_fix_songs_cli(proposal_index, target_spec, fix_mode="redo", feedback="", placement="", reuse_existing=False):
     """
     Unified, safe song revision / layering / remaster / album-remake CLI entry point:
       --fix-songs <album|all|1|2,4> --fix-mode <redo|remake_album|add_instrument|add_sample|remaster> --fix-feedback "..."
@@ -5695,6 +5701,7 @@ def run_fix_songs_cli(proposal_index, target_spec, fix_mode="redo", feedback="",
         "targets": "all" if (spec in ("all", "album") or mode_norm == "remake_album") else spec,
         "feedback": str(feedback or "").strip(),
         "placement": str(placement or "").strip().lower(),
+        "reuse_existing": bool(reuse_existing),
     }
 
     is_active, active_pid = _is_pipeline_lock_active()
@@ -5767,7 +5774,8 @@ def run_fix_songs_cli(proposal_index, target_spec, fix_mode="redo", feedback="",
     elif mode_norm in ("add_instrument", "add_sample"):
         role = "extra_instrument" if mode_norm == "add_instrument" else "custom_sample"
         tracklist, updated = phase_1_augment_tracks(
-            proposal, tracklist, target_nums, role, payload["feedback"], placement=payload["placement"], state=state
+            proposal, tracklist, target_nums, role, payload["feedback"], placement=payload["placement"], state=state,
+            reuse_existing=bool(payload.get("reuse_existing", False)),
         )
     else:
         for tn in target_nums:
@@ -5817,6 +5825,7 @@ def main():
     parser.add_argument("--fix-mode", default="redo", choices=["redo", "remake_album", "add_instrument", "add_sample", "remaster"], help="Action mode for --fix-songs")
     parser.add_argument("--fix-feedback", default="", help="Musical direction, mix tweak, or instrument/sample description for --fix-songs")
     parser.add_argument("--fix-placement", default="", help="Optional section placement for add_instrument/add_sample (e.g. breakdown_drop2, turnarounds)")
+    parser.add_argument("--fix-reuse-existing", action="store_true", help="Reuse already-generated augmented stems on disk instead of regenerating on Venice")
     parser.add_argument("--redo-cover", default=None, help="Safely regenerate cover art ('album', 'all', or 1-based track numbers like '3' or '2,4') without killing active pipeline")
     parser.add_argument("--redo-cover-feedback", default=None, help="Visual direction to apply with --redo-cover")
     parser.add_argument("--publish-status", action="store_true", help="Publish/refresh the pinned live Telegram phase & ETA card from current state")
@@ -5857,6 +5866,7 @@ def main():
             fix_mode=args.fix_mode,
             feedback=args.fix_feedback or args.redo_feedback or "",
             placement=args.fix_placement or "",
+            reuse_existing=bool(args.fix_reuse_existing),
         )
         sys.exit(rc)
 
@@ -6131,10 +6141,12 @@ def main():
                         targets = payload.get("targets") or list(range(1, len(tracklist) + 1))
                         fb = payload.get("feedback", "")
                         pl = payload.get("placement", "")
+                        reuse_ex = bool(payload.get("reuse_existing", False))
                         role = "extra_instrument" if decision == "add_instrument" else "custom_sample"
                         tracklist, upd = phase_1_augment_tracks(
                             proposal, tracklist, targets, role, fb,
-                            placement=pl, dashboard=dashboard, state=state
+                            placement=pl, dashboard=dashboard, state=state,
+                            reuse_existing=reuse_ex,
                         )
                         state["tracklist"] = tracklist
                         state["completed_tracks"] = tracklist

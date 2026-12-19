@@ -555,27 +555,42 @@ COHESIVE_CHAPTER_ROLES = [
     {
         "slot": 1,
         "chapter": "Nocturnal Ignition & Portal Entry",
-        "brief": "Immediate atmospheric pull into the album's physical world: dark witch-house analog Hoover & tape-warped synth haze opening rapidly into heavy gliding California 808 sub-bass, dragged half-time ritual snares, and the album's recurring occult minor synth motif (100% pure synth & bass instrumental)",
+        "groove": "sparse half-time snare crack with delayed triplet hat flurries and bar-8 sub turnarounds",
+        "bass_style": "long slow 808 pitch-portamento glides locking a spacious sub foundation",
+        "lead_timbre": "detuned analog Hoover sweep & tape-warped minor motif",
+        "brief": "Immediate atmospheric pull into the album's physical world: eerie filtered opening escalating into a commanding Drop 1 with gliding California 808 sub-bass, dragged half-time ritual snares, a mid-track harmonic breakdown, and an evolved Drop 2 counter-lead (100% pure synth & bass instrumental)",
     },
     {
         "slot": 2,
         "chapter": "High-Beam Highway Propulsion",
-        "brief": "Relentless midnight freeway momentum: syncopated West Coast hi-hat velocity, predatory 808 portamento slides, coiling detuned Reese bass undertow, and cold reverberant supersaw & analog brass stabs (100% pure synth & bass instrumental)",
+        "groove": "driving syncopated double-time West Coast hi-hat pocket with crisp ghost rimshots and tom fills",
+        "bass_style": "punchy short-decay 808 stabs alternating with snarling octave-sliding Reese bass",
+        "lead_timbre": "cold jagged witch-house supersaw & muted low analog brass stab motif",
+        "brief": "Relentless midnight freeway momentum with distinct rhythmic drive: punchy 808 kicks, bar-16 percussion switchups, stripped Reese-only bridge tension, and energized final drop (100% pure synth & bass instrumental)",
     },
     {
         "slot": 3,
         "chapter": "Subterranean Witch-House Immersion",
-        "brief": "Cavernous occult witch-house bass depth: detuned analog Hoover leads, tape-saturated minor synth strings, hypnotic half-time ritual snare weight, centered 808 sub pressure, and optional recessed wordless breath pad buried deep in reverb (only track on album permitted minimal breath texture)",
+        "groove": "hypnotic swung boom-clap industrial pocket with deep gated cavern reverb tails",
+        "bass_style": "sustained tectonic sub-bass pressure swelling underneath granular Reese distortion",
+        "lead_timbre": "haunted bowed solo counter-melody & detuned tape-saturated minor strings (optional recessed wordless breath pad ONLY)",
+        "brief": "Cavernous occult witch-house centerpiece: architectural negative space giving way to massive sub drops, expressive solo breakdown counter-melody, and evolved late-arriving harmonic layers (only track permitted minimal recessed breath texture)",
     },
     {
         "slot": 4,
         "chapter": "Shadow Corridor & Harmonic Shift",
-        "brief": "Late-night psychological tension in the Camelot-adjacent fifth minor key: stark negative space over continuous thundering 808 sub glides, haunted cold FM bell & minor-pentatonic sine plucks, and velvet-filtered noir air (100% pure synth & bass instrumental)",
+        "groove": "broken syncopated noir step pocket with crisp rim clicks and spacious bar-end rests",
+        "bass_style": "call-and-response pitch-bent California 808 slides around clean negative space",
+        "lead_timbre": "cold glassy FM bell arpeggio & minor-pentatonic sine plucks in velvet noir air",
+        "brief": "Late-night psychological tension in the Camelot-adjacent fifth minor key: distinct sparse groove contrast from Track 3, intricate breakdown call-and-response plucks, and swelling Drop 2 sub surge (100% pure synth & bass instrumental)",
     },
     {
         "slot": 5,
         "chapter": "Horizon Dissolve & Widescreen Nocturnal Finale",
-        "brief": "Expansive widescreen closer returning to the home minor key: full-force California 808 + Reese sub authority beneath sweeping detuned witch-house supersaw leads, cavernous gated reverb, and a natural 8-bar nocturnal fade-out (100% pure synth & bass instrumental)",
+        "groove": "expansive half-time widescreen anthem cadence tapering naturally over the final 8 bars",
+        "bass_style": "full-spectrum sub-808 & wide chorus Reese resolution returning to root key",
+        "lead_timbre": "widescreen sweeping analog supersaw & resonant tape strings resolving the album motif",
+        "brief": "Widescreen nocturnal closer returning to the home minor key: builds through layered rhythmic variations, delivers a climactic harmonized final drop, and concludes with a graceful 8-bar percussion-first nocturnal fade-out (100% pure synth & bass instrumental)",
     },
 ]
 
@@ -630,7 +645,7 @@ def derive_cohesive_album_grid(album_theme, total_tracks=5, sonic_dna=None):
         lo, hi = 132, 140
 
     center_bpm = (lo + hi) // 2
-    bpm_offsets = [0, 3, 1, -3, -1]
+    bpm_offsets = [-3, 4, 0, -4, 3]
     count = max(1, int(total_tracks))
     grid = []
     for idx in range(count):
@@ -646,6 +661,9 @@ def derive_cohesive_album_grid(album_theme, total_tracks=5, sonic_dna=None):
             "key": slot_key,
             "root_key": root_key,
             "chapter": role["chapter"],
+            "groove": role.get("groove", ""),
+            "bass_style": role.get("bass_style", ""),
+            "lead_timbre": role.get("lead_timbre", ""),
             "brief": role["brief"],
         })
     return grid
@@ -694,7 +712,8 @@ def plan_album_showrunner(
         slots_desc.append(
             f"- Track {t_num}: title=\"{t_title}\", duration={dur_s}s ({m_end}), locked_subgenre=\"{slot['subgenre']}\", "
             f"locked_bpm={slot['bpm']}, locked_key=\"{slot['key']}\", vocal_rule=\"{vocal_slot_rule}\", "
-            f"chapter_role=\"{slot['chapter']}\" ({slot['brief']})"
+            f"chapter_role=\"{slot['chapter']}\", distinct_groove=\"{slot.get('groove', '')}\", "
+            f"bass_articulation=\"{slot.get('bass_style', '')}\", primary_lead_timbre=\"{slot.get('lead_timbre', '')}\" ({slot['brief']})"
         )
 
     dna_summary = json.dumps(sonic_dna, indent=2) if sonic_dna else "VØIDRIDE: Dark Witch-House Bass & West Coast 808 sub-bass glides"
@@ -729,6 +748,11 @@ def plan_album_showrunner(
         "   - Write rich, brooding, continuous musical prose starting with the locked subgenre, exact BPM, locked minor key, and the VØIDRIDE Witch-House Bass anchor: "
         "'Dark Witch-House Bass Music fused with California bass and heavy West Coast 808 sub-bass — massive continuous sub-bass dominance, "
         "gliding West Coast 808 slides with slow predatory pitch portamento, coiling Reese bass, detuned analog Hoover and tape-warped minor synths...'\n"
+        "   - ANTI-REPETITION & PROGRESSIVE EVOLUTION (CRITICAL — NO 4-BAR LOOPS OR CLONED TRACKS): Give each track a genuinely distinct "
+        "`distinct_groove`, `bass_articulation`, and `primary_lead_timbre` tailored directly to its chapter title, listener intent, and the Pre-Composition Research above "
+        "— NEVER copy-paste identical sentence templates across all 5 tracks. Within EACH track's `main_prompt`, explicitly script multi-section evolution over 220s "
+        "(atmospheric pull -> Drop 1 sub motif -> bar-8/16 hi-hat/percussion fill switchup -> stripped mid-track breakdown with solo counter-melody -> "
+        "evolved harmonized Drop 2 climax -> natural 8-bar fade) so the listener hears dynamic narrative progression rather than one static loop.\n"
         "   - STRICTLY FORBIDDEN: NEVER use bracketed timestamps like `[0:00-0:14]`, NEVER use commercial pop/EDM buzzwords "
         "('earworm', 'singable hook', 'club weapon', 'festival drop', 'octave-lifted', 'moment of silence'), "
         "NEVER ask for mid-track silence drops or bass dropouts, and NEVER use organic/woodland foley.\n"
@@ -803,16 +827,20 @@ def plan_album_showrunner(
     for model_name in _sr_chain:
         try:
             v_params = {"strip_thinking_response": True}
-            if "qwen" in model_name:
-                v_params["disable_thinking"] = True
+            try:
+                v_params = _mr.build_venice_parameters(model_name, role="llm.showrunner")
+                v_params["strip_thinking_response"] = True
+            except Exception:
+                if "qwen" in model_name:
+                    v_params["disable_thinking"] = True
             req_body = {
                 "model": model_name,
                 "messages": [
                     {"role": "system", "content": sys_prompt},
-                    {"role": "user", "content": f"Design all {total_tracks} cohesive nocturnal VØIDRIDE chapters for '{album_name}' ({album_subgenre}, {pocket_lo}-{pocket_hi} BPM, {root_key}) now."},
+                    {"role": "user", "content": f"Design all {total_tracks} cohesive yet non-repetitive nocturnal VØIDRIDE chapters for '{album_name}' ({album_subgenre}, {pocket_lo}-{pocket_hi} BPM, {root_key}), honoring the Pre-Composition Research and exact listener intent now."},
                 ],
                 "temperature": 0.52,
-                "max_tokens": 6000,
+                "max_tokens": 7200,
                 "venice_parameters": v_params,
             }
             api_base = os.environ.get("VENICE_API_BASE", "https://api.venice.ai/api/v1").rstrip("/")
@@ -821,7 +849,7 @@ def plan_album_showrunner(
                 data=json.dumps(req_body).encode("utf-8"),
                 headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             )
-            with urllib.request.urlopen(req, timeout=95) as resp:
+            with urllib.request.urlopen(req, timeout=120) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             msg_obj = data.get("choices", [{}])[0].get("message", {}) or {}
             raw = (msg_obj.get("content") or msg_obj.get("reasoning_content") or "").strip()
@@ -831,7 +859,29 @@ def plan_album_showrunner(
                 m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", raw, re.DOTALL)
                 raw = m.group(1) if m else re.sub(r"```(?:json)?|```", "", raw).strip()
 
-            parsed = json.loads(raw)
+            try:
+                parsed = json.loads(raw)
+            except json.JSONDecodeError:
+                parsed = None
+                depth = 0
+                start_pos = None
+                for pos, ch in enumerate(raw):
+                    if ch == "{":
+                        if depth == 0:
+                            start_pos = pos
+                        depth += 1
+                    elif ch == "}":
+                        depth -= 1
+                        if depth == 0 and start_pos is not None:
+                            try:
+                                cand_p = json.loads(raw[start_pos:pos + 1])
+                                if isinstance(cand_p, dict) and "tracks" in cand_p:
+                                    parsed = cand_p
+                            except Exception:
+                                pass
+                            start_pos = None
+                if parsed is None:
+                    raise ValueError(f"Showrunner ({model_name}) returned unparseable JSON")
             tracks_arr = parsed.get("tracks", [])
             if not isinstance(tracks_arr, list) or len(tracks_arr) < total_tracks:
                 raise ValueError(f"Expected {total_tracks} tracks, got {len(tracks_arr) if isinstance(tracks_arr, list) else 0}")

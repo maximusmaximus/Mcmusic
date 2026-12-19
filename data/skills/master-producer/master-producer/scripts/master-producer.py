@@ -44,7 +44,7 @@ _DARK_TEXTURE_MODEL = _mr.get_primary_model("music.dark_texture", "stable-audio-
 _EXTRA_INSTRUMENT_MODEL = _mr.get_primary_model("music.extra_instrument", "stable-audio-25") if _mr else "stable-audio-25"
 _CUSTOM_SAMPLE_MODEL = _mr.get_primary_model("music.custom_sample", "elevenlabs-sound-effects-v2") if _mr else "elevenlabs-sound-effects-v2"
 _FOLEY_SFX_MODEL = _mr.get_primary_model("music.foley_sfx", "elevenlabs-sound-effects-v2") if _mr else "elevenlabs-sound-effects-v2"
-_DIRECTOR_CHAIN = _mr.get_role_chain("llm.creative_director", ["deepseek-v4-flash", "qwen-3-7-plus", "qwen-3-8-flash"]) if _mr else ["deepseek-v4-flash", "qwen-3-7-plus", "qwen-3-8-flash"]
+_DIRECTOR_CHAIN = _mr.get_role_chain("llm.creative_director", ["z-ai-glm-5-3", "deepseek-v4-pro", "qwen-3-8-max", "deepseek-v4-flash"]) if _mr else ["z-ai-glm-5-3", "deepseek-v4-pro", "qwen-3-8-max", "deepseek-v4-flash"]
 
 # Telegram progress notifications
 _CHAT_ID = None
@@ -483,29 +483,42 @@ def compose_prompt(user_prompt, profile=None):
         f"{profile_hint}"
     )
 
-    payload = json.dumps({
-        "model": "zai-org-glm-5-1",
-        "messages": [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user_prompt[:800]},  # Cap input length
-        ],
-        "max_tokens": 500,
-        "temperature": 0.7,
-    }).encode()
+    _compose_chain = _mr.get_role_chain("llm.creative_director", _DIRECTOR_CHAIN) if _mr else list(_DIRECTOR_CHAIN)
 
     try:
-        req = urllib.request.Request(
-            "https://api.venice.ai/api/v1/chat/completions",
-            data=payload,
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}",
-            },
-            method="POST",
-        )
-        resp = urllib.request.urlopen(req, timeout=30)
-        result = json.loads(resp.read().decode())
-        enhanced = result["choices"][0]["message"]["content"].strip()
+        enhanced = ""
+        for _c_model in _compose_chain[:3]:
+            try:
+                _cv_params = _mr.build_venice_parameters(_c_model, role="llm.creative_director") if _mr else {"strip_thinking_response": True}
+                payload = json.dumps({
+                    "model": _c_model,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user_prompt[:800]},  # Cap input length
+                    ],
+                    "max_tokens": 700,
+                    "temperature": 0.7,
+                    "venice_parameters": _cv_params,
+                }).encode()
+                req = urllib.request.Request(
+                    "https://api.venice.ai/api/v1/chat/completions",
+                    data=payload,
+                    headers={
+                        "Content-Type": "application/json",
+                        "Authorization": f"Bearer {api_key}",
+                    },
+                    method="POST",
+                )
+                resp = urllib.request.urlopen(req, timeout=45)
+                result = json.loads(resp.read().decode())
+                _msg = (result.get("choices") or [{}])[0].get("message", {}) or {}
+                enhanced = (_msg.get("content") or _msg.get("reasoning_content") or "").strip()
+                if enhanced:
+                    break
+            except Exception as _ce:
+                log(f"  ⚠️ Compose model '{_c_model}' failed: {_ce}")
+        if not enhanced:
+            return user_prompt
         # Strip thinking tags
         if "<think>" in enhanced:
             enhanced = enhanced.split("</think>")[-1].strip()
@@ -562,14 +575,14 @@ Your response MUST include ALL of these:
 4. DETAILED sound palette (8-10 specific sounds with synthesis/recording descriptions):
    - e.g., "Reese bass: detuned saw waves with slow LFO modulation on filter cutoff"
    - e.g., "Amen break: pitched down -3 semitones, chopped, heavy parallel compression"
-5. Song structure with approximate bar counts:
-   - e.g., "Intro (8 bars, filtered pad) → Build (8 bars, adding hats+riser) → Drop (16 bars, full energy)"
+5. Progressive anti-repetition song structure with distinct internal movement & bar counts (NO static 4-bar loops):
+   - e.g., "Intro (8 bars, filtered atmospheric pull + single motif hint) → Drop 1 (16 bars, main sub & pocket with bar-8 snare/hat switchup) → Breakdown (8-12 bars, stripped tension + solo counter-melody) → Drop 2 (16 bars, evolved synth lead harmonization + added upper percussion) → Outro (8 bars, natural nocturnal fade where drums recede)"
 6. Mix characteristics:
    - Frequency balance (e.g., "sub-heavy below 60Hz, scooped 200-400Hz, crispy 8k+")
    - Stereo image (e.g., "mono bass center, wide reverb tails, stereo percussion")
-7. 3 well-known reference tracks in this exact style
-8. Production techniques specific to this genre
-9. What to AVOID (common mistakes that ruin this genre)
+7. 3 well-known reference tracks matching the exact listener intent
+8. Anti-repetition & dynamic contrast techniques specific to this genre (syncopated bar-end turnarounds, filter automation, call-and-response phrases)
+9. Exact listener intent translation (honor every mood, tempo, vocal constraint, and scene cue requested rather than generic filler) and what to AVOID
 
 Output ONLY the production brief as flowing text. No markdown headers, no numbered lists, no labels. Write it as a continuous, detailed description that could be fed directly to a music generation AI."""
 
@@ -589,29 +602,43 @@ Output ONLY the production brief as flowing text. No markdown headers, no number
         profile_ctx += "Incorporate the profile's established style while exploring the requested direction."
         system += profile_ctx
 
-    payload = json.dumps({
-        "model": "zai-org-glm-5-1",
-        "messages": [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user_prompt},
-        ],
-        "max_tokens": 800,
-        "temperature": 0.6,
-    }).encode()
+    _research_chain = _mr.get_role_chain("llm.research", ["claude-sonnet-5-5", "deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-8-max"]) if _mr else ["claude-sonnet-5-5", "deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-8-max"]
 
     try:
-        req = urllib.request.Request(
-            "https://api.venice.ai/api/v1/chat/completions",
-            data=payload,
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}",
-            },
-            method="POST",
-        )
-        resp = urllib.request.urlopen(req, timeout=45)
-        result = json.loads(resp.read().decode())
-        researched = result["choices"][0]["message"]["content"].strip()
+        researched = ""
+        for _r_model in _research_chain[:3]:
+            try:
+                _rv_params = _mr.build_venice_parameters(_r_model, role="llm.research", disable_thinking=False) if _mr else {"strip_thinking_response": True}
+                payload = json.dumps({
+                    "model": _r_model,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                    "max_tokens": 1600,
+                    "temperature": 0.55,
+                    "venice_parameters": _rv_params,
+                }).encode()
+                req = urllib.request.Request(
+                    "https://api.venice.ai/api/v1/chat/completions",
+                    data=payload,
+                    headers={
+                        "Content-Type": "application/json",
+                        "Authorization": f"Bearer {api_key}",
+                    },
+                    method="POST",
+                )
+                resp = urllib.request.urlopen(req, timeout=65)
+                result = json.loads(resp.read().decode())
+                _msg = (result.get("choices") or [{}])[0].get("message", {}) or {}
+                researched = (_msg.get("content") or _msg.get("reasoning_content") or "").strip()
+                if researched:
+                    log(f"  🔬 Genre research synthesized via {_r_model}")
+                    break
+            except Exception as _re:
+                log(f"  ⚠️ Research model '{_r_model}' failed: {_re}")
+        if not researched:
+            return user_prompt
         if "<think>" in researched:
             researched = researched.split("</think>")[-1].strip()
         # Strip meta-commentary
@@ -906,15 +933,16 @@ OUTPUT VALID JSON (no markdown, no code fences):
     if lyrics:
         user_msg += f"\n\nLYRICS:\n{lyrics[:500]}"
 
-    director_model = os.environ.get("DIRECTOR_MODEL", _DIRECTOR_CHAIN[0])
+    env_director_model = os.environ.get("DIRECTOR_MODEL", "").strip()
 
-    # Retry loop — fast structured JSON planner with non-thinking fallbacks
-    max_retries = 2
+    # Retry loop — iterate configured creative director chain on failure
+    max_retries = max(2, len(_DIRECTOR_CHAIN) - 1)
     for attempt in range(max_retries + 1):
+        director_model = env_director_model or _DIRECTOR_CHAIN[attempt % len(_DIRECTOR_CHAIN)]
         raw = ""
         try:
-            v_params = {"strip_thinking_response": True}
-            if "qwen" in director_model:
+            v_params = _mr.build_venice_parameters(director_model, role="llm.creative_director") if _mr else {"strip_thinking_response": True}
+            if not _mr and "qwen" in director_model:
                 v_params["disable_thinking"] = True
             req_body = {
                 "model": director_model,
@@ -4328,7 +4356,7 @@ def _next_augmented_stem_path(daw_stems_dir, role):
             idx += 1
 
 
-def augment_existing_session(session_dir, role, layer_prompt, placement=None, bpm_override=None, key_override=None):
+def augment_existing_session(session_dir, role, layer_prompt, placement=None, bpm_override=None, key_override=None, reuse_existing=False):
     """Add a new key/BPM-locked extra_instrument (~$0.19) or beat-locked custom_sample (~$0.02)
     onto an existing production session's daw_stems/ WITHOUT regenerating the main song.
     """
@@ -4391,22 +4419,59 @@ def augment_existing_session(session_dir, role, layer_prompt, placement=None, bp
 
     raw_file = None
     used_model = model_chain[0]
-    for cand_model in model_chain:
-        log(f"  🎛️ Augmenting session ({role}) with Venice model '{cand_model}' ({key_val} · {bpm_val} BPM)...")
-        try:
-            gen_path = generate_stem(
-                role,
-                full_prompt,
-                duration=(min(int(round(main_dur)), 180) if role == "extra_instrument" else 6),
-                stems_dir=aug_dir,
-                model_override=cand_model,
-            )
-            if gen_path and os.path.isfile(gen_path) and os.path.getsize(gen_path) > 4000:
-                raw_file = gen_path
-                used_model = cand_model
+
+    if reuse_existing:
+        import glob as _glob
+        existing_cands = []
+        for ext in ("flac", "wav", "mp3"):
+            existing_cands.extend(_glob.glob(os.path.join(aug_dir, "**", f"{role}_*.{ext}"), recursive=True))
+        for cand_model in model_chain:
+            safe_m = cand_model.replace("/", "_").replace(":", "_")
+            hit = None
+            for ep in sorted(existing_cands, key=os.path.getmtime, reverse=True):
+                bn = os.path.basename(ep)
+                if bn.startswith(f"{role}_{safe_m}.") and os.path.isfile(ep) and os.path.getsize(ep) > 100000:
+                    hit = ep
+                    break
+            if hit:
+                raw_file = hit
+                used_model = f"{cand_model} (reused)"
+                est_cost = 0.0
+                log(f"  ♻️ Reusing existing {role} stem on disk ({cand_model}): {os.path.basename(hit)} ($0.00)")
                 break
-        except Exception as ge:
-            log(f"  ⚠️ Augment model '{cand_model}' failed: {ge}")
+        if not raw_file and existing_cands:
+            for ep in sorted(existing_cands, key=os.path.getmtime, reverse=True):
+                if os.path.isfile(ep) and os.path.getsize(ep) > 100000:
+                    raw_file = ep
+                    used_model = f"{os.path.splitext(os.path.basename(ep))[0]} (reused)"
+                    est_cost = 0.0
+                    log(f"  ♻️ Reusing existing {role} stem on disk: {os.path.basename(ep)} ($0.00)")
+                    break
+
+    if not raw_file:
+        for cand_model in model_chain:
+            log(f"  🎛️ Augmenting session ({role}) with Venice model '{cand_model}' ({key_val} · {bpm_val} BPM)...")
+            try:
+                gen_res = generate_stem(
+                    role,
+                    full_prompt,
+                    duration=(min(int(round(main_dur)), 180) if role == "extra_instrument" else 6),
+                    stems_dir=aug_dir,
+                    model_override=cand_model,
+                )
+                gen_path = gen_res.get("file") if isinstance(gen_res, dict) else gen_res
+                if gen_path and os.path.isfile(gen_path) and os.path.getsize(gen_path) > 4000:
+                    raw_file = gen_path
+                    used_model = (gen_res.get("model") if isinstance(gen_res, dict) else None) or cand_model
+                    cost_obj = gen_res.get("cost") if isinstance(gen_res, dict) else None
+                    if isinstance(cost_obj, dict) and cost_obj.get("cost_usd") is not None:
+                        try:
+                            est_cost = float(cost_obj["cost_usd"])
+                        except Exception:
+                            pass
+                    break
+            except Exception as ge:
+                log(f"  ⚠️ Augment model '{cand_model}' failed: {ge}")
 
     if not raw_file:
         raise RuntimeError(f"All Venice models failed for {role} augmentation: {model_chain}")
@@ -4508,6 +4573,8 @@ def main():
     parser.add_argument("--augment-placement", default=None, help="Section placement (breakdown_drop2, verse_outro, build_drop2, call_response, turnarounds, breakdown_accent, drop_punctuate)")
     parser.add_argument("--augment-bpm", default=None, help="Optional BPM override for --augment-session")
     parser.add_argument("--augment-key", default=None, help="Optional musical key override for --augment-session")
+    parser.add_argument("--augment-reuse", action="store_true", default=False,
+                        help="Reuse matching already-generated augmented stems in stems/augmented before calling Venice")
     parser.add_argument("--lyrics", default=None, help="Song lyrics (triggers vocal model)")
     parser.add_argument("--quality", default="standard", choices=["quick", "standard", "premium", "hyperspatial"],
                         help="Production quality tier (default: standard)")
@@ -4562,6 +4629,7 @@ def main():
                 placement=args.augment_placement,
                 bpm_override=args.augment_bpm,
                 key_override=args.augment_key,
+                reuse_existing=args.augment_reuse,
             )
             print(json.dumps(result))
             return

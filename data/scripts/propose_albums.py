@@ -806,16 +806,10 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
   }}
 ]"""
 
-    models = [
-        VENICE_MODEL,
-        FALLBACK_MODEL,
-        VENICE_MODEL,
-        FALLBACK_MODEL,
-        VENICE_MODEL,
-        FALLBACK_MODEL,
-        "qwen-3-8-flash",
-        FALLBACK_MODEL,
-    ]
+    models = list(_PROPOSAL_CHAIN)
+    while len(models) < MAX_RETRIES:
+        models.extend(_PROPOSAL_CHAIN[:3])
+    models = models[:MAX_RETRIES]
     accepted_proposals = []
     seen_in_batch = {
         "albums": set(),
@@ -972,7 +966,7 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
   }}
 ]"""
 
-    models = [VENICE_MODEL, FALLBACK_MODEL, "deepseek-v4-flash", "llama-3.3-70b", "qwen-3-7-plus", "deepseek-v4-flash"]
+    models = list(_PROPOSAL_CHAIN) + [m for m in ("deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-7-plus", "deepseek-v4-flash") if m not in _PROPOSAL_CHAIN]
     accepted_refined = []
     seen_refined_albums = set()
     for attempt in range(len(models)):

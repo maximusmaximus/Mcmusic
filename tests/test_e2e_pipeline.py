@@ -1082,6 +1082,118 @@ class TestHermeticE2EPipeline(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_09_augment_dict_unpack_and_reuse_existing_e2e(self):
+        """E2E: augment_existing_session unpacks dict from generate_stem() AND reuses existing augmented FLACs at $0."""
+        import wave
+        tmp = Path(tempfile.mkdtemp(prefix="e2e_aug_"))
+        has_ffmpeg = shutil.which("ffmpeg") is not None
+
+        def _write_wav(path, frames=48000):
+            with wave.open(str(path), "wb") as wf:
+                wf.setnchannels(2)
+                wf.setsampwidth(2)
+                wf.setframerate(48000)
+                wf.writeframes(b"\x10\x00\xf0\xff" * frames)
+
+        try:
+            mp_path = REPO_ROOT / "data" / "skills" / "master-producer" / "master-producer" / "scripts" / "master-producer.py"
+            mp_mod = _load_module("mp_aug_e2e", mp_path)
+
+            sess = tmp / "session"
+            daw_stems = sess / "daw_stems"
+            daw_stems.mkdir(parents=True)
+            (sess / "production_plan.json").write_text(json.dumps({"bpm": 149, "key": "Dm"}), encoding="utf-8")
+
+            main_wav = daw_stems / "01_main.wav"
+            old_extra = daw_stems / "07_extra_instrument.wav"
+            aug_single = sess / "stems" / "augmented" / "singles" / "2026-12-19"
+            aug_single.mkdir(parents=True)
+            gen_flac = aug_single / "extra_instrument_stable-audio-25.flac"
+
+            if has_ffmpeg:
+                subprocess.run(
+                    ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=55:duration=12:sample_rate=48000", "-ar", "48000", "-ac", "2", str(main_wav)],
+                    check=True, timeout=20,
+                )
+                subprocess.run(
+                    ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "anoisesrc=duration=12:sample_rate=48000", "-compression_level", "0", "-ar", "48000", "-ac", "2", str(gen_flac)],
+                    check=True, timeout=20,
+                )
+            else:
+                _write_wav(main_wav, frames=96000)
+                gen_flac.write_bytes(b"fLaC" + (b"\x01\x02\x03\x04" * 30000))
+            shutil.copy2(main_wav, old_extra)
+            self.assertGreater(gen_flac.stat().st_size, 100_000)
+
+            orig_gen = mp_mod.generate_stem
+            orig_probe = mp_mod._probe_wav_duration_sec
+            orig_analyze = mp_mod.analyze_stem
+            orig_align = mp_mod.align_stem_to_main
+            orig_fx = mp_mod.process_stem_effects
+            orig_lvl = mp_mod.measure_post_fx_stem_levels
+            orig_sub = mp_mod.subprocess.run
+            calls = []
+            try:
+                def _fake_generate_stem(stem_name, prompt, duration=15, stems_dir=None, model_override=None):
+                    calls.append((stem_name, model_override))
+                    return {
+                        "role": stem_name,
+                        "model": model_override or "stable-audio-25",
+                        "prompt": prompt,
+                        "file": str(gen_flac),
+                        "generation_time": 1.2,
+                        "cost": {"cost_usd": 0.19},
+                    }
+
+                mp_mod.generate_stem = _fake_generate_stem
+                if not has_ffmpeg:
+                    mp_mod._probe_wav_duration_sec = lambda p, default_sec=220.0: 12.0
+                    mp_mod.analyze_stem = lambda p: {"rms": -20.0}
+                    mp_mod.align_stem_to_main = lambda p, *a, **kw: p
+                    mp_mod.process_stem_effects = lambda p, *a, **kw: p
+                    mp_mod.measure_post_fx_stem_levels = lambda items: {}
+
+                    class _FakeRes:
+                        returncode = 0
+                        stderr = ""
+                        stdout = ""
+
+                    def _fake_sub(cmd, *a, **kw):
+                        if cmd and str(cmd[0]) == "ffmpeg" and str(cmd[-1]).endswith(".wav"):
+                            _write_wav(Path(cmd[-1]), frames=30000)
+                        return _FakeRes()
+
+                    mp_mod.subprocess.run = _fake_sub
+
+                # Pass 1: fresh generate_stem dict unpacking -> writes 09_extra_instrument_2.wav (no TypeError!)
+                res1 = mp_mod.augment_existing_session(str(sess), "extra_instrument", "dark bowed solo cello lament")
+                self.assertTrue(res1["success"])
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(res1["model"], "stable-audio-25")
+                self.assertAlmostEqual(float(res1["cost_usd"]), 0.19, places=2)
+                self.assertTrue(os.path.isfile(res1["stem_file"]))
+                self.assertEqual(os.path.basename(res1["stem_file"]), "09_extra_instrument_2.wav")
+                self.assertGreater(os.path.getsize(res1["stem_file"]), 50_000)
+
+                # Pass 2: reuse_existing=True -> ZERO generate_stem calls, $0.00, writes 10_extra_instrument_3.wav
+                res2 = mp_mod.augment_existing_session(str(sess), "extra_instrument", "dark bowed solo cello lament", reuse_existing=True)
+                self.assertTrue(res2["success"])
+                self.assertEqual(len(calls), 1, "reuse_existing=True must NOT invoke Venice generate_stem again")
+                self.assertIn("reused", res2["model"])
+                self.assertEqual(float(res2["cost_usd"]), 0.0)
+                self.assertEqual(os.path.basename(res2["stem_file"]), "10_extra_instrument_3.wav")
+                self.assertGreater(os.path.getsize(res2["stem_file"]), 50_000)
+            finally:
+                mp_mod.generate_stem = orig_gen
+                mp_mod._probe_wav_duration_sec = orig_probe
+                mp_mod.analyze_stem = orig_analyze
+                mp_mod.align_stem_to_main = orig_align
+                mp_mod.process_stem_effects = orig_fx
+                mp_mod.measure_post_fx_stem_levels = orig_lvl
+                mp_mod.subprocess.run = orig_sub
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -776,6 +776,61 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertIn("show_alert=True", gw_txt)
         self.assertIn('"/status"', gw_txt)
 
+    def test_13_augment_dict_unpack_reuse_and_frontier_research_contracts(self):
+        """Verify <15s HTML escape, frontier llm.research role, zero dead glm-5-1, anti-repetition chapters & augment reuse."""
+        # 1. Registry includes frontier llm.research and upgraded planning roles while preserving $16.32 budget invariant
+        reg_mod = _load_module_from_path("model_registry_r13", SCRIPTS_DIR / "model_registry.py")
+        reg = reg_mod.load_registry(str(REPO_ROOT / "data" / "config" / "model_registry.json"))
+        ok, errs = reg_mod.validate_registry_schema(reg)
+        self.assertTrue(ok, f"Registry schema errors: {errs}")
+        self.assertIn("llm.research", reg["roles"])
+        self.assertEqual(reg["roles"]["llm.research"]["primary"], "claude-sonnet-5-5")
+        self.assertEqual(reg["roles"]["llm.showrunner"]["primary"], "deepseek-v4-pro")
+        self.assertEqual(reg["roles"]["llm.creative_director"]["primary"], "z-ai-glm-5-3")
+        self.assertEqual(reg["roles"]["llm.proposals"]["primary"], "qwen-3-8-max")
+
+        # 2. master-producer.py: dead zai-org-glm-5-1 removed; augment_existing_session unpacks dict and supports reuse_existing
+        mp_path = REPO_ROOT / "data" / "skills" / "master-producer" / "master-producer" / "scripts" / "master-producer.py"
+        mp_txt = mp_path.read_text(encoding="utf-8")
+        self.assertNotIn("zai-org-glm-5-1", mp_txt)
+        self.assertIn("reuse_existing=False", mp_txt)
+        self.assertIn("--augment-reuse", mp_txt)
+        self.assertIn('gen_res.get("file")', mp_txt)
+
+        # 3. produce-album.py: COHESIVE_CHAPTER_ROLES carry distinct groove/bass/lead personas & wider pocket
+        pa_path = REPO_ROOT / "data" / "skills" / "master-producer" / "master-producer" / "scripts" / "produce-album.py"
+        pa_mod = _load_module_from_path("produce_album_r13", pa_path)
+        grid = pa_mod.derive_cohesive_album_grid("NEON VOLTAGE - clinical witch house trap. 145-153 BPM, Dm.", 5)
+        self.assertEqual(len(grid), 5)
+        self.assertEqual(len({g["groove"] for g in grid}), 5, "Each track chapter must have a distinct rhythmic groove")
+        self.assertEqual(len({g["lead_timbre"] for g in grid}), 5, "Each track chapter must have a distinct lead synth timbre")
+        bpms = [g["bpm"] for g in grid]
+        self.assertGreaterEqual(max(bpms) - min(bpms), 6)
+        self.assertLessEqual(max(bpms) - min(bpms), 10)
+        self.assertIn("ANTI-REPETITION & PROGRESSIVE EVOLUTION", pa_path.read_text(encoding="utf-8"))
+
+        # 4. album_pipeline.py: finishing_soon HTML escapes '<15s' cleanly (prevents Telegram HTTP 400 Bad Request)
+        pipe_mod = _load_module_from_path("album_pipeline_r13", SCRIPTS_DIR / "album_pipeline.py")
+        t0 = 1_700_000_000.0
+        snap_fin = {
+            "album": "NEON VOLTAGE",
+            "mode": "full",
+            "total_tracks": 5,
+            "phase": 1,
+            "status": "processing",
+            "detail": "Done",
+            "started_at": t0 - 1500,
+            "phase_started_at": t0 - 1500,
+            "item_started_at": t0 - 5,
+            "phase_items_total": 5,
+            "phase_items_done": 5,
+            "item_durations_sec": [250.0] * 5,
+            "completed_phases": {},
+        }
+        card = pipe_mod.render_live_status_card(snap_fin, now=t0)
+        self.assertIn("&lt;15s", card)
+        self.assertNotIn("<15s", card)
+
 
 if __name__ == "__main__":
     unittest.main()

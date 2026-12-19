@@ -124,8 +124,14 @@ def audit_and_heal():
             issues.append("album_pipeline.py missing evaluate_venice_budget, optional_layers_buffer, or ap:credit:added button")
         if "--closer-duration" not in txt:
             issues.append("album_pipeline.py missing --closer-duration handoff")
-        if "plan_album_visual_showrunner" not in txt or "--redo-cover" not in txt or "_is_cover_3k_ready" not in txt:
-            issues.append("album_pipeline.py missing cohesive Album Visual Showrunner, --redo-cover CLI, or 3000x3000 gate")
+        if (
+            "plan_album_visual_showrunner" not in txt
+            or "--redo-cover" not in txt
+            or "_is_cover_3k_ready" not in txt
+            or "--fix-reuse-existing" not in txt
+            or 'phase_left_plain = "<15s"' in txt
+        ):
+            issues.append("album_pipeline.py missing cohesive Album Visual Showrunner, --redo-cover CLI, 3000x3000 gate, --fix-reuse-existing, or escaped &lt;15s HTML")
         if "--fix-songs" not in txt or "_archive_and_clear_album_tracks" not in txt or "parse_song_fix_flag" not in txt:
             issues.append("album_pipeline.py missing unified --fix-songs CLI, safe take archival, or parse_song_fix_flag")
         if "render_live_status_popup" not in txt or "compute_live_eta_from_snapshot" not in txt or "--publish-status" not in txt:
@@ -222,6 +228,8 @@ def audit_and_heal():
                 or "4-TIER DYNAMIC STEM SPACING & NATURAL FADE-OUT" not in soul_txt
                 or "WITCH-HOUSE BASS ANCHOR" not in soul_txt
                 or "ADAPTIVE EXTRA INSTRUMENTS" not in soul_txt
+                or "llm.research" not in soul_txt
+                or "--fix-reuse-existing" not in soul_txt
             ):
                 patch_soul = os.path.join(SCRIPTS_DIR, "patch_soul.py")
                 if os.path.exists(patch_soul):
