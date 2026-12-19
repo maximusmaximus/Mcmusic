@@ -1,0 +1,194 @@
+{
+  "slug": "kinetic-overdrive",
+  "title": "KINETIC OVERDRIVE",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "Nightride Trap",
+  "status": "release-ready",
+  "date": "2026-08-30",
+  "soundcloud_playlist_url": "",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/album_cover.jpg",
+    "size": 578192,
+    "size_human": "564.6 KB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "SHINJUKU BLACKOUT",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_SHINJUKU_BLACKOUT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/audio/01_SHINJUKU_BLACKOUT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/01_SHINJUKU_BLACKOUT_MASTER.flac",
+        "size": 30372243,
+        "size_human": "29.0 MB"
+      },
+      "mp3": {
+        "filename": "01_SHINJUKU_BLACKOUT_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/audio/01_SHINJUKU_BLACKOUT_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/01_SHINJUKU_BLACKOUT_MASTER.mp3",
+        "size": 5393726,
+        "size_human": "5.1 MB"
+      },
+      "artwork": {
+        "filename": "01_SHINJUKU_BLACKOUT.png",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/01_SHINJUKU_BLACKOUT.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/01_SHINJUKU_BLACKOUT.png",
+        "size": 11026962,
+        "size_human": "10.5 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "NITRO SURGE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_NITRO_SURGE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/audio/02_NITRO_SURGE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/02_NITRO_SURGE_MASTER.flac",
+        "size": 30036141,
+        "size_human": "28.6 MB"
+      },
+      "mp3": {
+        "filename": "02_NITRO_SURGE_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/audio/02_NITRO_SURGE_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/02_NITRO_SURGE_MASTER.mp3",
+        "size": 5222648,
+        "size_human": "5.0 MB"
+      },
+      "artwork": {
+        "filename": "02_NITRO_SURGE.png",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/02_NITRO_SURGE.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/02_NITRO_SURGE.png",
+        "size": 11317407,
+        "size_human": "10.8 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "RADAR GHOST",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_RADAR_GHOST_MASTER.flac",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/audio/03_RADAR_GHOST_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/03_RADAR_GHOST_MASTER.flac",
+        "size": 29150990,
+        "size_human": "27.8 MB"
+      },
+      "mp3": {
+        "filename": "03_RADAR_GHOST_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/audio/03_RADAR_GHOST_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/03_RADAR_GHOST_MASTER.mp3",
+        "size": 5142488,
+        "size_human": "4.9 MB"
+      },
+      "artwork": {
+        "filename": "03_RADAR_GHOST.png",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/03_RADAR_GHOST.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/03_RADAR_GHOST.png",
+        "size": 8474799,
+        "size_human": "8.1 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "OVERSTEER PROTOCOL",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_OVERSTEER_PROTOCOL_MASTER.flac",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/audio/04_OVERSTEER_PROTOCOL_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/04_OVERSTEER_PROTOCOL_MASTER.flac",
+        "size": 31215456,
+        "size_human": "29.8 MB"
+      },
+      "mp3": {
+        "filename": "04_OVERSTEER_PROTOCOL_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/audio/04_OVERSTEER_PROTOCOL_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/04_OVERSTEER_PROTOCOL_MASTER.mp3",
+        "size": 5075775,
+        "size_human": "4.8 MB"
+      },
+      "artwork": {
+        "filename": "04_OVERSTEER_PROTOCOL.png",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/04_OVERSTEER_PROTOCOL.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/04_OVERSTEER_PROTOCOL.png",
+        "size": 12581184,
+        "size_human": "12.0 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "STATIC HIGHWAY",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_STATIC_HIGHWAY_MASTER.flac",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/audio/05_STATIC_HIGHWAY_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/05_STATIC_HIGHWAY_MASTER.flac",
+        "size": 28441455,
+        "size_human": "27.1 MB"
+      },
+      "mp3": {
+        "filename": "05_STATIC_HIGHWAY_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/audio/05_STATIC_HIGHWAY_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/05_STATIC_HIGHWAY_MASTER.mp3",
+        "size": 5104835,
+        "size_human": "4.9 MB"
+      },
+      "artwork": {
+        "filename": "05_STATIC_HIGHWAY.png",
+        "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/05_STATIC_HIGHWAY.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/05_STATIC_HIGHWAY.png",
+        "size": 12478796,
+        "size_human": "11.9 MB"
+      }
+    }
+  ],
+  "extra_artwork": [
+    {
+      "filename": "kinetic_overdrive_01_cover.jpg",
+      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_01_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_01_cover.jpg",
+      "size": 581491,
+      "size_human": "567.9 KB"
+    },
+    {
+      "filename": "kinetic_overdrive_02_cover.jpg",
+      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_02_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_02_cover.jpg",
+      "size": 463303,
+      "size_human": "452.4 KB"
+    },
+    {
+      "filename": "kinetic_overdrive_03_cover.jpg",
+      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_03_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_03_cover.jpg",
+      "size": 568377,
+      "size_human": "555.1 KB"
+    },
+    {
+      "filename": "kinetic_overdrive_04_cover.jpg",
+      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_04_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_04_cover.jpg",
+      "size": 568098,
+      "size_human": "554.8 KB"
+    },
+    {
+      "filename": "kinetic_overdrive_05_cover.jpg",
+      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_05_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_05_cover.jpg",
+      "size": 501728,
+      "size_human": "490.0 KB"
+    }
+  ],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/kinetic-overdrive/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/release.json",
+    "size": 2419,
+    "size_human": "2.4 KB"
+  }
+}

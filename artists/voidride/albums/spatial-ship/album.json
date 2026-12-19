@@ -1,0 +1,122 @@
+{
+  "slug": "spatial-ship",
+  "title": "SPATIAL SHIP",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "release-ready",
+  "date": "2026-08-27",
+  "soundcloud_playlist_url": "",
+  "track_count": 5,
+  "album_cover": null,
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "COLD BERTH",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_COLD_BERTH_MASTER.flac",
+        "r2_key": "artists/voidride/albums/spatial-ship/audio/01_COLD_BERTH_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/spatial-ship/audio/01_COLD_BERTH_MASTER.flac",
+        "size": 51069824,
+        "size_human": "48.7 MB"
+      },
+      "mp3": {
+        "filename": "01_COLD_BERTH_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/spatial-ship/audio/01_COLD_BERTH_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/spatial-ship/audio/01_COLD_BERTH_MASTER.mp3",
+        "size": 10411244,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 2,
+      "title": "FULLBURN",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_FULLBURN_MASTER.flac",
+        "r2_key": "artists/voidride/albums/spatial-ship/audio/02_FULLBURN_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/spatial-ship/audio/02_FULLBURN_MASTER.flac",
+        "size": 53957843,
+        "size_human": "51.5 MB"
+      },
+      "mp3": {
+        "filename": "02_FULLBURN_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/spatial-ship/audio/02_FULLBURN_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/spatial-ship/audio/02_FULLBURN_MASTER.mp3",
+        "size": 10404524,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 3,
+      "title": "IGNITION VECTOR",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_IGNITION_VECTOR_MASTER.flac",
+        "r2_key": "artists/voidride/albums/spatial-ship/audio/03_IGNITION_VECTOR_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/spatial-ship/audio/03_IGNITION_VECTOR_MASTER.flac",
+        "size": 53465796,
+        "size_human": "51.0 MB"
+      },
+      "mp3": {
+        "filename": "03_IGNITION_VECTOR_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/spatial-ship/audio/03_IGNITION_VECTOR_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/spatial-ship/audio/03_IGNITION_VECTOR_MASTER.mp3",
+        "size": 10409324,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 4,
+      "title": "NULLWAKE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_NULLWAKE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/spatial-ship/audio/04_NULLWAKE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/spatial-ship/audio/04_NULLWAKE_MASTER.flac",
+        "size": 50871596,
+        "size_human": "48.5 MB"
+      },
+      "mp3": {
+        "filename": "04_NULLWAKE_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/spatial-ship/audio/04_NULLWAKE_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/spatial-ship/audio/04_NULLWAKE_MASTER.mp3",
+        "size": 10407404,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 5,
+      "title": "PERIGEE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_PERIGEE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/spatial-ship/audio/05_PERIGEE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/spatial-ship/audio/05_PERIGEE_MASTER.flac",
+        "size": 52969148,
+        "size_human": "50.5 MB"
+      },
+      "mp3": {
+        "filename": "05_PERIGEE_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/spatial-ship/audio/05_PERIGEE_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/spatial-ship/audio/05_PERIGEE_MASTER.mp3",
+        "size": 10407404,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/spatial-ship/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/spatial-ship/release.json",
+    "size": 358,
+    "size_human": "358 B"
+  }
+}

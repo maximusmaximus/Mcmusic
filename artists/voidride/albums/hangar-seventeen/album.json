@@ -1,0 +1,128 @@
+{
+  "slug": "hangar-seventeen",
+  "title": "HANGAR SEVENTEEN",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "hyperspatial nightride bass / witch house",
+  "status": "published",
+  "date": "2026-10-18",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/hangar-seventeen",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/hangar-seventeen/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/hangar-seventeen/artwork/album_cover.jpg",
+    "size": 292061,
+    "size_human": "285.2 KB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "COLD FUSELAGE",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/cold-fuselage",
+      "flac": {
+        "filename": "01_COLD_FUSELAGE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/hangar-seventeen/audio/01_COLD_FUSELAGE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/hangar-seventeen/audio/01_COLD_FUSELAGE_MASTER.flac",
+        "size": 48841645,
+        "size_human": "46.6 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_COLD_FUSELAGE.jpg",
+        "r2_key": "artists/voidride/albums/hangar-seventeen/artwork/01_COLD_FUSELAGE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/hangar-seventeen/artwork/01_COLD_FUSELAGE.jpg",
+        "size": 2964966,
+        "size_human": "2.8 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "RIVET SILENCE",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/rivet-silence",
+      "flac": {
+        "filename": "02_RIVET_SILENCE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/hangar-seventeen/audio/02_RIVET_SILENCE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/hangar-seventeen/audio/02_RIVET_SILENCE_MASTER.flac",
+        "size": 46959878,
+        "size_human": "44.8 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_RIVET_SILENCE.jpg",
+        "r2_key": "artists/voidride/albums/hangar-seventeen/artwork/02_RIVET_SILENCE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/hangar-seventeen/artwork/02_RIVET_SILENCE.jpg",
+        "size": 266540,
+        "size_human": "260.3 KB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "TARMAC WRAITH",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/tarmac-wraith",
+      "flac": {
+        "filename": "03_TARMAC_WRAITH_MASTER.flac",
+        "r2_key": "artists/voidride/albums/hangar-seventeen/audio/03_TARMAC_WRAITH_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/hangar-seventeen/audio/03_TARMAC_WRAITH_MASTER.flac",
+        "size": 50375955,
+        "size_human": "48.0 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_TARMAC_WRAITH.jpg",
+        "r2_key": "artists/voidride/albums/hangar-seventeen/artwork/03_TARMAC_WRAITH.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/hangar-seventeen/artwork/03_TARMAC_WRAITH.jpg",
+        "size": 2397439,
+        "size_human": "2.3 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "WING SHADOW",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/wing-shadow",
+      "flac": {
+        "filename": "04_WING_SHADOW_MASTER.flac",
+        "r2_key": "artists/voidride/albums/hangar-seventeen/audio/04_WING_SHADOW_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/hangar-seventeen/audio/04_WING_SHADOW_MASTER.flac",
+        "size": 48667400,
+        "size_human": "46.4 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_WING_SHADOW.jpg",
+        "r2_key": "artists/voidride/albums/hangar-seventeen/artwork/04_WING_SHADOW.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/hangar-seventeen/artwork/04_WING_SHADOW.jpg",
+        "size": 2486914,
+        "size_human": "2.4 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "HELIUM BLEED",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/helium-bleed",
+      "flac": {
+        "filename": "05_HELIUM_BLEED_MASTER.flac",
+        "r2_key": "artists/voidride/albums/hangar-seventeen/audio/05_HELIUM_BLEED_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/hangar-seventeen/audio/05_HELIUM_BLEED_MASTER.flac",
+        "size": 52582553,
+        "size_human": "50.1 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_HELIUM_BLEED.jpg",
+        "r2_key": "artists/voidride/albums/hangar-seventeen/artwork/05_HELIUM_BLEED.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/hangar-seventeen/artwork/05_HELIUM_BLEED.jpg",
+        "size": 2520601,
+        "size_human": "2.4 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/hangar-seventeen/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/hangar-seventeen/release.json",
+    "size": 1870,
+    "size_human": "1.8 KB"
+  }
+}

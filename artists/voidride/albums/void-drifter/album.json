@@ -1,0 +1,128 @@
+{
+  "slug": "void-drifter",
+  "title": "VOID DRIFTER",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "hyperspatial nightride bass / witch house",
+  "status": "published",
+  "date": "2026-12-13",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/void-drifter",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/void-drifter/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/void-drifter/artwork/album_cover.jpg",
+    "size": 1470537,
+    "size_human": "1.4 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "NULL SPACE",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/null-space",
+      "flac": {
+        "filename": "01_NULL_SPACE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/void-drifter/audio/01_NULL_SPACE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/void-drifter/audio/01_NULL_SPACE_MASTER.flac",
+        "size": 43341204,
+        "size_human": "41.3 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_NULL_SPACE.jpg",
+        "r2_key": "artists/voidride/albums/void-drifter/artwork/01_NULL_SPACE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/void-drifter/artwork/01_NULL_SPACE.jpg",
+        "size": 1671003,
+        "size_human": "1.6 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "ZERO GRAVITY",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/zero-gravity",
+      "flac": {
+        "filename": "02_ZERO_GRAVITY_MASTER.flac",
+        "r2_key": "artists/voidride/albums/void-drifter/audio/02_ZERO_GRAVITY_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/void-drifter/audio/02_ZERO_GRAVITY_MASTER.flac",
+        "size": 42849292,
+        "size_human": "40.9 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_ZERO_GRAVITY.jpg",
+        "r2_key": "artists/voidride/albums/void-drifter/artwork/02_ZERO_GRAVITY.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/void-drifter/artwork/02_ZERO_GRAVITY.jpg",
+        "size": 1537806,
+        "size_human": "1.5 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "ORBIT DECAY",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/orbit-decay",
+      "flac": {
+        "filename": "03_ORBIT_DECAY_MASTER.flac",
+        "r2_key": "artists/voidride/albums/void-drifter/audio/03_ORBIT_DECAY_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/void-drifter/audio/03_ORBIT_DECAY_MASTER.flac",
+        "size": 44405116,
+        "size_human": "42.3 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_ORBIT_DECAY.jpg",
+        "r2_key": "artists/voidride/albums/void-drifter/artwork/03_ORBIT_DECAY.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/void-drifter/artwork/03_ORBIT_DECAY.jpg",
+        "size": 2125910,
+        "size_human": "2.0 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "STATIC VOID",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/static-void",
+      "flac": {
+        "filename": "04_STATIC_VOID_MASTER.flac",
+        "r2_key": "artists/voidride/albums/void-drifter/audio/04_STATIC_VOID_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/void-drifter/audio/04_STATIC_VOID_MASTER.flac",
+        "size": 40037481,
+        "size_human": "38.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_STATIC_VOID.jpg",
+        "r2_key": "artists/voidride/albums/void-drifter/artwork/04_STATIC_VOID.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/void-drifter/artwork/04_STATIC_VOID.jpg",
+        "size": 2181555,
+        "size_human": "2.1 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "EVENT HORIZON",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/event-horizon",
+      "flac": {
+        "filename": "05_EVENT_HORIZON_MASTER.flac",
+        "r2_key": "artists/voidride/albums/void-drifter/audio/05_EVENT_HORIZON_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/void-drifter/audio/05_EVENT_HORIZON_MASTER.flac",
+        "size": 49093222,
+        "size_human": "46.8 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_EVENT_HORIZON.jpg",
+        "r2_key": "artists/voidride/albums/void-drifter/artwork/05_EVENT_HORIZON.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/void-drifter/artwork/05_EVENT_HORIZON.jpg",
+        "size": 1206641,
+        "size_human": "1.2 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/void-drifter/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/void-drifter/release.json",
+    "size": 1839,
+    "size_human": "1.8 KB"
+  }
+}

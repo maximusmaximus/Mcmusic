@@ -1,0 +1,116 @@
+{
+  "slug": "neon-voltage",
+  "title": "NEON VOLTAGE",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "audio-ready",
+  "date": "",
+  "soundcloud_playlist_url": "",
+  "track_count": 5,
+  "album_cover": null,
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "ARC FLASH",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_ARC_FLASH_MASTER.flac",
+        "r2_key": "artists/voidride/albums/neon-voltage/audio/01_ARC_FLASH_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/audio/01_ARC_FLASH_MASTER.flac",
+        "size": 44089693,
+        "size_human": "42.0 MB"
+      },
+      "mp3": {
+        "filename": "01_ARC_FLASH_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/neon-voltage/audio/01_ARC_FLASH_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/audio/01_ARC_FLASH_MASTER.mp3",
+        "size": 8804136,
+        "size_human": "8.4 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 2,
+      "title": "CIRCUIT BREAK",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_CIRCUIT_BREAK_MASTER.flac",
+        "r2_key": "artists/voidride/albums/neon-voltage/audio/02_CIRCUIT_BREAK_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/audio/02_CIRCUIT_BREAK_MASTER.flac",
+        "size": 44593160,
+        "size_human": "42.5 MB"
+      },
+      "mp3": {
+        "filename": "02_CIRCUIT_BREAK_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/neon-voltage/audio/02_CIRCUIT_BREAK_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/audio/02_CIRCUIT_BREAK_MASTER.mp3",
+        "size": 8965420,
+        "size_human": "8.6 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 3,
+      "title": "SURGE PROTOCOL",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_SURGE_PROTOCOL_MASTER.flac",
+        "r2_key": "artists/voidride/albums/neon-voltage/audio/03_SURGE_PROTOCOL_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/audio/03_SURGE_PROTOCOL_MASTER.flac",
+        "size": 44409111,
+        "size_human": "42.4 MB"
+      },
+      "mp3": {
+        "filename": "03_SURGE_PROTOCOL_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/neon-voltage/audio/03_SURGE_PROTOCOL_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/audio/03_SURGE_PROTOCOL_MASTER.mp3",
+        "size": 8726381,
+        "size_human": "8.3 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 4,
+      "title": "GRID LOCK",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_GRID_LOCK_MASTER.flac",
+        "r2_key": "artists/voidride/albums/neon-voltage/audio/04_GRID_LOCK_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/audio/04_GRID_LOCK_MASTER.flac",
+        "size": 41856761,
+        "size_human": "39.9 MB"
+      },
+      "mp3": {
+        "filename": "04_GRID_LOCK_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/neon-voltage/audio/04_GRID_LOCK_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/audio/04_GRID_LOCK_MASTER.mp3",
+        "size": 8644776,
+        "size_human": "8.2 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 5,
+      "title": "SHORT CIRCUIT",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_SHORT_CIRCUIT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/neon-voltage/audio/05_SHORT_CIRCUIT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/audio/05_SHORT_CIRCUIT_MASTER.flac",
+        "size": 47856641,
+        "size_human": "45.6 MB"
+      },
+      "mp3": {
+        "filename": "05_SHORT_CIRCUIT_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/neon-voltage/audio/05_SHORT_CIRCUIT_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/audio/05_SHORT_CIRCUIT_MASTER.mp3",
+        "size": 9445420,
+        "size_human": "9.0 MB"
+      },
+      "artwork": null
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": null
+}

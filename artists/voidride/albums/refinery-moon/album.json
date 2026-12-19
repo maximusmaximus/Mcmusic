@@ -1,0 +1,128 @@
+{
+  "slug": "refinery-moon",
+  "title": "REFINERY MOON",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "ritual industrial trap / hyperspatial nightride bass",
+  "status": "published",
+  "date": "2026-10-19",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/refinery-moon",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/refinery-moon/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/artwork/album_cover.jpg",
+    "size": 2726127,
+    "size_human": "2.6 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "FLARE STACK",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/flare-stack",
+      "flac": {
+        "filename": "01_FLARE_STACK_MASTER.flac",
+        "r2_key": "artists/voidride/albums/refinery-moon/audio/01_FLARE_STACK_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/audio/01_FLARE_STACK_MASTER.flac",
+        "size": 54831712,
+        "size_human": "52.3 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_FLARE_STACK.jpg",
+        "r2_key": "artists/voidride/albums/refinery-moon/artwork/01_FLARE_STACK.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/artwork/01_FLARE_STACK.jpg",
+        "size": 2496638,
+        "size_human": "2.4 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "CATALYST HOUR",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/catalyst-hour",
+      "flac": {
+        "filename": "02_CATALYST_HOUR_MASTER.flac",
+        "r2_key": "artists/voidride/albums/refinery-moon/audio/02_CATALYST_HOUR_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/audio/02_CATALYST_HOUR_MASTER.flac",
+        "size": 53253198,
+        "size_human": "50.8 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_CATALYST_HOUR.jpg",
+        "r2_key": "artists/voidride/albums/refinery-moon/artwork/02_CATALYST_HOUR.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/artwork/02_CATALYST_HOUR.jpg",
+        "size": 2533113,
+        "size_human": "2.4 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "PIPE CHOIR",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/pipe-choir",
+      "flac": {
+        "filename": "03_PIPE_CHOIR_MASTER.flac",
+        "r2_key": "artists/voidride/albums/refinery-moon/audio/03_PIPE_CHOIR_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/audio/03_PIPE_CHOIR_MASTER.flac",
+        "size": 51354832,
+        "size_human": "49.0 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_PIPE_CHOIR.jpg",
+        "r2_key": "artists/voidride/albums/refinery-moon/artwork/03_PIPE_CHOIR.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/artwork/03_PIPE_CHOIR.jpg",
+        "size": 2054918,
+        "size_human": "2.0 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "CRUDE HALO",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/crude-halo",
+      "flac": {
+        "filename": "04_CRUDE_HALO_MASTER.flac",
+        "r2_key": "artists/voidride/albums/refinery-moon/audio/04_CRUDE_HALO_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/audio/04_CRUDE_HALO_MASTER.flac",
+        "size": 50993435,
+        "size_human": "48.6 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_CRUDE_HALO.jpg",
+        "r2_key": "artists/voidride/albums/refinery-moon/artwork/04_CRUDE_HALO.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/artwork/04_CRUDE_HALO.jpg",
+        "size": 2228239,
+        "size_human": "2.1 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "COLD CRACK",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/cold-crack",
+      "flac": {
+        "filename": "05_COLD_CRACK_MASTER.flac",
+        "r2_key": "artists/voidride/albums/refinery-moon/audio/05_COLD_CRACK_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/audio/05_COLD_CRACK_MASTER.flac",
+        "size": 53257899,
+        "size_human": "50.8 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_COLD_CRACK.jpg",
+        "r2_key": "artists/voidride/albums/refinery-moon/artwork/05_COLD_CRACK.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/artwork/05_COLD_CRACK.jpg",
+        "size": 2679181,
+        "size_human": "2.6 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/refinery-moon/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/release.json",
+    "size": 1845,
+    "size_human": "1.8 KB"
+  }
+}

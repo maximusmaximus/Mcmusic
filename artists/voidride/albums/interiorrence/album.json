@@ -1,0 +1,71 @@
+{
+  "slug": "interiorrence",
+  "title": "INTERIORRENCE",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "artwork-only",
+  "date": "",
+  "soundcloud_playlist_url": "",
+  "track_count": 0,
+  "album_cover": {
+    "filename": "album_cover.png",
+    "r2_key": "artists/voidride/albums/interiorrence/artwork/album_cover.png",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/album_cover.png",
+    "size": 11007877,
+    "size_human": "10.5 MB"
+  },
+  "tracks": [],
+  "extra_artwork": [
+    {
+      "filename": "CRAWLSPACE_cover.png",
+      "r2_key": "artists/voidride/albums/interiorrence/artwork/CRAWLSPACE_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/CRAWLSPACE_cover.png",
+      "size": 6731572,
+      "size_human": "6.4 MB"
+    },
+    {
+      "filename": "ENTRYWOUND_cover.png",
+      "r2_key": "artists/voidride/albums/interiorrence/artwork/ENTRYWOUND_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/ENTRYWOUND_cover.png",
+      "size": 8114830,
+      "size_human": "7.7 MB"
+    },
+    {
+      "filename": "GLASSUNDER_cover.png",
+      "r2_key": "artists/voidride/albums/interiorrence/artwork/GLASSUNDER_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/GLASSUNDER_cover.png",
+      "size": 8165747,
+      "size_human": "7.8 MB"
+    },
+    {
+      "filename": "NIGHTRITE_cover.png",
+      "r2_key": "artists/voidride/albums/interiorrence/artwork/NIGHTRITE_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/NIGHTRITE_cover.png",
+      "size": 8382868,
+      "size_human": "8.0 MB"
+    },
+    {
+      "filename": "UNDERCROFT_cover.png",
+      "r2_key": "artists/voidride/albums/interiorrence/artwork/UNDERCROFT_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/UNDERCROFT_cover.png",
+      "size": 7486270,
+      "size_human": "7.1 MB"
+    },
+    {
+      "filename": "INTERIORRENCE_album_new.png",
+      "r2_key": "artists/voidride/albums/interiorrence/artwork/INTERIORRENCE_album_new.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/INTERIORRENCE_album_new.png",
+      "size": 11101480,
+      "size_human": "10.6 MB"
+    },
+    {
+      "filename": "entrywound_album_3000.png",
+      "r2_key": "artists/voidride/albums/interiorrence/artwork/entrywound_album_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/entrywound_album_3000.png",
+      "size": 12208534,
+      "size_human": "11.6 MB"
+    }
+  ],
+  "release_json": null
+}

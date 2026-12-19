@@ -1,0 +1,128 @@
+{
+  "slug": "server-farm-rain",
+  "title": "SERVER FARM RAIN",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "hyperspeed nightride trap / spectral aggression phonk",
+  "status": "published",
+  "date": "2026-11-14",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/server-farm-rain",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/server-farm-rain/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/server-farm-rain/artwork/album_cover.jpg",
+    "size": 2519453,
+    "size_human": "2.4 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "COOLING TOWER",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/cooling-tower",
+      "flac": {
+        "filename": "01_COOLING_TOWER_MASTER.flac",
+        "r2_key": "artists/voidride/albums/server-farm-rain/audio/01_COOLING_TOWER_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/server-farm-rain/audio/01_COOLING_TOWER_MASTER.flac",
+        "size": 44649417,
+        "size_human": "42.6 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_COOLING_TOWER.jpg",
+        "r2_key": "artists/voidride/albums/server-farm-rain/artwork/01_COOLING_TOWER.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/server-farm-rain/artwork/01_COOLING_TOWER.jpg",
+        "size": 2418452,
+        "size_human": "2.3 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "BLADE SERVER",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/blade-server",
+      "flac": {
+        "filename": "02_BLADE_SERVER_MASTER.flac",
+        "r2_key": "artists/voidride/albums/server-farm-rain/audio/02_BLADE_SERVER_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/server-farm-rain/audio/02_BLADE_SERVER_MASTER.flac",
+        "size": 45343654,
+        "size_human": "43.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_BLADE_SERVER.jpg",
+        "r2_key": "artists/voidride/albums/server-farm-rain/artwork/02_BLADE_SERVER.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/server-farm-rain/artwork/02_BLADE_SERVER.jpg",
+        "size": 2058423,
+        "size_human": "2.0 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "FIBER OPTIC",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/fiber-optic",
+      "flac": {
+        "filename": "03_FIBER_OPTIC_MASTER.flac",
+        "r2_key": "artists/voidride/albums/server-farm-rain/audio/03_FIBER_OPTIC_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/server-farm-rain/audio/03_FIBER_OPTIC_MASTER.flac",
+        "size": 39603831,
+        "size_human": "37.8 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_FIBER_OPTIC.jpg",
+        "r2_key": "artists/voidride/albums/server-farm-rain/artwork/03_FIBER_OPTIC.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/server-farm-rain/artwork/03_FIBER_OPTIC.jpg",
+        "size": 2174692,
+        "size_human": "2.1 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "DATA LEAK",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/data-leak",
+      "flac": {
+        "filename": "04_DATA_LEAK_MASTER.flac",
+        "r2_key": "artists/voidride/albums/server-farm-rain/audio/04_DATA_LEAK_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/server-farm-rain/audio/04_DATA_LEAK_MASTER.flac",
+        "size": 38396182,
+        "size_human": "36.6 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_DATA_LEAK.jpg",
+        "r2_key": "artists/voidride/albums/server-farm-rain/artwork/04_DATA_LEAK.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/server-farm-rain/artwork/04_DATA_LEAK.jpg",
+        "size": 1987116,
+        "size_human": "1.9 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "SYSTEM PURGE",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/system-purge",
+      "flac": {
+        "filename": "05_SYSTEM_PURGE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/server-farm-rain/audio/05_SYSTEM_PURGE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/server-farm-rain/audio/05_SYSTEM_PURGE_MASTER.flac",
+        "size": 46132608,
+        "size_human": "44.0 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_SYSTEM_PURGE.jpg",
+        "r2_key": "artists/voidride/albums/server-farm-rain/artwork/05_SYSTEM_PURGE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/server-farm-rain/artwork/05_SYSTEM_PURGE.jpg",
+        "size": 2136937,
+        "size_human": "2.0 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/server-farm-rain/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/server-farm-rain/release.json",
+    "size": 1867,
+    "size_human": "1.8 KB"
+  }
+}

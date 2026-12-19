@@ -1,0 +1,29 @@
+{
+  "slug": "velvet-artery",
+  "title": "VELVET ARTERY",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "artwork-only",
+  "date": "",
+  "soundcloud_playlist_url": "",
+  "track_count": 0,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/velvet-artery/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/velvet-artery/artwork/album_cover.jpg",
+    "size": 2898377,
+    "size_human": "2.8 MB"
+  },
+  "tracks": [],
+  "extra_artwork": [
+    {
+      "filename": "album_cover_1k.png",
+      "r2_key": "artists/voidride/albums/velvet-artery/artwork/album_cover_1k.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/velvet-artery/artwork/album_cover_1k.png",
+      "size": 1665507,
+      "size_human": "1.6 MB"
+    }
+  ],
+  "release_json": null
+}

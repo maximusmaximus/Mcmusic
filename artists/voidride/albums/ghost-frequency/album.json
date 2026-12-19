@@ -1,0 +1,21 @@
+{
+  "slug": "ghost-frequency",
+  "title": "GHOST FREQUENCY",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "artwork-only",
+  "date": "",
+  "soundcloud_playlist_url": "",
+  "track_count": 0,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/ghost-frequency/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ghost-frequency/artwork/album_cover.jpg",
+    "size": 1149915,
+    "size_human": "1.1 MB"
+  },
+  "tracks": [],
+  "extra_artwork": [],
+  "release_json": null
+}

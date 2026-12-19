@@ -5259,6 +5259,7 @@ def assemble_release(proposal, tracklist, album_slug):
         "status": "release-ready",
         "windows_path": f"D:\\music\\releases\\{album_slug}",
         "source": "master-producer",
+        "artist": proposal.get("artist", "VØIDRIDE"),
         "genre": proposal.get("subgenre", "Dark Nightride Trap")
     }
     with open(os.path.join(release_dir, "release.json"), "w", encoding="utf-8") as f:
@@ -5302,6 +5303,17 @@ def assemble_release(proposal, tracklist, album_slug):
                 epf.write(f"D:\\music\\exports\\{album_slug}\\{idx:02d}_{clean_title}_MASTER.flac\n")
     except Exception as se:
         logger.warning(f"Export sync warning: {se}")
+
+    # 5c. Best-effort Cloudflare R2 catalog sync when wrangler/R2 is available
+    r2_sync_script = os.path.join(os.path.dirname(__file__), "sync_catalog_r2.py")
+    if os.path.isfile(r2_sync_script) and shutil.which("wrangler"):
+        try:
+            subprocess.run(
+                [sys.executable, r2_sync_script, "--album", album_slug, "--upload", "--no-generate"],
+                capture_output=True, text=True, timeout=180,
+            )
+        except Exception as r2e:
+            logger.warning(f"Optional R2 catalog sync skipped/warned: {r2e}")
 
     return release_dir
 

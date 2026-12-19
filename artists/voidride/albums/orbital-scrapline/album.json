@@ -1,0 +1,143 @@
+{
+  "slug": "orbital-scrapline",
+  "title": "ORBITAL SCRAPLINE",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "dark space trap / cosmic",
+  "status": "published",
+  "date": "2026-09-11",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/d-s-d",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.png",
+    "r2_key": "artists/voidride/albums/orbital-scrapline/artwork/album_cover.png",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/artwork/album_cover.png",
+    "size": 6796134,
+    "size_human": "6.5 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "HULLSTATIC",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_HULLSTATIC_MASTER.flac",
+        "r2_key": "artists/voidride/albums/orbital-scrapline/audio/01_HULLSTATIC_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/audio/01_HULLSTATIC_MASTER.flac",
+        "size": 47390085,
+        "size_human": "45.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_HULLSTATIC.png",
+        "r2_key": "artists/voidride/albums/orbital-scrapline/artwork/01_HULLSTATIC.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/artwork/01_HULLSTATIC.png",
+        "size": 7491252,
+        "size_human": "7.1 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "SALVAGE DRIFT",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_SALVAGE_DRIFT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/orbital-scrapline/audio/02_SALVAGE_DRIFT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/audio/02_SALVAGE_DRIFT_MASTER.flac",
+        "size": 50768800,
+        "size_human": "48.4 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_SALVAGE_DRIFT.png",
+        "r2_key": "artists/voidride/albums/orbital-scrapline/artwork/02_SALVAGE_DRIFT.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/artwork/02_SALVAGE_DRIFT.png",
+        "size": 8736317,
+        "size_human": "8.3 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "COLDWELD",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_COLDWELD_MASTER.flac",
+        "r2_key": "artists/voidride/albums/orbital-scrapline/audio/03_COLDWELD_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/audio/03_COLDWELD_MASTER.flac",
+        "size": 52568506,
+        "size_human": "50.1 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_COLDWELD.png",
+        "r2_key": "artists/voidride/albums/orbital-scrapline/artwork/03_COLDWELD.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/artwork/03_COLDWELD.png",
+        "size": 8205020,
+        "size_human": "7.8 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "KESSLER CASCADE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_KESSLER_CASCADE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/orbital-scrapline/audio/04_KESSLER_CASCADE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/audio/04_KESSLER_CASCADE_MASTER.flac",
+        "size": 49601755,
+        "size_human": "47.3 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_KESSLER_CASCADE.png",
+        "r2_key": "artists/voidride/albums/orbital-scrapline/artwork/04_KESSLER_CASCADE.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/artwork/04_KESSLER_CASCADE.png",
+        "size": 8863365,
+        "size_human": "8.5 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "REENTRY",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_REENTRY_MASTER.flac",
+        "r2_key": "artists/voidride/albums/orbital-scrapline/audio/05_REENTRY_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/audio/05_REENTRY_MASTER.flac",
+        "size": 50336112,
+        "size_human": "48.0 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_REENTRY.png",
+        "r2_key": "artists/voidride/albums/orbital-scrapline/artwork/05_REENTRY.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/artwork/05_REENTRY.png",
+        "size": 8457068,
+        "size_human": "8.1 MB"
+      }
+    }
+  ],
+  "extra_artwork": [
+    {
+      "filename": "HULLSTATIC_cover_1k.png",
+      "r2_key": "artists/voidride/albums/orbital-scrapline/artwork/HULLSTATIC_cover_1k.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/artwork/HULLSTATIC_cover_1k.png",
+      "size": 1540132,
+      "size_human": "1.5 MB"
+    },
+    {
+      "filename": "album_cover_1k.png",
+      "r2_key": "artists/voidride/albums/orbital-scrapline/artwork/album_cover_1k.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/artwork/album_cover_1k.png",
+      "size": 1470266,
+      "size_human": "1.4 MB"
+    }
+  ],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/orbital-scrapline/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/orbital-scrapline/release.json",
+    "size": 648,
+    "size_human": "648 B"
+  }
+}

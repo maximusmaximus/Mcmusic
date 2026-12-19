@@ -1,0 +1,128 @@
+{
+  "slug": "graphite-spine",
+  "title": "GRAPHITE SPINE",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "hyperspatial nightride bass / witch house",
+  "status": "published",
+  "date": "2026-12-06",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/graphite-spine",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/graphite-spine/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/graphite-spine/artwork/album_cover.jpg",
+    "size": 1951913,
+    "size_human": "1.9 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "CARBON LATTICE",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/carbon-lattice",
+      "flac": {
+        "filename": "01_CARBON_LATTICE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/graphite-spine/audio/01_CARBON_LATTICE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/graphite-spine/audio/01_CARBON_LATTICE_MASTER.flac",
+        "size": 42184266,
+        "size_human": "40.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_CARBON_LATTICE.jpg",
+        "r2_key": "artists/voidride/albums/graphite-spine/artwork/01_CARBON_LATTICE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/graphite-spine/artwork/01_CARBON_LATTICE.jpg",
+        "size": 1769549,
+        "size_human": "1.7 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "MOLECULAR CHAIN",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/molecular-chain",
+      "flac": {
+        "filename": "02_MOLECULAR_CHAIN_MASTER.flac",
+        "r2_key": "artists/voidride/albums/graphite-spine/audio/02_MOLECULAR_CHAIN_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/graphite-spine/audio/02_MOLECULAR_CHAIN_MASTER.flac",
+        "size": 45369046,
+        "size_human": "43.3 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_MOLECULAR_CHAIN.jpg",
+        "r2_key": "artists/voidride/albums/graphite-spine/artwork/02_MOLECULAR_CHAIN.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/graphite-spine/artwork/02_MOLECULAR_CHAIN.jpg",
+        "size": 1510499,
+        "size_human": "1.4 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "STATIC BOND",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/static-bond",
+      "flac": {
+        "filename": "03_STATIC_BOND_MASTER.flac",
+        "r2_key": "artists/voidride/albums/graphite-spine/audio/03_STATIC_BOND_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/graphite-spine/audio/03_STATIC_BOND_MASTER.flac",
+        "size": 35854242,
+        "size_human": "34.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_STATIC_BOND.jpg",
+        "r2_key": "artists/voidride/albums/graphite-spine/artwork/03_STATIC_BOND.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/graphite-spine/artwork/03_STATIC_BOND.jpg",
+        "size": 1551645,
+        "size_human": "1.5 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "ALLOY CORE",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/alloy-core",
+      "flac": {
+        "filename": "04_ALLOY_CORE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/graphite-spine/audio/04_ALLOY_CORE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/graphite-spine/audio/04_ALLOY_CORE_MASTER.flac",
+        "size": 37579720,
+        "size_human": "35.8 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_ALLOY_CORE.jpg",
+        "r2_key": "artists/voidride/albums/graphite-spine/artwork/04_ALLOY_CORE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/graphite-spine/artwork/04_ALLOY_CORE.jpg",
+        "size": 2041030,
+        "size_human": "1.9 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "CRYSTAL FRACTURE",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/crystal-fracture",
+      "flac": {
+        "filename": "05_CRYSTAL_FRACTURE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/graphite-spine/audio/05_CRYSTAL_FRACTURE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/graphite-spine/audio/05_CRYSTAL_FRACTURE_MASTER.flac",
+        "size": 44762115,
+        "size_human": "42.7 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_CRYSTAL_FRACTURE.jpg",
+        "r2_key": "artists/voidride/albums/graphite-spine/artwork/05_CRYSTAL_FRACTURE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/graphite-spine/artwork/05_CRYSTAL_FRACTURE.jpg",
+        "size": 1765193,
+        "size_human": "1.7 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/graphite-spine/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/graphite-spine/release.json",
+    "size": 1874,
+    "size_human": "1.8 KB"
+  }
+}

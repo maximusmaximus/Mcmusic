@@ -1,0 +1,42 @@
+{
+  "slug": "premium-haunt",
+  "title": "PREMIUM HAUNT",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "release-ready",
+  "date": "2026-08-27",
+  "soundcloud_playlist_url": "",
+  "track_count": 1,
+  "album_cover": null,
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "PREMIUM-HAUNT",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_PREMIUM_HAUNT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/premium-haunt/audio/01_PREMIUM_HAUNT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/premium-haunt/audio/01_PREMIUM_HAUNT_MASTER.flac",
+        "size": 47205994,
+        "size_human": "45.0 MB"
+      },
+      "mp3": {
+        "filename": "01_PREMIUM_HAUNT_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/premium-haunt/audio/01_PREMIUM_HAUNT_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/premium-haunt/audio/01_PREMIUM_HAUNT_MASTER.mp3",
+        "size": 10406444,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/premium-haunt/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/premium-haunt/release.json",
+    "size": 294,
+    "size_human": "294 B"
+  }
+}

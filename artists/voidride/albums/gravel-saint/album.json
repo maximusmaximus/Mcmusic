@@ -1,0 +1,51 @@
+{
+  "slug": "gravel-saint",
+  "title": "GRAVEL SAINT",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "audio-ready",
+  "date": "",
+  "soundcloud_playlist_url": "",
+  "track_count": 1,
+  "album_cover": null,
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "GRAVEL SAINT",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_GRAVEL_SAINT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/gravel-saint/audio/01_GRAVEL_SAINT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/gravel-saint/audio/01_GRAVEL_SAINT_MASTER.flac",
+        "size": 36948975,
+        "size_human": "35.2 MB"
+      },
+      "mp3": {
+        "filename": "01_GRAVEL_SAINT_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/gravel-saint/audio/01_GRAVEL_SAINT_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/gravel-saint/audio/01_GRAVEL_SAINT_MASTER.mp3",
+        "size": 7204155,
+        "size_human": "6.9 MB"
+      },
+      "artwork": null
+    }
+  ],
+  "extra_artwork": [
+    {
+      "filename": "CLUTCH_GHOST_cover.jpg",
+      "r2_key": "artists/voidride/albums/gravel-saint/artwork/CLUTCH_GHOST_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/gravel-saint/artwork/CLUTCH_GHOST_cover.jpg",
+      "size": 2835464,
+      "size_human": "2.7 MB"
+    },
+    {
+      "filename": "CLUTCH_GHOST_cover_1k.png",
+      "r2_key": "artists/voidride/albums/gravel-saint/artwork/CLUTCH_GHOST_cover_1k.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/gravel-saint/artwork/CLUTCH_GHOST_cover_1k.png",
+      "size": 1609140,
+      "size_human": "1.5 MB"
+    }
+  ],
+  "release_json": null
+}

@@ -1,0 +1,116 @@
+{
+  "slug": "dome-static",
+  "title": "DOME STATIC",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "audio-ready",
+  "date": "",
+  "soundcloud_playlist_url": "",
+  "track_count": 5,
+  "album_cover": null,
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "TELESCOPE BURN",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_TELESCOPE_BURN_MASTER.flac",
+        "r2_key": "artists/voidride/albums/dome-static/audio/01_TELESCOPE_BURN_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/dome-static/audio/01_TELESCOPE_BURN_MASTER.flac",
+        "size": 38395407,
+        "size_human": "36.6 MB"
+      },
+      "mp3": {
+        "filename": "01_TELESCOPE_BURN_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/dome-static/audio/01_TELESCOPE_BURN_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/dome-static/audio/01_TELESCOPE_BURN_MASTER.mp3",
+        "size": 7684710,
+        "size_human": "7.3 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 2,
+      "title": "STAR VOID",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_STAR_VOID_MASTER.flac",
+        "r2_key": "artists/voidride/albums/dome-static/audio/02_STAR_VOID_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/dome-static/audio/02_STAR_VOID_MASTER.flac",
+        "size": 40064389,
+        "size_human": "38.2 MB"
+      },
+      "mp3": {
+        "filename": "02_STAR_VOID_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/dome-static/audio/02_STAR_VOID_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/dome-static/audio/02_STAR_VOID_MASTER.mp3",
+        "size": 7524385,
+        "size_human": "7.2 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 3,
+      "title": "MOUNTAIN FOG",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_MOUNTAIN_FOG_MASTER.flac",
+        "r2_key": "artists/voidride/albums/dome-static/audio/03_MOUNTAIN_FOG_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/dome-static/audio/03_MOUNTAIN_FOG_MASTER.flac",
+        "size": 42740140,
+        "size_human": "40.8 MB"
+      },
+      "mp3": {
+        "filename": "03_MOUNTAIN_FOG_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/dome-static/audio/03_MOUNTAIN_FOG_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/dome-static/audio/03_MOUNTAIN_FOG_MASTER.mp3",
+        "size": 7844998,
+        "size_human": "7.5 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 4,
+      "title": "RED PANEL",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_RED_PANEL_MASTER.flac",
+        "r2_key": "artists/voidride/albums/dome-static/audio/04_RED_PANEL_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/dome-static/audio/04_RED_PANEL_MASTER.flac",
+        "size": 38616594,
+        "size_human": "36.8 MB"
+      },
+      "mp3": {
+        "filename": "04_RED_PANEL_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/dome-static/audio/04_RED_PANEL_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/dome-static/audio/04_RED_PANEL_MASTER.mp3",
+        "size": 7605095,
+        "size_human": "7.3 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 5,
+      "title": "LENS GHOST",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_LENS_GHOST_MASTER.flac",
+        "r2_key": "artists/voidride/albums/dome-static/audio/05_LENS_GHOST_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/dome-static/audio/05_LENS_GHOST_MASTER.flac",
+        "size": 48975631,
+        "size_human": "46.7 MB"
+      },
+      "mp3": {
+        "filename": "05_LENS_GHOST_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/dome-static/audio/05_LENS_GHOST_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/dome-static/audio/05_LENS_GHOST_MASTER.mp3",
+        "size": 9324398,
+        "size_human": "8.9 MB"
+      },
+      "artwork": null
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": null
+}

@@ -1,0 +1,158 @@
+{
+  "slug": "nocturne-overpass",
+  "title": "NOCTURNE OVERPASS",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "Cinematic Nightride Phonk",
+  "status": "release-ready",
+  "date": "2026-08-30",
+  "soundcloud_playlist_url": "",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/nocturne-overpass/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/artwork/album_cover.jpg",
+    "size": 2072079,
+    "size_human": "2.0 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "MIDNIGHT RADIAL",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_MIDNIGHT_RADIAL_MASTER.flac",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/audio/01_MIDNIGHT_RADIAL_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/audio/01_MIDNIGHT_RADIAL_MASTER.flac",
+        "size": 28005562,
+        "size_human": "26.7 MB"
+      },
+      "mp3": {
+        "filename": "01_MIDNIGHT_RADIAL_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/audio/01_MIDNIGHT_RADIAL_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/audio/01_MIDNIGHT_RADIAL_MASTER.mp3",
+        "size": 4757934,
+        "size_human": "4.5 MB"
+      },
+      "artwork": {
+        "filename": "01_MIDNIGHT_RADIAL.jpg",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/artwork/01_MIDNIGHT_RADIAL.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/artwork/01_MIDNIGHT_RADIAL.jpg",
+        "size": 1508252,
+        "size_human": "1.4 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "SHADOW CHASER",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_SHADOW_CHASER_MASTER.flac",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/audio/02_SHADOW_CHASER_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/audio/02_SHADOW_CHASER_MASTER.flac",
+        "size": 29422494,
+        "size_human": "28.1 MB"
+      },
+      "mp3": {
+        "filename": "02_SHADOW_CHASER_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/audio/02_SHADOW_CHASER_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/audio/02_SHADOW_CHASER_MASTER.mp3",
+        "size": 4712956,
+        "size_human": "4.5 MB"
+      },
+      "artwork": {
+        "filename": "02_SHADOW_CHASER.jpg",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/artwork/02_SHADOW_CHASER.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/artwork/02_SHADOW_CHASER.jpg",
+        "size": 1465313,
+        "size_human": "1.4 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "PHOSPHOR RUN",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_PHOSPHOR_RUN_MASTER.flac",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/audio/03_PHOSPHOR_RUN_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/audio/03_PHOSPHOR_RUN_MASTER.flac",
+        "size": 28661052,
+        "size_human": "27.3 MB"
+      },
+      "mp3": {
+        "filename": "03_PHOSPHOR_RUN_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/audio/03_PHOSPHOR_RUN_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/audio/03_PHOSPHOR_RUN_MASTER.mp3",
+        "size": 4765035,
+        "size_human": "4.5 MB"
+      },
+      "artwork": {
+        "filename": "03_PHOSPHOR_RUN.jpg",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/artwork/03_PHOSPHOR_RUN.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/artwork/03_PHOSPHOR_RUN.jpg",
+        "size": 1575122,
+        "size_human": "1.5 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "RAIN SICKLE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_RAIN_SICKLE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/audio/04_RAIN_SICKLE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/audio/04_RAIN_SICKLE_MASTER.flac",
+        "size": 29703063,
+        "size_human": "28.3 MB"
+      },
+      "mp3": {
+        "filename": "04_RAIN_SICKLE_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/audio/04_RAIN_SICKLE_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/audio/04_RAIN_SICKLE_MASTER.mp3",
+        "size": 4708250,
+        "size_human": "4.5 MB"
+      },
+      "artwork": {
+        "filename": "04_RAIN_SICKLE.jpg",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/artwork/04_RAIN_SICKLE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/artwork/04_RAIN_SICKLE.jpg",
+        "size": 1637443,
+        "size_human": "1.6 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "CARBON APPARITION",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_CARBON_APPARITION_MASTER.flac",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/audio/05_CARBON_APPARITION_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/audio/05_CARBON_APPARITION_MASTER.flac",
+        "size": 30354691,
+        "size_human": "28.9 MB"
+      },
+      "mp3": {
+        "filename": "05_CARBON_APPARITION_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/audio/05_CARBON_APPARITION_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/audio/05_CARBON_APPARITION_MASTER.mp3",
+        "size": 4666976,
+        "size_human": "4.5 MB"
+      },
+      "artwork": {
+        "filename": "05_CARBON_APPARITION.jpg",
+        "r2_key": "artists/voidride/albums/nocturne-overpass/artwork/05_CARBON_APPARITION.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/artwork/05_CARBON_APPARITION.jpg",
+        "size": 1517028,
+        "size_human": "1.4 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/nocturne-overpass/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/nocturne-overpass/release.json",
+    "size": 2393,
+    "size_human": "2.3 KB"
+  }
+}

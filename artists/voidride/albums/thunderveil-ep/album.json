@@ -1,0 +1,169 @@
+{
+  "slug": "thunderveil-ep",
+  "title": "THUNDERVEIL EP",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "artwork-only",
+  "date": "",
+  "soundcloud_playlist_url": "",
+  "track_count": 0,
+  "album_cover": {
+    "filename": "album_cover.png",
+    "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/album_cover.png",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/album_cover.png",
+    "size": 9449061,
+    "size_human": "9.0 MB"
+  },
+  "tracks": [],
+  "extra_artwork": [
+    {
+      "filename": "CLOUDBURIAL_cover.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/CLOUDBURIAL_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/CLOUDBURIAL_cover.png",
+      "size": 9482413,
+      "size_human": "9.0 MB"
+    },
+    {
+      "filename": "GHOSTSHIFT_cover.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/GHOSTSHIFT_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/GHOSTSHIFT_cover.png",
+      "size": 9495723,
+      "size_human": "9.1 MB"
+    },
+    {
+      "filename": "HOLLOW_CHOIR_cover.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/HOLLOW_CHOIR_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/HOLLOW_CHOIR_cover.png",
+      "size": 7659330,
+      "size_human": "7.3 MB"
+    },
+    {
+      "filename": "RAINSHADOW_cover.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/RAINSHADOW_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/RAINSHADOW_cover.png",
+      "size": 11399028,
+      "size_human": "10.9 MB"
+    },
+    {
+      "filename": "REDLINE_WRAITH_cover.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/REDLINE_WRAITH_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/REDLINE_WRAITH_cover.png",
+      "size": 10455546,
+      "size_human": "10.0 MB"
+    },
+    {
+      "filename": "STORMHEX_cover.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/STORMHEX_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/STORMHEX_cover.png",
+      "size": 10698273,
+      "size_human": "10.2 MB"
+    },
+    {
+      "filename": "sounddesign_album_3k.jpg",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/sounddesign_album_3k.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/sounddesign_album_3k.jpg",
+      "size": 1577358,
+      "size_human": "1.5 MB"
+    },
+    {
+      "filename": "sounddesign_album_playlist.jpg",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/sounddesign_album_playlist.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/sounddesign_album_playlist.jpg",
+      "size": 987508,
+      "size_human": "964.4 KB"
+    },
+    {
+      "filename": "01_THUNDERVEIL_blue_edited.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/01_THUNDERVEIL_blue_edited.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/01_THUNDERVEIL_blue_edited.png",
+      "size": 6817516,
+      "size_human": "6.5 MB"
+    },
+    {
+      "filename": "01_THUNDERVEIL_space.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/01_THUNDERVEIL_space.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/01_THUNDERVEIL_space.png",
+      "size": 8502445,
+      "size_human": "8.1 MB"
+    },
+    {
+      "filename": "02_RAINSHADOW_space.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/02_RAINSHADOW_space.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/02_RAINSHADOW_space.png",
+      "size": 8843286,
+      "size_human": "8.4 MB"
+    },
+    {
+      "filename": "03_REDLINE_WRAITH_blue_edited.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/03_REDLINE_WRAITH_blue_edited.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/03_REDLINE_WRAITH_blue_edited.png",
+      "size": 7669943,
+      "size_human": "7.3 MB"
+    },
+    {
+      "filename": "03_REDLINE_WRAITH_space.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/03_REDLINE_WRAITH_space.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/03_REDLINE_WRAITH_space.png",
+      "size": 8411654,
+      "size_human": "8.0 MB"
+    },
+    {
+      "filename": "04_HOLLOW_CHOIR_blue_edited.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/04_HOLLOW_CHOIR_blue_edited.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/04_HOLLOW_CHOIR_blue_edited.png",
+      "size": 6951982,
+      "size_human": "6.6 MB"
+    },
+    {
+      "filename": "04_HOLLOW_CHOIR_space.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/04_HOLLOW_CHOIR_space.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/04_HOLLOW_CHOIR_space.png",
+      "size": 8071702,
+      "size_human": "7.7 MB"
+    },
+    {
+      "filename": "05_STORMHEX_blue_edited.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/05_STORMHEX_blue_edited.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/05_STORMHEX_blue_edited.png",
+      "size": 8042161,
+      "size_human": "7.7 MB"
+    },
+    {
+      "filename": "05_STORMHEX_space.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/05_STORMHEX_space.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/05_STORMHEX_space.png",
+      "size": 7381726,
+      "size_human": "7.0 MB"
+    },
+    {
+      "filename": "06_GHOSTSHIFT_blue_edited.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/06_GHOSTSHIFT_blue_edited.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/06_GHOSTSHIFT_blue_edited.png",
+      "size": 7946932,
+      "size_human": "7.6 MB"
+    },
+    {
+      "filename": "06_GHOSTSHIFT_space.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/06_GHOSTSHIFT_space.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/06_GHOSTSHIFT_space.png",
+      "size": 8766616,
+      "size_human": "8.4 MB"
+    },
+    {
+      "filename": "07_CLOUDBURIAL_blue_edited.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/07_CLOUDBURIAL_blue_edited.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/07_CLOUDBURIAL_blue_edited.png",
+      "size": 6525284,
+      "size_human": "6.2 MB"
+    },
+    {
+      "filename": "07_CLOUDBURIAL_space.png",
+      "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/07_CLOUDBURIAL_space.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/07_CLOUDBURIAL_space.png",
+      "size": 3227865,
+      "size_human": "3.1 MB"
+    }
+  ],
+  "release_json": null
+}

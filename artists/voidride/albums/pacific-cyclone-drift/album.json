@@ -1,0 +1,158 @@
+{
+  "slug": "pacific-cyclone-drift",
+  "title": "PACIFIC-CYCLONE-DRIFT",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "drift phonk / industrial trap",
+  "status": "published",
+  "date": "2026-09-04",
+  "soundcloud_playlist_url": "",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.png",
+    "r2_key": "artists/voidride/albums/pacific-cyclone-drift/artwork/album_cover.png",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/artwork/album_cover.png",
+    "size": 1700581,
+    "size_human": "1.6 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "EYEWALL",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_EYEWALL_MASTER.flac",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/audio/01_EYEWALL_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/audio/01_EYEWALL_MASTER.flac",
+        "size": 49994133,
+        "size_human": "47.7 MB"
+      },
+      "mp3": {
+        "filename": "01_EYEWALL_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/audio/01_EYEWALL_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/audio/01_EYEWALL_MASTER.mp3",
+        "size": 10404803,
+        "size_human": "9.9 MB"
+      },
+      "artwork": {
+        "filename": "01_EYEWALL.png",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/artwork/01_EYEWALL.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/artwork/01_EYEWALL.png",
+        "size": 1792505,
+        "size_human": "1.7 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "BLACKWATER",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_BLACKWATER_MASTER.flac",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/audio/02_BLACKWATER_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/audio/02_BLACKWATER_MASTER.flac",
+        "size": 50411259,
+        "size_human": "48.1 MB"
+      },
+      "mp3": {
+        "filename": "02_BLACKWATER_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/audio/02_BLACKWATER_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/audio/02_BLACKWATER_MASTER.mp3",
+        "size": 10402886,
+        "size_human": "9.9 MB"
+      },
+      "artwork": {
+        "filename": "02_BLACKWATER.png",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/artwork/02_BLACKWATER.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/artwork/02_BLACKWATER.png",
+        "size": 1673963,
+        "size_human": "1.6 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "GLASSWAKE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_GLASSWAKE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/audio/03_GLASSWAKE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/audio/03_GLASSWAKE_MASTER.flac",
+        "size": 50135198,
+        "size_human": "47.8 MB"
+      },
+      "mp3": {
+        "filename": "03_GLASSWAKE_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/audio/03_GLASSWAKE_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/audio/03_GLASSWAKE_MASTER.mp3",
+        "size": 10404805,
+        "size_human": "9.9 MB"
+      },
+      "artwork": {
+        "filename": "03_GLASSWAKE.png",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/artwork/03_GLASSWAKE.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/artwork/03_GLASSWAKE.png",
+        "size": 2041584,
+        "size_human": "1.9 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "FLOODLINE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_FLOODLINE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/audio/04_FLOODLINE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/audio/04_FLOODLINE_MASTER.flac",
+        "size": 53373472,
+        "size_human": "50.9 MB"
+      },
+      "mp3": {
+        "filename": "04_FLOODLINE_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/audio/04_FLOODLINE_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/audio/04_FLOODLINE_MASTER.mp3",
+        "size": 10402885,
+        "size_human": "9.9 MB"
+      },
+      "artwork": {
+        "filename": "04_FLOODLINE.png",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/artwork/04_FLOODLINE.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/artwork/04_FLOODLINE.png",
+        "size": 1259808,
+        "size_human": "1.2 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "CRESTFALL",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_CRESTFALL_MASTER.flac",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/audio/05_CRESTFALL_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/audio/05_CRESTFALL_MASTER.flac",
+        "size": 47086708,
+        "size_human": "44.9 MB"
+      },
+      "mp3": {
+        "filename": "05_CRESTFALL_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/audio/05_CRESTFALL_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/audio/05_CRESTFALL_MASTER.mp3",
+        "size": 10402885,
+        "size_human": "9.9 MB"
+      },
+      "artwork": {
+        "filename": "05_CRESTFALL.png",
+        "r2_key": "artists/voidride/albums/pacific-cyclone-drift/artwork/05_CRESTFALL.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/artwork/05_CRESTFALL.png",
+        "size": 1510188,
+        "size_human": "1.4 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/pacific-cyclone-drift/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pacific-cyclone-drift/release.json",
+    "size": 374,
+    "size_human": "374 B"
+  }
+}

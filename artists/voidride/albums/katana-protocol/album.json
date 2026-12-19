@@ -1,0 +1,128 @@
+{
+  "slug": "katana-protocol",
+  "title": "KATANA-PROTOCOL",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "release-ready",
+  "date": "2026-09-03",
+  "soundcloud_playlist_url": "",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/katana-protocol/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/katana-protocol/artwork/album_cover.jpg",
+    "size": 444617,
+    "size_human": "434.2 KB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "RAZORLINE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_RAZORLINE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/katana-protocol/audio/01_RAZORLINE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/katana-protocol/audio/01_RAZORLINE_MASTER.flac",
+        "size": 52526318,
+        "size_human": "50.1 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_RAZORLINE.jpg",
+        "r2_key": "artists/voidride/albums/katana-protocol/artwork/01_RAZORLINE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/katana-protocol/artwork/01_RAZORLINE.jpg",
+        "size": 406920,
+        "size_human": "397.4 KB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "BLOOD SHEATH",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_BLOOD_SHEATH_MASTER.flac",
+        "r2_key": "artists/voidride/albums/katana-protocol/audio/02_BLOOD_SHEATH_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/katana-protocol/audio/02_BLOOD_SHEATH_MASTER.flac",
+        "size": 99932514,
+        "size_human": "95.3 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_BLOOD_SHEATH.jpg",
+        "r2_key": "artists/voidride/albums/katana-protocol/artwork/02_BLOOD_SHEATH.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/katana-protocol/artwork/02_BLOOD_SHEATH.jpg",
+        "size": 68414,
+        "size_human": "66.8 KB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "NUKITSUKE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_NUKITSUKE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/katana-protocol/audio/03_NUKITSUKE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/katana-protocol/audio/03_NUKITSUKE_MASTER.flac",
+        "size": 114706702,
+        "size_human": "109.4 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_NUKITSUKE.jpg",
+        "r2_key": "artists/voidride/albums/katana-protocol/artwork/03_NUKITSUKE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/katana-protocol/artwork/03_NUKITSUKE.jpg",
+        "size": 418543,
+        "size_human": "408.7 KB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "CARBON SCABBARD",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_CARBON_SCABBARD_MASTER.flac",
+        "r2_key": "artists/voidride/albums/katana-protocol/audio/04_CARBON_SCABBARD_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/katana-protocol/audio/04_CARBON_SCABBARD_MASTER.flac",
+        "size": 95958759,
+        "size_human": "91.5 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_CARBON_SCABBARD.jpg",
+        "r2_key": "artists/voidride/albums/katana-protocol/artwork/04_CARBON_SCABBARD.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/katana-protocol/artwork/04_CARBON_SCABBARD.jpg",
+        "size": 499547,
+        "size_human": "487.8 KB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "SHADOW SEVER",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_SHADOW_SEVER_MASTER.flac",
+        "r2_key": "artists/voidride/albums/katana-protocol/audio/05_SHADOW_SEVER_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/katana-protocol/audio/05_SHADOW_SEVER_MASTER.flac",
+        "size": 107682983,
+        "size_human": "102.7 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_SHADOW_SEVER.jpg",
+        "r2_key": "artists/voidride/albums/katana-protocol/artwork/05_SHADOW_SEVER.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/katana-protocol/artwork/05_SHADOW_SEVER.jpg",
+        "size": 539557,
+        "size_human": "526.9 KB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/katana-protocol/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/katana-protocol/release.json",
+    "size": 405,
+    "size_human": "405 B"
+  }
+}

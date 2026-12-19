@@ -1,0 +1,122 @@
+{
+  "slug": "oblivian-arch",
+  "title": "OBLIVIAN ARCH",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "release-ready",
+  "date": "2026-08-27",
+  "soundcloud_playlist_url": "",
+  "track_count": 5,
+  "album_cover": null,
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "GLITCH MERIDIAN",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_GLITCH_MERIDIAN_MASTER.flac",
+        "r2_key": "artists/voidride/albums/oblivian-arch/audio/01_GLITCH_MERIDIAN_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/oblivian-arch/audio/01_GLITCH_MERIDIAN_MASTER.flac",
+        "size": 51816955,
+        "size_human": "49.4 MB"
+      },
+      "mp3": {
+        "filename": "01_GLITCH_MERIDIAN_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/oblivian-arch/audio/01_GLITCH_MERIDIAN_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/oblivian-arch/audio/01_GLITCH_MERIDIAN_MASTER.mp3",
+        "size": 10403564,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 2,
+      "title": "LATCHKEY",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_LATCHKEY_MASTER.flac",
+        "r2_key": "artists/voidride/albums/oblivian-arch/audio/02_LATCHKEY_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/oblivian-arch/audio/02_LATCHKEY_MASTER.flac",
+        "size": 51933366,
+        "size_human": "49.5 MB"
+      },
+      "mp3": {
+        "filename": "02_LATCHKEY_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/oblivian-arch/audio/02_LATCHKEY_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/oblivian-arch/audio/02_LATCHKEY_MASTER.mp3",
+        "size": 10403564,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 3,
+      "title": "STILLBORN DAWN",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_STILLBORN_DAWN_MASTER.flac",
+        "r2_key": "artists/voidride/albums/oblivian-arch/audio/03_STILLBORN_DAWN_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/oblivian-arch/audio/03_STILLBORN_DAWN_MASTER.flac",
+        "size": 49449226,
+        "size_human": "47.2 MB"
+      },
+      "mp3": {
+        "filename": "03_STILLBORN_DAWN_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/oblivian-arch/audio/03_STILLBORN_DAWN_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/oblivian-arch/audio/03_STILLBORN_DAWN_MASTER.mp3",
+        "size": 10403564,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 4,
+      "title": "THRONE DISSOLVE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_THRONE_DISSOLVE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/oblivian-arch/audio/04_THRONE_DISSOLVE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/oblivian-arch/audio/04_THRONE_DISSOLVE_MASTER.flac",
+        "size": 49539307,
+        "size_human": "47.2 MB"
+      },
+      "mp3": {
+        "filename": "04_THRONE_DISSOLVE_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/oblivian-arch/audio/04_THRONE_DISSOLVE_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/oblivian-arch/audio/04_THRONE_DISSOLVE_MASTER.mp3",
+        "size": 10406444,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 5,
+      "title": "VESPER GATE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_VESPER_GATE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/oblivian-arch/audio/05_VESPER_GATE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/oblivian-arch/audio/05_VESPER_GATE_MASTER.flac",
+        "size": 53807457,
+        "size_human": "51.3 MB"
+      },
+      "mp3": {
+        "filename": "05_VESPER_GATE_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/oblivian-arch/audio/05_VESPER_GATE_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/oblivian-arch/audio/05_VESPER_GATE_MASTER.mp3",
+        "size": 10406444,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/oblivian-arch/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/oblivian-arch/release.json",
+    "size": 376,
+    "size_human": "376 B"
+  }
+}

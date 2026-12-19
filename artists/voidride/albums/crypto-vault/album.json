@@ -1,0 +1,128 @@
+{
+  "slug": "crypto-vault",
+  "title": "CRYPTO VAULT",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "clinical witch house trap / neon-noir medical phonk",
+  "status": "published",
+  "date": "2026-11-11",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/crypto-vault",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/crypto-vault/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/crypto-vault/artwork/album_cover.jpg",
+    "size": 1588966,
+    "size_human": "1.5 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "SAFE DOOR",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/safe-door",
+      "flac": {
+        "filename": "01_SAFE_DOOR_MASTER.flac",
+        "r2_key": "artists/voidride/albums/crypto-vault/audio/01_SAFE_DOOR_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/crypto-vault/audio/01_SAFE_DOOR_MASTER.flac",
+        "size": 41898076,
+        "size_human": "40.0 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_SAFE_DOOR.jpg",
+        "r2_key": "artists/voidride/albums/crypto-vault/artwork/01_SAFE_DOOR.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/crypto-vault/artwork/01_SAFE_DOOR.jpg",
+        "size": 1764696,
+        "size_human": "1.7 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "LASER GRID",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/laser-grid",
+      "flac": {
+        "filename": "02_LASER_GRID_MASTER.flac",
+        "r2_key": "artists/voidride/albums/crypto-vault/audio/02_LASER_GRID_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/crypto-vault/audio/02_LASER_GRID_MASTER.flac",
+        "size": 44204603,
+        "size_human": "42.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_LASER_GRID.jpg",
+        "r2_key": "artists/voidride/albums/crypto-vault/artwork/02_LASER_GRID.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/crypto-vault/artwork/02_LASER_GRID.jpg",
+        "size": 1688633,
+        "size_human": "1.6 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "SILENT ALARM",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/silent-alarm",
+      "flac": {
+        "filename": "03_SILENT_ALARM_MASTER.flac",
+        "r2_key": "artists/voidride/albums/crypto-vault/audio/03_SILENT_ALARM_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/crypto-vault/audio/03_SILENT_ALARM_MASTER.flac",
+        "size": 34671549,
+        "size_human": "33.1 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_SILENT_ALARM.jpg",
+        "r2_key": "artists/voidride/albums/crypto-vault/artwork/03_SILENT_ALARM.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/crypto-vault/artwork/03_SILENT_ALARM.jpg",
+        "size": 1782787,
+        "size_human": "1.7 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "GOLD BARS",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/gold-bars",
+      "flac": {
+        "filename": "04_GOLD_BARS_MASTER.flac",
+        "r2_key": "artists/voidride/albums/crypto-vault/audio/04_GOLD_BARS_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/crypto-vault/audio/04_GOLD_BARS_MASTER.flac",
+        "size": 39165135,
+        "size_human": "37.4 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_GOLD_BARS.jpg",
+        "r2_key": "artists/voidride/albums/crypto-vault/artwork/04_GOLD_BARS.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/crypto-vault/artwork/04_GOLD_BARS.jpg",
+        "size": 1797262,
+        "size_human": "1.7 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "VAULT BREACH",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/vault-breach",
+      "flac": {
+        "filename": "05_VAULT_BREACH_MASTER.flac",
+        "r2_key": "artists/voidride/albums/crypto-vault/audio/05_VAULT_BREACH_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/crypto-vault/audio/05_VAULT_BREACH_MASTER.flac",
+        "size": 43172267,
+        "size_human": "41.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_VAULT_BREACH.jpg",
+        "r2_key": "artists/voidride/albums/crypto-vault/artwork/05_VAULT_BREACH.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/crypto-vault/artwork/05_VAULT_BREACH.jpg",
+        "size": 1992289,
+        "size_human": "1.9 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/crypto-vault/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/crypto-vault/release.json",
+    "size": 1834,
+    "size_human": "1.8 KB"
+  }
+}

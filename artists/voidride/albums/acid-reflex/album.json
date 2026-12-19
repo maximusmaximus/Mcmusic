@@ -1,0 +1,128 @@
+{
+  "slug": "acid-reflex",
+  "title": "ACID REFLEX",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "west coast bass / dark nightride trap",
+  "status": "published",
+  "date": "2026-11-15",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/acid-reflex",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/acid-reflex/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/acid-reflex/artwork/album_cover.jpg",
+    "size": 2474884,
+    "size_human": "2.4 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "CORNEA FLARE",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/cornea-flare",
+      "flac": {
+        "filename": "01_CORNEA_FLARE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/acid-reflex/audio/01_CORNEA_FLARE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/acid-reflex/audio/01_CORNEA_FLARE_MASTER.flac",
+        "size": 42175333,
+        "size_human": "40.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_CORNEA_FLARE.jpg",
+        "r2_key": "artists/voidride/albums/acid-reflex/artwork/01_CORNEA_FLARE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/acid-reflex/artwork/01_CORNEA_FLARE.jpg",
+        "size": 338365,
+        "size_human": "330.4 KB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "RETINA BURN",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/retina-burn",
+      "flac": {
+        "filename": "02_RETINA_BURN_MASTER.flac",
+        "r2_key": "artists/voidride/albums/acid-reflex/audio/02_RETINA_BURN_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/acid-reflex/audio/02_RETINA_BURN_MASTER.flac",
+        "size": 45408330,
+        "size_human": "43.3 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_RETINA_BURN.jpg",
+        "r2_key": "artists/voidride/albums/acid-reflex/artwork/02_RETINA_BURN.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/acid-reflex/artwork/02_RETINA_BURN.jpg",
+        "size": 266936,
+        "size_human": "260.7 KB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "OPTIC NERVE",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/optic-nerve",
+      "flac": {
+        "filename": "03_OPTIC_NERVE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/acid-reflex/audio/03_OPTIC_NERVE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/acid-reflex/audio/03_OPTIC_NERVE_MASTER.flac",
+        "size": 42427751,
+        "size_human": "40.5 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_OPTIC_NERVE.png",
+        "r2_key": "artists/voidride/albums/acid-reflex/artwork/03_OPTIC_NERVE.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/acid-reflex/artwork/03_OPTIC_NERVE.png",
+        "size": 10888346,
+        "size_human": "10.4 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "BLIND SPOT",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/blind-spot",
+      "flac": {
+        "filename": "04_BLIND_SPOT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/acid-reflex/audio/04_BLIND_SPOT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/acid-reflex/audio/04_BLIND_SPOT_MASTER.flac",
+        "size": 38942511,
+        "size_human": "37.1 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_BLIND_SPOT.jpg",
+        "r2_key": "artists/voidride/albums/acid-reflex/artwork/04_BLIND_SPOT.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/acid-reflex/artwork/04_BLIND_SPOT.jpg",
+        "size": 240225,
+        "size_human": "234.6 KB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "VISUAL ECHO",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/visual-echo",
+      "flac": {
+        "filename": "05_VISUAL_ECHO_MASTER.flac",
+        "r2_key": "artists/voidride/albums/acid-reflex/audio/05_VISUAL_ECHO_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/acid-reflex/audio/05_VISUAL_ECHO_MASTER.flac",
+        "size": 45652002,
+        "size_human": "43.5 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_VISUAL_ECHO.jpg",
+        "r2_key": "artists/voidride/albums/acid-reflex/artwork/05_VISUAL_ECHO.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/acid-reflex/artwork/05_VISUAL_ECHO.jpg",
+        "size": 256372,
+        "size_human": "250.4 KB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/acid-reflex/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/acid-reflex/release.json",
+    "size": 1825,
+    "size_human": "1.8 KB"
+  }
+}

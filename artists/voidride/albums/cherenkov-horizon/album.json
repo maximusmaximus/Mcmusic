@@ -1,0 +1,171 @@
+{
+  "slug": "cherenkov-horizon",
+  "title": "CHERENKOV-HORIZON",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "release-ready",
+  "date": "2026-08-31",
+  "soundcloud_playlist_url": "",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/album_cover.jpg",
+    "size": 641768,
+    "size_human": "626.7 KB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "BLUE RADIATION",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_BLUE_RADIATION_MASTER.flac",
+        "r2_key": "artists/voidride/albums/cherenkov-horizon/audio/01_BLUE_RADIATION_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/audio/01_BLUE_RADIATION_MASTER.flac",
+        "size": 27741691,
+        "size_human": "26.5 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_BLUE_RADIATION.jpg",
+        "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/01_BLUE_RADIATION.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/01_BLUE_RADIATION.jpg",
+        "size": 644532,
+        "size_human": "629.4 KB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "GRAPHITE CORE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_GRAPHITE_CORE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/cherenkov-horizon/audio/02_GRAPHITE_CORE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/audio/02_GRAPHITE_CORE_MASTER.flac",
+        "size": 27969523,
+        "size_human": "26.7 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_GRAPHITE_CORE.jpg",
+        "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/02_GRAPHITE_CORE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/02_GRAPHITE_CORE.jpg",
+        "size": 612995,
+        "size_human": "598.6 KB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "FISSION ECHO",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_FISSION_ECHO_MASTER.flac",
+        "r2_key": "artists/voidride/albums/cherenkov-horizon/audio/03_FISSION_ECHO_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/audio/03_FISSION_ECHO_MASTER.flac",
+        "size": 27510300,
+        "size_human": "26.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_FISSION_ECHO.jpg",
+        "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/03_FISSION_ECHO.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/03_FISSION_ECHO.jpg",
+        "size": 559386,
+        "size_human": "546.3 KB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "GAMMA HAUNT",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_GAMMA_HAUNT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/cherenkov-horizon/audio/04_GAMMA_HAUNT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/audio/04_GAMMA_HAUNT_MASTER.flac",
+        "size": 12999115,
+        "size_human": "12.4 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_GAMMA_HAUNT.jpg",
+        "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/04_GAMMA_HAUNT.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/04_GAMMA_HAUNT.jpg",
+        "size": 498471,
+        "size_human": "486.8 KB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "ISOTOPE REQUIEM",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_ISOTOPE_REQUIEM_MASTER.flac",
+        "r2_key": "artists/voidride/albums/cherenkov-horizon/audio/05_ISOTOPE_REQUIEM_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/audio/05_ISOTOPE_REQUIEM_MASTER.flac",
+        "size": 11530303,
+        "size_human": "11.0 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_ISOTOPE_REQUIEM.jpg",
+        "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/05_ISOTOPE_REQUIEM.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/05_ISOTOPE_REQUIEM.jpg",
+        "size": 578766,
+        "size_human": "565.2 KB"
+      }
+    }
+  ],
+  "extra_artwork": [
+    {
+      "filename": "01_BLUE_RADIATION_3000.png",
+      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/01_BLUE_RADIATION_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/01_BLUE_RADIATION_3000.png",
+      "size": 16595002,
+      "size_human": "15.8 MB"
+    },
+    {
+      "filename": "02_GRAPHITE_CORE_3000.png",
+      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/02_GRAPHITE_CORE_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/02_GRAPHITE_CORE_3000.png",
+      "size": 16457645,
+      "size_human": "15.7 MB"
+    },
+    {
+      "filename": "03_FISSION_ECHO_3000.png",
+      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/03_FISSION_ECHO_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/03_FISSION_ECHO_3000.png",
+      "size": 15236259,
+      "size_human": "14.5 MB"
+    },
+    {
+      "filename": "04_GAMMA_HAUNT_3000.png",
+      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/04_GAMMA_HAUNT_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/04_GAMMA_HAUNT_3000.png",
+      "size": 13075015,
+      "size_human": "12.5 MB"
+    },
+    {
+      "filename": "05_ISOTOPE_REQUIEM_3000.png",
+      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/05_ISOTOPE_REQUIEM_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/05_ISOTOPE_REQUIEM_3000.png",
+      "size": 14442543,
+      "size_human": "13.8 MB"
+    },
+    {
+      "filename": "album_3000.png",
+      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/album_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/album_3000.png",
+      "size": 16815183,
+      "size_human": "16.0 MB"
+    }
+  ],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/cherenkov-horizon/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/release.json",
+    "size": 385,
+    "size_human": "385 B"
+  }
+}

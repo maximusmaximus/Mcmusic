@@ -1,0 +1,152 @@
+{
+  "slug": "helios-decay",
+  "title": "HELIOS DECAY",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "audio-ready",
+  "date": "",
+  "soundcloud_playlist_url": "",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.png",
+    "r2_key": "artists/voidride/albums/helios-decay/artwork/album_cover.png",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/artwork/album_cover.png",
+    "size": 9947893,
+    "size_human": "9.5 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "CORONAL FLARE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_CORONAL_FLARE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/helios-decay/audio/01_CORONAL_FLARE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/audio/01_CORONAL_FLARE_MASTER.flac",
+        "size": 30403001,
+        "size_human": "29.0 MB"
+      },
+      "mp3": {
+        "filename": "01_CORONAL_FLARE_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/helios-decay/audio/01_CORONAL_FLARE_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/audio/01_CORONAL_FLARE_MASTER.mp3",
+        "size": 5082917,
+        "size_human": "4.8 MB"
+      },
+      "artwork": {
+        "filename": "01_CORONAL_FLARE.png",
+        "r2_key": "artists/voidride/albums/helios-decay/artwork/01_CORONAL_FLARE.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/artwork/01_CORONAL_FLARE.png",
+        "size": 10459280,
+        "size_human": "10.0 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "ORBITAL GRAVEYARD",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_ORBITAL_GRAVEYARD_MASTER.flac",
+        "r2_key": "artists/voidride/albums/helios-decay/audio/02_ORBITAL_GRAVEYARD_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/audio/02_ORBITAL_GRAVEYARD_MASTER.flac",
+        "size": 31297571,
+        "size_human": "29.8 MB"
+      },
+      "mp3": {
+        "filename": "02_ORBITAL_GRAVEYARD_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/helios-decay/audio/02_ORBITAL_GRAVEYARD_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/audio/02_ORBITAL_GRAVEYARD_MASTER.mp3",
+        "size": 5206521,
+        "size_human": "5.0 MB"
+      },
+      "artwork": {
+        "filename": "02_ORBITAL_GRAVEYARD.png",
+        "r2_key": "artists/voidride/albums/helios-decay/artwork/02_ORBITAL_GRAVEYARD.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/artwork/02_ORBITAL_GRAVEYARD.png",
+        "size": 8577677,
+        "size_human": "8.2 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "RADIATIVE BURN",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_RADIATIVE_BURN_MASTER.flac",
+        "r2_key": "artists/voidride/albums/helios-decay/audio/03_RADIATIVE_BURN_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/audio/03_RADIATIVE_BURN_MASTER.flac",
+        "size": 30219339,
+        "size_human": "28.8 MB"
+      },
+      "mp3": {
+        "filename": "03_RADIATIVE_BURN_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/helios-decay/audio/03_RADIATIVE_BURN_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/audio/03_RADIATIVE_BURN_MASTER.mp3",
+        "size": 5192262,
+        "size_human": "5.0 MB"
+      },
+      "artwork": {
+        "filename": "03_RADIATIVE_BURN.png",
+        "r2_key": "artists/voidride/albums/helios-decay/artwork/03_RADIATIVE_BURN.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/artwork/03_RADIATIVE_BURN.png",
+        "size": 11436238,
+        "size_human": "10.9 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "SOLAR CATHODE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_SOLAR_CATHODE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/helios-decay/audio/04_SOLAR_CATHODE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/audio/04_SOLAR_CATHODE_MASTER.flac",
+        "size": 29876834,
+        "size_human": "28.5 MB"
+      },
+      "mp3": {
+        "filename": "04_SOLAR_CATHODE_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/helios-decay/audio/04_SOLAR_CATHODE_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/audio/04_SOLAR_CATHODE_MASTER.mp3",
+        "size": 5047253,
+        "size_human": "4.8 MB"
+      },
+      "artwork": {
+        "filename": "04_SOLAR_CATHODE.png",
+        "r2_key": "artists/voidride/albums/helios-decay/artwork/04_SOLAR_CATHODE.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/artwork/04_SOLAR_CATHODE.png",
+        "size": 9089420,
+        "size_human": "8.7 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "SUNSTROKE SHADOW",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_SUNSTROKE_SHADOW_MASTER.flac",
+        "r2_key": "artists/voidride/albums/helios-decay/audio/05_SUNSTROKE_SHADOW_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/audio/05_SUNSTROKE_SHADOW_MASTER.flac",
+        "size": 30377077,
+        "size_human": "29.0 MB"
+      },
+      "mp3": {
+        "filename": "05_SUNSTROKE_SHADOW_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/helios-decay/audio/05_SUNSTROKE_SHADOW_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/audio/05_SUNSTROKE_SHADOW_MASTER.mp3",
+        "size": 4976816,
+        "size_human": "4.7 MB"
+      },
+      "artwork": {
+        "filename": "05_SUNSTROKE_SHADOW.png",
+        "r2_key": "artists/voidride/albums/helios-decay/artwork/05_SUNSTROKE_SHADOW.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/helios-decay/artwork/05_SUNSTROKE_SHADOW.png",
+        "size": 10094866,
+        "size_human": "9.6 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": null
+}

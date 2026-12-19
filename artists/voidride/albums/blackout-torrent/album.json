@@ -1,0 +1,158 @@
+{
+  "slug": "blackout-torrent",
+  "title": "BLACKOUT TORRENT",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "published",
+  "date": "2026-09-02",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/blackout-torrent-1",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/blackout-torrent/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/artwork/album_cover.jpg",
+    "size": 624530,
+    "size_human": "609.9 KB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "01 SEAWALL BREACH",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_01_SEAWALL_BREACH_MASTER.flac",
+        "r2_key": "artists/voidride/albums/blackout-torrent/audio/01_01_SEAWALL_BREACH_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/audio/01_01_SEAWALL_BREACH_MASTER.flac",
+        "size": 50750246,
+        "size_human": "48.4 MB"
+      },
+      "mp3": {
+        "filename": "01_01_SEAWALL_BREACH_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/blackout-torrent/audio/01_01_SEAWALL_BREACH_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/audio/01_01_SEAWALL_BREACH_MASTER.mp3",
+        "size": 10402885,
+        "size_human": "9.9 MB"
+      },
+      "artwork": {
+        "filename": "01_01_SEAWALL_BREACH.jpg",
+        "r2_key": "artists/voidride/albums/blackout-torrent/artwork/01_01_SEAWALL_BREACH.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/artwork/01_01_SEAWALL_BREACH.jpg",
+        "size": 607308,
+        "size_human": "593.1 KB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "02 LIVE WIRE SPARK",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_02_LIVE_WIRE_SPARK_MASTER.flac",
+        "r2_key": "artists/voidride/albums/blackout-torrent/audio/02_02_LIVE_WIRE_SPARK_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/audio/02_02_LIVE_WIRE_SPARK_MASTER.flac",
+        "size": 53483494,
+        "size_human": "51.0 MB"
+      },
+      "mp3": {
+        "filename": "02_02_LIVE_WIRE_SPARK_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/blackout-torrent/audio/02_02_LIVE_WIRE_SPARK_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/audio/02_02_LIVE_WIRE_SPARK_MASTER.mp3",
+        "size": 10402886,
+        "size_human": "9.9 MB"
+      },
+      "artwork": {
+        "filename": "02_02_LIVE_WIRE_SPARK.jpg",
+        "r2_key": "artists/voidride/albums/blackout-torrent/artwork/02_02_LIVE_WIRE_SPARK.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/artwork/02_02_LIVE_WIRE_SPARK.jpg",
+        "size": 699286,
+        "size_human": "682.9 KB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "03 PHANTOM TAILLIGHTS",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_03_PHANTOM_TAILLIGHTS_MASTER.flac",
+        "r2_key": "artists/voidride/albums/blackout-torrent/audio/03_03_PHANTOM_TAILLIGHTS_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/audio/03_03_PHANTOM_TAILLIGHTS_MASTER.flac",
+        "size": 49574483,
+        "size_human": "47.3 MB"
+      },
+      "mp3": {
+        "filename": "03_03_PHANTOM_TAILLIGHTS_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/blackout-torrent/audio/03_03_PHANTOM_TAILLIGHTS_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/audio/03_03_PHANTOM_TAILLIGHTS_MASTER.mp3",
+        "size": 10404809,
+        "size_human": "9.9 MB"
+      },
+      "artwork": {
+        "filename": "03_03_PHANTOM_TAILLIGHTS.jpg",
+        "r2_key": "artists/voidride/albums/blackout-torrent/artwork/03_03_PHANTOM_TAILLIGHTS.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/artwork/03_03_PHANTOM_TAILLIGHTS.jpg",
+        "size": 609489,
+        "size_human": "595.2 KB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "04 SUBTERRANEAN SURGE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_04_SUBTERRANEAN_SURGE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/blackout-torrent/audio/04_04_SUBTERRANEAN_SURGE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/audio/04_04_SUBTERRANEAN_SURGE_MASTER.flac",
+        "size": 53853667,
+        "size_human": "51.4 MB"
+      },
+      "mp3": {
+        "filename": "04_04_SUBTERRANEAN_SURGE_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/blackout-torrent/audio/04_04_SUBTERRANEAN_SURGE_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/audio/04_04_SUBTERRANEAN_SURGE_MASTER.mp3",
+        "size": 10402889,
+        "size_human": "9.9 MB"
+      },
+      "artwork": {
+        "filename": "04_04_SUBTERRANEAN_SURGE.jpg",
+        "r2_key": "artists/voidride/albums/blackout-torrent/artwork/04_04_SUBTERRANEAN_SURGE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/artwork/04_04_SUBTERRANEAN_SURGE.jpg",
+        "size": 665029,
+        "size_human": "649.4 KB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "05 STORMGRID COLLAPSE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_05_STORMGRID_COLLAPSE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/blackout-torrent/audio/05_05_STORMGRID_COLLAPSE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/audio/05_05_STORMGRID_COLLAPSE_MASTER.flac",
+        "size": 53025470,
+        "size_human": "50.6 MB"
+      },
+      "mp3": {
+        "filename": "05_05_STORMGRID_COLLAPSE_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/blackout-torrent/audio/05_05_STORMGRID_COLLAPSE_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/audio/05_05_STORMGRID_COLLAPSE_MASTER.mp3",
+        "size": 10402889,
+        "size_human": "9.9 MB"
+      },
+      "artwork": {
+        "filename": "05_05_STORMGRID_COLLAPSE.jpg",
+        "r2_key": "artists/voidride/albums/blackout-torrent/artwork/05_05_STORMGRID_COLLAPSE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/artwork/05_05_STORMGRID_COLLAPSE.jpg",
+        "size": 679411,
+        "size_human": "663.5 KB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/blackout-torrent/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/blackout-torrent/release.json",
+    "size": 1132,
+    "size_human": "1.1 KB"
+  }
+}

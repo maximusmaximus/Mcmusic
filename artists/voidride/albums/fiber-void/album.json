@@ -1,0 +1,128 @@
+{
+  "slug": "fiber-void",
+  "title": "FIBER VOID",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "hyperspatial nightride bass / witch house",
+  "status": "published",
+  "date": "2026-12-04",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/fiber-void",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/fiber-void/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/fiber-void/artwork/album_cover.jpg",
+    "size": 2240109,
+    "size_human": "2.1 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "COLD AISLE",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/cold-aisle",
+      "flac": {
+        "filename": "01_COLD_AISLE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/fiber-void/audio/01_COLD_AISLE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/fiber-void/audio/01_COLD_AISLE_MASTER.flac",
+        "size": 40042184,
+        "size_human": "38.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_COLD_AISLE.jpg",
+        "r2_key": "artists/voidride/albums/fiber-void/artwork/01_COLD_AISLE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/fiber-void/artwork/01_COLD_AISLE.jpg",
+        "size": 2217979,
+        "size_human": "2.1 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "RED LED",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/red-led",
+      "flac": {
+        "filename": "02_RED_LED_MASTER.flac",
+        "r2_key": "artists/voidride/albums/fiber-void/audio/02_RED_LED_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/fiber-void/audio/02_RED_LED_MASTER.flac",
+        "size": 49483787,
+        "size_human": "47.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_RED_LED.jpg",
+        "r2_key": "artists/voidride/albums/fiber-void/artwork/02_RED_LED.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/fiber-void/artwork/02_RED_LED.jpg",
+        "size": 1432403,
+        "size_human": "1.4 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "SERVER HUM",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/server-hum",
+      "flac": {
+        "filename": "03_SERVER_HUM_MASTER.flac",
+        "r2_key": "artists/voidride/albums/fiber-void/audio/03_SERVER_HUM_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/fiber-void/audio/03_SERVER_HUM_MASTER.flac",
+        "size": 37817116,
+        "size_human": "36.1 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_SERVER_HUM.jpg",
+        "r2_key": "artists/voidride/albums/fiber-void/artwork/03_SERVER_HUM.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/fiber-void/artwork/03_SERVER_HUM.jpg",
+        "size": 1605804,
+        "size_human": "1.5 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "DATA DARK",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/data-dark",
+      "flac": {
+        "filename": "04_DATA_DARK_MASTER.flac",
+        "r2_key": "artists/voidride/albums/fiber-void/audio/04_DATA_DARK_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/fiber-void/audio/04_DATA_DARK_MASTER.flac",
+        "size": 36954210,
+        "size_human": "35.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_DATA_DARK.jpg",
+        "r2_key": "artists/voidride/albums/fiber-void/artwork/04_DATA_DARK.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/fiber-void/artwork/04_DATA_DARK.jpg",
+        "size": 1753201,
+        "size_human": "1.7 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "LEAK STATIC",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/leak-static",
+      "flac": {
+        "filename": "05_LEAK_STATIC_MASTER.flac",
+        "r2_key": "artists/voidride/albums/fiber-void/audio/05_LEAK_STATIC_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/fiber-void/audio/05_LEAK_STATIC_MASTER.flac",
+        "size": 47198327,
+        "size_human": "45.0 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_LEAK_STATIC.jpg",
+        "r2_key": "artists/voidride/albums/fiber-void/artwork/05_LEAK_STATIC.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/fiber-void/artwork/05_LEAK_STATIC.jpg",
+        "size": 1159314,
+        "size_human": "1.1 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/fiber-void/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/fiber-void/release.json",
+    "size": 1801,
+    "size_human": "1.8 KB"
+  }
+}

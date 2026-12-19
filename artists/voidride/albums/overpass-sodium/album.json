@@ -1,0 +1,128 @@
+{
+  "slug": "overpass-sodium",
+  "title": "OVERPASS SODIUM",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "Hyperspeed Cyber-Samurai Drift Phonk / West Coast Bass",
+  "status": "published",
+  "date": "2026-10-08",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/overpass-sodium",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/overpass-sodium/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/overpass-sodium/artwork/album_cover.jpg",
+    "size": 2923999,
+    "size_human": "2.8 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "THREE AM SLIDE",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/three-am-slide",
+      "flac": {
+        "filename": "01_THREE_AM_SLIDE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/overpass-sodium/audio/01_THREE_AM_SLIDE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/overpass-sodium/audio/01_THREE_AM_SLIDE_MASTER.flac",
+        "size": 50575622,
+        "size_human": "48.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_THREE_AM_SLIDE.png",
+        "r2_key": "artists/voidride/albums/overpass-sodium/artwork/01_THREE_AM_SLIDE.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/overpass-sodium/artwork/01_THREE_AM_SLIDE.png",
+        "size": 7692524,
+        "size_human": "7.3 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "PALM SMEAR",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/palm-smear",
+      "flac": {
+        "filename": "02_PALM_SMEAR_MASTER.flac",
+        "r2_key": "artists/voidride/albums/overpass-sodium/audio/02_PALM_SMEAR_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/overpass-sodium/audio/02_PALM_SMEAR_MASTER.flac",
+        "size": 50496245,
+        "size_human": "48.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_PALM_SMEAR.png",
+        "r2_key": "artists/voidride/albums/overpass-sodium/artwork/02_PALM_SMEAR.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/overpass-sodium/artwork/02_PALM_SMEAR.png",
+        "size": 7240741,
+        "size_human": "6.9 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "GRID BURN",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/grid-burn",
+      "flac": {
+        "filename": "03_GRID_BURN_MASTER.flac",
+        "r2_key": "artists/voidride/albums/overpass-sodium/audio/03_GRID_BURN_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/overpass-sodium/audio/03_GRID_BURN_MASTER.flac",
+        "size": 92869380,
+        "size_human": "88.6 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_GRID_BURN.png",
+        "r2_key": "artists/voidride/albums/overpass-sodium/artwork/03_GRID_BURN.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/overpass-sodium/artwork/03_GRID_BURN.png",
+        "size": 6580143,
+        "size_human": "6.3 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "HYDRAULIC",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/hydraulic",
+      "flac": {
+        "filename": "04_HYDRAULIC_MASTER.flac",
+        "r2_key": "artists/voidride/albums/overpass-sodium/audio/04_HYDRAULIC_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/overpass-sodium/audio/04_HYDRAULIC_MASTER.flac",
+        "size": 98186047,
+        "size_human": "93.6 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_HYDRAULIC.png",
+        "r2_key": "artists/voidride/albums/overpass-sodium/artwork/04_HYDRAULIC.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/overpass-sodium/artwork/04_HYDRAULIC.png",
+        "size": 7346873,
+        "size_human": "7.0 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "VANISH POINT",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/vanish-point",
+      "flac": {
+        "filename": "05_VANISH_POINT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/overpass-sodium/audio/05_VANISH_POINT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/overpass-sodium/audio/05_VANISH_POINT_MASTER.flac",
+        "size": 77800596,
+        "size_human": "74.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_VANISH_POINT.png",
+        "r2_key": "artists/voidride/albums/overpass-sodium/artwork/05_VANISH_POINT.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/overpass-sodium/artwork/05_VANISH_POINT.png",
+        "size": 6767608,
+        "size_human": "6.5 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/overpass-sodium/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/overpass-sodium/release.json",
+    "size": 1837,
+    "size_human": "1.8 KB"
+  }
+}

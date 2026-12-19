@@ -1,0 +1,317 @@
+{
+  "artist": "VØIDRIDE",
+  "generated_at": "2026-12-19T02:14:41Z",
+  "singles": [
+    {
+      "slug": "20260706-203521-minimax-music-v2-heavy-bass-banger-deep-sub-bass-drops",
+      "title": "20260706 203521 MINIMAX-MUSIC-V2 HEAVY-BASS-BANGER-DEEP-SUB-BASS-DROPS",
+      "flac": null,
+      "mp3": {
+        "filename": "20260706-203521-minimax-music-v2-heavy-bass-banger-deep-sub-bass-drops.mp3",
+        "r2_key": "artists/voidride/singles/audio/20260706-203521-minimax-music-v2-heavy-bass-banger-deep-sub-bass-drops.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/20260706-203521-minimax-music-v2-heavy-bass-banger-deep-sub-bass-drops.mp3",
+        "size": 1939110,
+        "size_human": "1.8 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "20260818-132514-ace-step-15-dark-nightride-trap-witch-house-140-bpm",
+      "title": "20260818 132514 ACE-STEP-15 DARK-NIGHTRIDE-TRAP-WITCH-HOUSE-140-BPM",
+      "flac": {
+        "filename": "20260818-132514-ace-step-15-dark-nightride-trap-witch-house-140-bpm.flac",
+        "r2_key": "artists/voidride/singles/audio/20260818-132514-ace-step-15-dark-nightride-trap-witch-house-140-bpm.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/20260818-132514-ace-step-15-dark-nightride-trap-witch-house-140-bpm.flac",
+        "size": 19154676,
+        "size_human": "18.3 MB"
+      },
+      "mp3": {
+        "filename": "20260818-132514-ace-step-15-dark-nightride-trap-witch-house-140-bpm.mp3",
+        "r2_key": "artists/voidride/singles/audio/20260818-132514-ace-step-15-dark-nightride-trap-witch-house-140-bpm.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/20260818-132514-ace-step-15-dark-nightride-trap-witch-house-140-bpm.mp3",
+        "size": 8401964,
+        "size_human": "8.0 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "20260818-140549-elevenlabs-music-dark-nightride-trap-witch-house-140-bpm",
+      "title": "20260818 140549 ELEVENLABS-MUSIC DARK-NIGHTRIDE-TRAP-WITCH-HOUSE-140-BPM",
+      "flac": {
+        "filename": "20260818-140549-elevenlabs-music-dark-nightride-trap-witch-house-140-bpm.flac",
+        "r2_key": "artists/voidride/singles/audio/20260818-140549-elevenlabs-music-dark-nightride-trap-witch-house-140-bpm.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/20260818-140549-elevenlabs-music-dark-nightride-trap-witch-house-140-bpm.flac",
+        "size": 10823712,
+        "size_human": "10.3 MB"
+      },
+      "mp3": {
+        "filename": "20260818-140549-elevenlabs-music-dark-nightride-trap-witch-house-140-bpm.mp3",
+        "r2_key": "artists/voidride/singles/audio/20260818-140549-elevenlabs-music-dark-nightride-trap-witch-house-140-bpm.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/20260818-140549-elevenlabs-music-dark-nightride-trap-witch-house-140-bpm.mp3",
+        "size": 960515,
+        "size_human": "938.0 KB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "apogee-drift",
+      "title": "APOGEE DRIFT",
+      "flac": {
+        "filename": "apogee-drift.flac",
+        "r2_key": "artists/voidride/singles/audio/apogee-drift.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/apogee-drift.flac",
+        "size": 51603320,
+        "size_human": "49.2 MB"
+      },
+      "mp3": {
+        "filename": "apogee-drift.mp3",
+        "r2_key": "artists/voidride/singles/audio/apogee-drift.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/apogee-drift.mp3",
+        "size": 10404723,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "glitch-meridin",
+      "title": "GLITCH MERIDIN",
+      "flac": {
+        "filename": "glitch-meridin.flac",
+        "r2_key": "artists/voidride/singles/audio/glitch-meridin.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/glitch-meridin.flac",
+        "size": 51817133,
+        "size_human": "49.4 MB"
+      },
+      "mp3": {
+        "filename": "glitch-meridin.mp3",
+        "r2_key": "artists/voidride/singles/audio/glitch-meridin.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/glitch-meridin.mp3",
+        "size": 10403753,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "gravity-lock",
+      "title": "GRAVITY LOCK",
+      "flac": {
+        "filename": "gravity-lock.flac",
+        "r2_key": "artists/voidride/singles/audio/gravity-lock.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/gravity-lock.flac",
+        "size": 48749432,
+        "size_human": "46.5 MB"
+      },
+      "mp3": {
+        "filename": "gravity-lock.mp3",
+        "r2_key": "artists/voidride/singles/audio/gravity-lock.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/gravity-lock.mp3",
+        "size": 10404723,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "ignition-veil",
+      "title": "IGNITION VEIL",
+      "flac": {
+        "filename": "ignition-veil.flac",
+        "r2_key": "artists/voidride/singles/audio/ignition-veil.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/ignition-veil.flac",
+        "size": 52724660,
+        "size_human": "50.3 MB"
+      },
+      "mp3": {
+        "filename": "ignition-veil.mp3",
+        "r2_key": "artists/voidride/singles/audio/ignition-veil.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/ignition-veil.mp3",
+        "size": 10402804,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "latchky",
+      "title": "LATCHKY",
+      "flac": {
+        "filename": "latchky.flac",
+        "r2_key": "artists/voidride/singles/audio/latchky.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/latchky.flac",
+        "size": 51933537,
+        "size_human": "49.5 MB"
+      },
+      "mp3": {
+        "filename": "latchky.mp3",
+        "r2_key": "artists/voidride/singles/audio/latchky.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/latchky.mp3",
+        "size": 10403746,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "plasma-shear",
+      "title": "PLASMA SHEAR",
+      "flac": {
+        "filename": "plasma-shear.flac",
+        "r2_key": "artists/voidride/singles/audio/plasma-shear.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/plasma-shear.flac",
+        "size": 53111192,
+        "size_human": "50.7 MB"
+      },
+      "mp3": {
+        "filename": "plasma-shear.mp3",
+        "r2_key": "artists/voidride/singles/audio/plasma-shear.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/plasma-shear.mp3",
+        "size": 10402803,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "pyredrift",
+      "title": "PYREDRIFT",
+      "flac": {
+        "filename": "pyredrift.flac",
+        "r2_key": "artists/voidride/singles/audio/pyredrift.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/pyredrift.flac",
+        "size": 52254843,
+        "size_human": "49.8 MB"
+      },
+      "mp3": {
+        "filename": "pyredrift.mp3",
+        "r2_key": "artists/voidride/singles/audio/pyredrift.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/pyredrift.mp3",
+        "size": 10404724,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "pyredrift-pyredrift-mix",
+      "title": "PYREDRIFT PYREDRIFT MIX",
+      "flac": {
+        "filename": "pyredrift-pyredrift-mix.flac",
+        "r2_key": "artists/voidride/singles/audio/pyredrift-pyredrift-mix.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/pyredrift-pyredrift-mix.flac",
+        "size": 52166466,
+        "size_human": "49.7 MB"
+      },
+      "mp3": null,
+      "artwork": null
+    },
+    {
+      "slug": "red-requiem",
+      "title": "RED REQUIEM",
+      "flac": {
+        "filename": "red-requiem.flac",
+        "r2_key": "artists/voidride/singles/audio/red-requiem.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/red-requiem.flac",
+        "size": 48688871,
+        "size_human": "46.4 MB"
+      },
+      "mp3": {
+        "filename": "red-requiem.mp3",
+        "r2_key": "artists/voidride/singles/audio/red-requiem.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/red-requiem.mp3",
+        "size": 10404722,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "saltflat-armory",
+      "title": "SALTFLAT ARMORY",
+      "flac": {
+        "filename": "saltflat-armory.flac",
+        "r2_key": "artists/voidride/singles/audio/saltflat-armory.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/saltflat-armory.flac",
+        "size": 51110085,
+        "size_human": "48.7 MB"
+      },
+      "mp3": {
+        "filename": "saltflat-armory.mp3",
+        "r2_key": "artists/voidride/singles/audio/saltflat-armory.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/saltflat-armory.mp3",
+        "size": 12068894,
+        "size_human": "11.5 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "sodium-vault-ii",
+      "title": "SODIUM VAULT II",
+      "flac": {
+        "filename": "sodium-vault-ii.flac",
+        "r2_key": "artists/voidride/singles/audio/sodium-vault-ii.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/sodium-vault-ii.flac",
+        "size": 33143155,
+        "size_human": "31.6 MB"
+      },
+      "mp3": {
+        "filename": "sodium-vault-ii.mp3",
+        "r2_key": "artists/voidride/singles/audio/sodium-vault-ii.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/sodium-vault-ii.mp3",
+        "size": 7204162,
+        "size_human": "6.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "stillborn-dawn",
+      "title": "STILLBORN DAWN",
+      "flac": {
+        "filename": "stillborn-dawn.flac",
+        "r2_key": "artists/voidride/singles/audio/stillborn-dawn.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/stillborn-dawn.flac",
+        "size": 49449404,
+        "size_human": "47.2 MB"
+      },
+      "mp3": {
+        "filename": "stillborn-dawn.mp3",
+        "r2_key": "artists/voidride/singles/audio/stillborn-dawn.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/stillborn-dawn.mp3",
+        "size": 10403753,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "thrne-dissolve",
+      "title": "THRNE DISSOLVE",
+      "flac": {
+        "filename": "thrne-dissolve.flac",
+        "r2_key": "artists/voidride/singles/audio/thrne-dissolve.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/thrne-dissolve.flac",
+        "size": 49539485,
+        "size_human": "47.2 MB"
+      },
+      "mp3": {
+        "filename": "thrne-dissolve.mp3",
+        "r2_key": "artists/voidride/singles/audio/thrne-dissolve.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/thrne-dissolve.mp3",
+        "size": 10406633,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    },
+    {
+      "slug": "vesper-gte",
+      "title": "VESPER GTE",
+      "flac": {
+        "filename": "vesper-gte.flac",
+        "r2_key": "artists/voidride/singles/audio/vesper-gte.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/vesper-gte.flac",
+        "size": 53807631,
+        "size_human": "51.3 MB"
+      },
+      "mp3": {
+        "filename": "vesper-gte.mp3",
+        "r2_key": "artists/voidride/singles/audio/vesper-gte.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/singles/audio/vesper-gte.mp3",
+        "size": 10406629,
+        "size_human": "9.9 MB"
+      },
+      "artwork": null
+    }
+  ]
+}

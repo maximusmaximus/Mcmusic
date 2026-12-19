@@ -1,0 +1,14 @@
+{
+  "bucket": "hermes-music-catalog",
+  "public_base_url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev",
+  "default_artist_slug": "voidride",
+  "artists": {
+    "voidride": {
+      "name": "VØIDRIDE",
+      "profile_id": "vidride",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid",
+      "genres": "Dark Witch-House Bass / Heavy West Coast & California 808 / Nocturnal Nightride Trap",
+      "bio": "VØIDRIDE flagship catalog — lossless 24-bit FLAC masters, MP3 previews, 3000x3000 album & track artwork, standalone singles, and playlist banners hosted on Cloudflare R2."
+    }
+  }
+}

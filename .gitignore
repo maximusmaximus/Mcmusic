@@ -34,6 +34,8 @@ data/music/proposals/
 data/music/sfx_vault/
 data/music/venice_balance_status.json
 data/music/pipeline_state.json
+.r2_catalog_manifest.json
+**/.r2_catalog_manifest.json
 data/music/profiles/*/batches/
 data/productions/
 data/snapshots/
@@ -106,6 +108,7 @@ data/reports/canary_artifacts/
 !data/skills/
 !data/music/profiles/
 !data/soul/
+!artists/
 !tests/
 !.github/
 

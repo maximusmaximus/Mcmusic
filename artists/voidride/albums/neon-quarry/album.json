@@ -1,0 +1,128 @@
+{
+  "slug": "neon-quarry",
+  "title": "NEON QUARRY",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "california bass / melodic nightride trap",
+  "status": "published",
+  "date": "2026-12-01",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/neon-quarry",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/neon-quarry/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-quarry/artwork/album_cover.jpg",
+    "size": 2496090,
+    "size_human": "2.4 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "PITCH DARK",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/pitch-dark",
+      "flac": {
+        "filename": "01_PITCH_DARK_MASTER.flac",
+        "r2_key": "artists/voidride/albums/neon-quarry/audio/01_PITCH_DARK_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-quarry/audio/01_PITCH_DARK_MASTER.flac",
+        "size": 41997602,
+        "size_human": "40.1 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_PITCH_DARK.jpg",
+        "r2_key": "artists/voidride/albums/neon-quarry/artwork/01_PITCH_DARK.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-quarry/artwork/01_PITCH_DARK.jpg",
+        "size": 2487566,
+        "size_human": "2.4 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "WATER VEIN",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/water-vein",
+      "flac": {
+        "filename": "02_WATER_VEIN_MASTER.flac",
+        "r2_key": "artists/voidride/albums/neon-quarry/audio/02_WATER_VEIN_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-quarry/audio/02_WATER_VEIN_MASTER.flac",
+        "size": 44396160,
+        "size_human": "42.3 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_WATER_VEIN.jpg",
+        "r2_key": "artists/voidride/albums/neon-quarry/artwork/02_WATER_VEIN.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-quarry/artwork/02_WATER_VEIN.jpg",
+        "size": 1743751,
+        "size_human": "1.7 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "STONE ECHO",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/stone-echo",
+      "flac": {
+        "filename": "03_STONE_ECHO_MASTER.flac",
+        "r2_key": "artists/voidride/albums/neon-quarry/audio/03_STONE_ECHO_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-quarry/audio/03_STONE_ECHO_MASTER.flac",
+        "size": 40053850,
+        "size_human": "38.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_STONE_ECHO.jpg",
+        "r2_key": "artists/voidride/albums/neon-quarry/artwork/03_STONE_ECHO.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-quarry/artwork/03_STONE_ECHO.jpg",
+        "size": 2054267,
+        "size_human": "2.0 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "DEEP CUT",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/deep-cut",
+      "flac": {
+        "filename": "04_DEEP_CUT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/neon-quarry/audio/04_DEEP_CUT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-quarry/audio/04_DEEP_CUT_MASTER.flac",
+        "size": 40765466,
+        "size_human": "38.9 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_DEEP_CUT.jpg",
+        "r2_key": "artists/voidride/albums/neon-quarry/artwork/04_DEEP_CUT.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-quarry/artwork/04_DEEP_CUT.jpg",
+        "size": 2321914,
+        "size_human": "2.2 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "FLOOD BASIN",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/flood-basin",
+      "flac": {
+        "filename": "05_FLOOD_BASIN_MASTER.flac",
+        "r2_key": "artists/voidride/albums/neon-quarry/audio/05_FLOOD_BASIN_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-quarry/audio/05_FLOOD_BASIN_MASTER.flac",
+        "size": 47754315,
+        "size_human": "45.5 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_FLOOD_BASIN.jpg",
+        "r2_key": "artists/voidride/albums/neon-quarry/artwork/05_FLOOD_BASIN.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-quarry/artwork/05_FLOOD_BASIN.jpg",
+        "size": 1324204,
+        "size_human": "1.3 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/neon-quarry/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-quarry/release.json",
+    "size": 1810,
+    "size_human": "1.8 KB"
+  }
+}

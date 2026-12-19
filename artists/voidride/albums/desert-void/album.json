@@ -1,0 +1,78 @@
+{
+  "slug": "desert-void",
+  "title": "DESERT VOID",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "artwork-only",
+  "date": "",
+  "soundcloud_playlist_url": "",
+  "track_count": 0,
+  "album_cover": {
+    "filename": "album_cover.png",
+    "r2_key": "artists/voidride/albums/desert-void/artwork/album_cover.png",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/album_cover.png",
+    "size": 20603171,
+    "size_human": "19.6 MB"
+  },
+  "tracks": [],
+  "extra_artwork": [
+    {
+      "filename": "ASH_PROCESSION_cover.png",
+      "r2_key": "artists/voidride/albums/desert-void/artwork/ASH_PROCESSION_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/ASH_PROCESSION_cover.png",
+      "size": 5405765,
+      "size_human": "5.2 MB"
+    },
+    {
+      "filename": "DUNE_WRAITH_cover.png",
+      "r2_key": "artists/voidride/albums/desert-void/artwork/DUNE_WRAITH_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DUNE_WRAITH_cover.png",
+      "size": 8519787,
+      "size_human": "8.1 MB"
+    },
+    {
+      "filename": "DUST_MERIDIAN_cover.png",
+      "r2_key": "artists/voidride/albums/desert-void/artwork/DUST_MERIDIAN_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DUST_MERIDIAN_cover.png",
+      "size": 7666863,
+      "size_human": "7.3 MB"
+    },
+    {
+      "filename": "EMBER_VIGIL_cover.png",
+      "r2_key": "artists/voidride/albums/desert-void/artwork/EMBER_VIGIL_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/EMBER_VIGIL_cover.png",
+      "size": 7998589,
+      "size_human": "7.6 MB"
+    },
+    {
+      "filename": "MIRAGE_STATIC_cover.png",
+      "r2_key": "artists/voidride/albums/desert-void/artwork/MIRAGE_STATIC_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/MIRAGE_STATIC_cover.png",
+      "size": 7798879,
+      "size_human": "7.4 MB"
+    },
+    {
+      "filename": "DESERT_VOID_playlist_2k.png",
+      "r2_key": "artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_2k.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_2k.png",
+      "size": 6637874,
+      "size_human": "6.3 MB"
+    },
+    {
+      "filename": "DESERT_VOID_playlist_space.png",
+      "r2_key": "artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_space.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_space.png",
+      "size": 21089367,
+      "size_human": "20.1 MB"
+    },
+    {
+      "filename": "DESERT_VOID_playlist_space_option2.png",
+      "r2_key": "artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_space_option2.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_space_option2.png",
+      "size": 20603171,
+      "size_human": "19.6 MB"
+    }
+  ],
+  "release_json": null
+}

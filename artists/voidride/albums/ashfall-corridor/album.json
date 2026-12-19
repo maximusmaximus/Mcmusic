@@ -1,0 +1,128 @@
+{
+  "slug": "ashfall-corridor",
+  "title": "ASHFALL CORRIDOR",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "cinematic nightride phonk / volcanic trap noir",
+  "status": "published",
+  "date": "2026-09-05",
+  "soundcloud_playlist_url": "",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.png",
+    "r2_key": "artists/voidride/albums/ashfall-corridor/artwork/album_cover.png",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ashfall-corridor/artwork/album_cover.png",
+    "size": 12054662,
+    "size_human": "11.5 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "PYROCLAST",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_PYROCLAST_MASTER.flac",
+        "r2_key": "artists/voidride/albums/ashfall-corridor/audio/01_PYROCLAST_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ashfall-corridor/audio/01_PYROCLAST_MASTER.flac",
+        "size": 46318370,
+        "size_human": "44.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_PYROCLAST.png",
+        "r2_key": "artists/voidride/albums/ashfall-corridor/artwork/01_PYROCLAST.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ashfall-corridor/artwork/01_PYROCLAST.png",
+        "size": 13192184,
+        "size_human": "12.6 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "CINDERVEIL",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_CINDERVEIL_MASTER.flac",
+        "r2_key": "artists/voidride/albums/ashfall-corridor/audio/02_CINDERVEIL_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ashfall-corridor/audio/02_CINDERVEIL_MASTER.flac",
+        "size": 47928222,
+        "size_human": "45.7 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_CINDERVEIL.png",
+        "r2_key": "artists/voidride/albums/ashfall-corridor/artwork/02_CINDERVEIL.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ashfall-corridor/artwork/02_CINDERVEIL.png",
+        "size": 15461708,
+        "size_human": "14.7 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "PYREDRIFT",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_PYREDRIFT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/ashfall-corridor/audio/03_PYREDRIFT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ashfall-corridor/audio/03_PYREDRIFT_MASTER.flac",
+        "size": 52254652,
+        "size_human": "49.8 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_PYREDRIFT.png",
+        "r2_key": "artists/voidride/albums/ashfall-corridor/artwork/03_PYREDRIFT.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ashfall-corridor/artwork/03_PYREDRIFT.png",
+        "size": 8556784,
+        "size_human": "8.2 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "OBSIDIAN RUSH",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_OBSIDIAN_RUSH_MASTER.flac",
+        "r2_key": "artists/voidride/albums/ashfall-corridor/audio/04_OBSIDIAN_RUSH_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ashfall-corridor/audio/04_OBSIDIAN_RUSH_MASTER.flac",
+        "size": 51017867,
+        "size_human": "48.7 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_OBSIDIAN_RUSH.png",
+        "r2_key": "artists/voidride/albums/ashfall-corridor/artwork/04_OBSIDIAN_RUSH.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ashfall-corridor/artwork/04_OBSIDIAN_RUSH.png",
+        "size": 13209208,
+        "size_human": "12.6 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "ASHEN REQUIEM",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_ASHEN_REQUIEM_MASTER.flac",
+        "r2_key": "artists/voidride/albums/ashfall-corridor/audio/05_ASHEN_REQUIEM_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ashfall-corridor/audio/05_ASHEN_REQUIEM_MASTER.flac",
+        "size": 47480960,
+        "size_human": "45.3 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_ASHEN_REQUIEM.png",
+        "r2_key": "artists/voidride/albums/ashfall-corridor/artwork/05_ASHEN_REQUIEM.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ashfall-corridor/artwork/05_ASHEN_REQUIEM.png",
+        "size": 13825402,
+        "size_human": "13.2 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/ashfall-corridor/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/ashfall-corridor/release.json",
+    "size": 750,
+    "size_human": "750 B"
+  }
+}

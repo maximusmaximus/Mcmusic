@@ -831,6 +831,84 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertIn("&lt;15s", card)
         self.assertNotIn("<15s", card)
 
+    def test_14_multi_artist_r2_catalog_contracts(self):
+        """Verify multi-artist R2 catalog config, synthetic multi-artist generation, and generated artists/ tree."""
+        import shutil
+        import tempfile
+
+        r2_cfg_path = REPO_ROOT / "data" / "config" / "r2_catalog.json"
+        self.assertTrue(r2_cfg_path.is_file(), "Missing data/config/r2_catalog.json")
+        cfg = json.loads(r2_cfg_path.read_text(encoding="utf-8"))
+        self.assertEqual(cfg.get("bucket"), "hermes-music-catalog")
+        self.assertTrue(str(cfg.get("public_base_url", "")).startswith("https://"))
+        self.assertIn("voidride", cfg.get("artists", {}))
+
+        sc_mod = _load_module_from_path("sync_catalog_r2_contract", SCRIPTS_DIR / "sync_catalog_r2.py")
+
+        # Synthetic multi-artist discovery & repo markdown/JSON generation test (2 distinct artists!)
+        tmp = Path(tempfile.mkdtemp(prefix="r2_cat_test_"))
+        try:
+            mus = tmp / "music"
+            # Artist 1: VØIDRIDE release
+            rel1 = mus / "releases" / "test-void-ep"
+            (rel1 / "covers").mkdir(parents=True)
+            (rel1 / "01_NIGHT_DRIVE_MASTER.flac").write_bytes(b"fLaC" + b"\x00" * 60000)
+            (rel1 / "covers" / "album_cover.jpg").write_bytes(b"\xff\xd8\xff\xe0" + b"\x00" * 15000)
+            (rel1 / "covers" / "01_NIGHT_DRIVE.jpg").write_bytes(b"\xff\xd8\xff\xe0" + b"\x00" * 15000)
+            (rel1 / "release.json").write_text(json.dumps({
+                "album": "TEST VOID EP",
+                "artist": "VØIDRIDE",
+                "status": "published",
+                "tracks": ["NIGHT DRIVE"],
+                "soundcloud": {"permalink": "https://soundcloud.com/ridethevoid/sets/test-void-ep"},
+            }), encoding="utf-8")
+
+            # Artist 2: Second artist ("neon-ghost") to verify multi-artist folder separation
+            rel2 = mus / "releases" / "chrome-pulse"
+            (rel2 / "covers").mkdir(parents=True)
+            (rel2 / "01_LASER_DRIFT_MASTER.flac").write_bytes(b"fLaC" + b"\x00" * 60000)
+            (rel2 / "covers" / "album_cover.jpg").write_bytes(b"\xff\xd8\xff\xe0" + b"\x00" * 15000)
+            (rel2 / "release.json").write_text(json.dumps({
+                "album": "CHROME PULSE",
+                "artist": "NEON GHOST",
+                "status": "release-ready",
+                "tracks": ["LASER DRIFT"],
+            }), encoding="utf-8")
+
+            syn_cfg = {
+                "bucket": "hermes-music-catalog",
+                "public_base_url": "https://pub-test.r2.dev",
+                "default_artist_slug": "voidride",
+                "artists": {
+                    "voidride": {"name": "VØIDRIDE", "profile_id": "vidride"},
+                    "neon-ghost": {"name": "NEON GHOST", "profile_id": "neon-ghost"},
+                },
+            }
+            cat = sc_mod.discover_catalog(mus, syn_cfg)
+            self.assertEqual(len(cat["artists"]["voidride"]["albums"]), 1)
+            self.assertEqual(len(cat["artists"]["neon-ghost"]["albums"]), 1)
+
+            out_repo = tmp / "repo"
+            gen = sc_mod.generate_repo_catalog(cat, repo_root=out_repo)
+            self.assertEqual(gen["artists"], 2)
+            self.assertEqual(gen["album_pages"], 2)
+            self.assertTrue((out_repo / "artists" / "README.md").is_file())
+            self.assertTrue((out_repo / "artists" / "voidride" / "albums" / "test-void-ep" / "README.md").is_file())
+            self.assertTrue((out_repo / "artists" / "neon-ghost" / "albums" / "chrome-pulse" / "README.md").is_file())
+            ep_md = (out_repo / "artists" / "voidride" / "albums" / "test-void-ep" / "README.md").read_text(encoding="utf-8")
+            self.assertIn("https://pub-test.r2.dev/artists/voidride/albums/test-void-ep/audio/01_NIGHT_DRIVE_MASTER.flac", ep_md)
+            self.assertIn("https://pub-test.r2.dev/artists/voidride/albums/test-void-ep/artwork/album_cover.jpg", ep_md)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+        # Verify actual committed repo artists/voidride catalog exists and references configured R2 base URL
+        self.assertTrue((REPO_ROOT / "artists" / "README.md").is_file())
+        self.assertTrue((REPO_ROOT / "artists" / "voidride" / "README.md").is_file())
+        self.assertTrue((REPO_ROOT / "artists" / "voidride" / "catalog.json").is_file())
+        vr_cat = json.loads((REPO_ROOT / "artists" / "voidride" / "catalog.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(vr_cat.get("albums", [])), 30)
+        self.assertEqual(vr_cat.get("r2_bucket"), cfg["bucket"])
+
 
 if __name__ == "__main__":
     unittest.main()

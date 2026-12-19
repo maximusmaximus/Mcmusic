@@ -1,0 +1,128 @@
+{
+  "slug": "basement-bay",
+  "title": "BASEMENT BAY",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "clinical witch house trap / neon-noir medical phonk",
+  "status": "published",
+  "date": "2026-10-03",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/basement-bay",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/basement-bay/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/artwork/album_cover.jpg",
+    "size": 2180019,
+    "size_human": "2.1 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "COLD STORAGE",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/cold-storage-5",
+      "flac": {
+        "filename": "01_COLD_STORAGE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/basement-bay/audio/01_COLD_STORAGE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/audio/01_COLD_STORAGE_MASTER.flac",
+        "size": 46540239,
+        "size_human": "44.4 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_COLD_STORAGE.jpg",
+        "r2_key": "artists/voidride/albums/basement-bay/artwork/01_COLD_STORAGE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/artwork/01_COLD_STORAGE.jpg",
+        "size": 2816759,
+        "size_human": "2.7 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "CYAN DRIP",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/cyan-drip",
+      "flac": {
+        "filename": "02_CYAN_DRIP_MASTER.flac",
+        "r2_key": "artists/voidride/albums/basement-bay/audio/02_CYAN_DRIP_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/audio/02_CYAN_DRIP_MASTER.flac",
+        "size": 59169285,
+        "size_human": "56.4 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_CYAN_DRIP.jpg",
+        "r2_key": "artists/voidride/albums/basement-bay/artwork/02_CYAN_DRIP.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/artwork/02_CYAN_DRIP.jpg",
+        "size": 2160075,
+        "size_human": "2.1 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "VISITING HOURS",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/visiting-hours",
+      "flac": {
+        "filename": "03_VISITING_HOURS_MASTER.flac",
+        "r2_key": "artists/voidride/albums/basement-bay/audio/03_VISITING_HOURS_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/audio/03_VISITING_HOURS_MASTER.flac",
+        "size": 60340864,
+        "size_human": "57.5 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_VISITING_HOURS.jpg",
+        "r2_key": "artists/voidride/albums/basement-bay/artwork/03_VISITING_HOURS.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/artwork/03_VISITING_HOURS.jpg",
+        "size": 2559588,
+        "size_human": "2.4 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "FLATLINE FREEWAY",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/flatline-freeway",
+      "flac": {
+        "filename": "04_FLATLINE_FREEWAY_MASTER.flac",
+        "r2_key": "artists/voidride/albums/basement-bay/audio/04_FLATLINE_FREEWAY_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/audio/04_FLATLINE_FREEWAY_MASTER.flac",
+        "size": 63597376,
+        "size_human": "60.7 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_FLATLINE_FREEWAY.jpg",
+        "r2_key": "artists/voidride/albums/basement-bay/artwork/04_FLATLINE_FREEWAY.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/artwork/04_FLATLINE_FREEWAY.jpg",
+        "size": 2498351,
+        "size_human": "2.4 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "QUIET SIREN",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/quiet-siren",
+      "flac": {
+        "filename": "05_QUIET_SIREN_MASTER.flac",
+        "r2_key": "artists/voidride/albums/basement-bay/audio/05_QUIET_SIREN_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/audio/05_QUIET_SIREN_MASTER.flac",
+        "size": 57002575,
+        "size_human": "54.4 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_QUIET_SIREN.jpg",
+        "r2_key": "artists/voidride/albums/basement-bay/artwork/05_QUIET_SIREN.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/artwork/05_QUIET_SIREN.jpg",
+        "size": 1651433,
+        "size_human": "1.6 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/basement-bay/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/release.json",
+    "size": 1866,
+    "size_human": "1.8 KB"
+  }
+}

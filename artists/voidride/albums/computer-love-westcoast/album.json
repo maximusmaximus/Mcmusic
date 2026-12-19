@@ -1,0 +1,76 @@
+{
+  "slug": "computer-love-westcoast",
+  "title": "COMPUTER LOVE WESTCOAST",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "audio-ready",
+  "date": "",
+  "soundcloud_playlist_url": "",
+  "track_count": 3,
+  "album_cover": null,
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "MIX",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_MIX_MASTER.flac",
+        "r2_key": "artists/voidride/albums/computer-love-westcoast/audio/01_MIX_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/computer-love-westcoast/audio/01_MIX_MASTER.flac",
+        "size": 56331976,
+        "size_human": "53.7 MB"
+      },
+      "mp3": {
+        "filename": "01_MIX_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/computer-love-westcoast/audio/01_MIX_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/computer-love-westcoast/audio/01_MIX_MASTER.mp3",
+        "size": 6826779,
+        "size_human": "6.5 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 2,
+      "title": "PREVIEW WESTCOAST",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_PREVIEW_WESTCOAST_MASTER.flac",
+        "r2_key": "artists/voidride/albums/computer-love-westcoast/audio/02_PREVIEW_WESTCOAST_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/computer-love-westcoast/audio/02_PREVIEW_WESTCOAST_MASTER.flac",
+        "size": 8846659,
+        "size_human": "8.4 MB"
+      },
+      "mp3": {
+        "filename": "02_PREVIEW_WESTCOAST_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/computer-love-westcoast/audio/02_PREVIEW_WESTCOAST_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/computer-love-westcoast/audio/02_PREVIEW_WESTCOAST_MASTER.mp3",
+        "size": 1081512,
+        "size_human": "1.0 MB"
+      },
+      "artwork": null
+    },
+    {
+      "track_number": 3,
+      "title": "WC BASS STEM",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_WC_BASS_STEM_MASTER.flac",
+        "r2_key": "artists/voidride/albums/computer-love-westcoast/audio/03_WC_BASS_STEM_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/computer-love-westcoast/audio/03_WC_BASS_STEM_MASTER.flac",
+        "size": 24718583,
+        "size_human": "23.6 MB"
+      },
+      "mp3": {
+        "filename": "03_WC_BASS_STEM_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/computer-love-westcoast/audio/03_WC_BASS_STEM_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/computer-love-westcoast/audio/03_WC_BASS_STEM_MASTER.mp3",
+        "size": 6827406,
+        "size_human": "6.5 MB"
+      },
+      "artwork": null
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": null
+}

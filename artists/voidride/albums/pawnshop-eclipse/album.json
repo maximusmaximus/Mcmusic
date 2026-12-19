@@ -1,0 +1,143 @@
+{
+  "slug": "pawnshop-eclipse",
+  "title": "PAWNSHOP ECLIPSE",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "narcotic noir trap / cinematic lounge-horror",
+  "status": "published",
+  "date": "2026-09-29",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/pawnshop-eclipse",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/album_cover.jpg",
+    "size": 2215333,
+    "size_human": "2.1 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "VELVET COLLATERAL",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/velvet-collateral",
+      "flac": {
+        "filename": "01_VELVET_COLLATERAL_MASTER.flac",
+        "r2_key": "artists/voidride/albums/pawnshop-eclipse/audio/01_VELVET_COLLATERAL_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/audio/01_VELVET_COLLATERAL_MASTER.flac",
+        "size": 49780635,
+        "size_human": "47.5 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_VELVET_COLLATERAL.jpg",
+        "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/01_VELVET_COLLATERAL.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/01_VELVET_COLLATERAL.jpg",
+        "size": 2857323,
+        "size_human": "2.7 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "QUIET USURY",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/quiet-usury",
+      "flac": {
+        "filename": "02_QUIET_USURY_MASTER.flac",
+        "r2_key": "artists/voidride/albums/pawnshop-eclipse/audio/02_QUIET_USURY_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/audio/02_QUIET_USURY_MASTER.flac",
+        "size": 46933320,
+        "size_human": "44.8 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_QUIET_USURY.jpg",
+        "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/02_QUIET_USURY.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/02_QUIET_USURY.jpg",
+        "size": 1082416,
+        "size_human": "1.0 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "GOLD TEETH",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/track-3",
+      "flac": {
+        "filename": "03_GOLD_TEETH_MASTER.flac",
+        "r2_key": "artists/voidride/albums/pawnshop-eclipse/audio/03_GOLD_TEETH_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/audio/03_GOLD_TEETH_MASTER.flac",
+        "size": 49289616,
+        "size_human": "47.0 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_GOLD_TEETH.jpg",
+        "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/03_GOLD_TEETH.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/03_GOLD_TEETH.jpg",
+        "size": 1116630,
+        "size_human": "1.1 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "REPOSSESSION",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/repossession",
+      "flac": {
+        "filename": "04_REPOSSESSION_MASTER.flac",
+        "r2_key": "artists/voidride/albums/pawnshop-eclipse/audio/04_REPOSSESSION_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/audio/04_REPOSSESSION_MASTER.flac",
+        "size": 52177691,
+        "size_human": "49.8 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_REPOSSESSION.jpg",
+        "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/04_REPOSSESSION.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/04_REPOSSESSION.jpg",
+        "size": 1223822,
+        "size_human": "1.2 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "BURNT RECEIPT",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/track-5",
+      "flac": {
+        "filename": "05_BURNT_RECEIPT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/pawnshop-eclipse/audio/05_BURNT_RECEIPT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/audio/05_BURNT_RECEIPT_MASTER.flac",
+        "size": 49138193,
+        "size_human": "46.9 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_BURNT_RECEIPT.jpg",
+        "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/05_BURNT_RECEIPT.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/05_BURNT_RECEIPT.jpg",
+        "size": 1008393,
+        "size_human": "984.8 KB"
+      }
+    }
+  ],
+  "extra_artwork": [
+    {
+      "filename": "Track_3_cover.jpg",
+      "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg",
+      "size": 1116630,
+      "size_human": "1.1 MB"
+    },
+    {
+      "filename": "Track_5_cover.jpg",
+      "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/Track_5_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_5_cover.jpg",
+      "size": 1008393,
+      "size_human": "984.8 KB"
+    }
+  ],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/pawnshop-eclipse/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/release.json",
+    "size": 1867,
+    "size_human": "1.8 KB"
+  }
+}

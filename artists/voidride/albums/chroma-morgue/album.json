@@ -1,0 +1,128 @@
+{
+  "slug": "chroma-morgue",
+  "title": "CHROMA-MORGUE",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "clinical witch house / narcotic lounge-horror trap",
+  "status": "published",
+  "date": "2026-09-22",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/chroma-morgue",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/chroma-morgue/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/chroma-morgue/artwork/album_cover.jpg",
+    "size": 2570771,
+    "size_human": "2.5 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "COLD INCISION",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/cold-incision",
+      "flac": {
+        "filename": "01_COLD_INCISION_MASTER.flac",
+        "r2_key": "artists/voidride/albums/chroma-morgue/audio/01_COLD_INCISION_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/chroma-morgue/audio/01_COLD_INCISION_MASTER.flac",
+        "size": 47979368,
+        "size_human": "45.8 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_COLD_INCISION.png",
+        "r2_key": "artists/voidride/albums/chroma-morgue/artwork/01_COLD_INCISION.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/chroma-morgue/artwork/01_COLD_INCISION.png",
+        "size": 1611671,
+        "size_human": "1.5 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "SLOW TITRATION",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/slow-titration",
+      "flac": {
+        "filename": "02_SLOW_TITRATION_MASTER.flac",
+        "r2_key": "artists/voidride/albums/chroma-morgue/audio/02_SLOW_TITRATION_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/chroma-morgue/audio/02_SLOW_TITRATION_MASTER.flac",
+        "size": 49242434,
+        "size_human": "47.0 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_SLOW_TITRATION.png",
+        "r2_key": "artists/voidride/albums/chroma-morgue/artwork/02_SLOW_TITRATION.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/chroma-morgue/artwork/02_SLOW_TITRATION.png",
+        "size": 1549672,
+        "size_human": "1.5 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "TACHYCARDIA",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/tachycardia",
+      "flac": {
+        "filename": "03_TACHYCARDIA_MASTER.flac",
+        "r2_key": "artists/voidride/albums/chroma-morgue/audio/03_TACHYCARDIA_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/chroma-morgue/audio/03_TACHYCARDIA_MASTER.flac",
+        "size": 62542871,
+        "size_human": "59.6 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_TACHYCARDIA.jpg",
+        "r2_key": "artists/voidride/albums/chroma-morgue/artwork/03_TACHYCARDIA.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/chroma-morgue/artwork/03_TACHYCARDIA.jpg",
+        "size": 2584447,
+        "size_human": "2.5 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "CRASH CART",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/crash-cart",
+      "flac": {
+        "filename": "04_CRASH_CART_MASTER.flac",
+        "r2_key": "artists/voidride/albums/chroma-morgue/audio/04_CRASH_CART_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/chroma-morgue/audio/04_CRASH_CART_MASTER.flac",
+        "size": 67420702,
+        "size_human": "64.3 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_CRASH_CART.jpg",
+        "r2_key": "artists/voidride/albums/chroma-morgue/artwork/04_CRASH_CART.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/chroma-morgue/artwork/04_CRASH_CART.jpg",
+        "size": 2699981,
+        "size_human": "2.6 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "PALE CIRCUIT",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/pale-circuit",
+      "flac": {
+        "filename": "05_PALE_CIRCUIT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/chroma-morgue/audio/05_PALE_CIRCUIT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/chroma-morgue/audio/05_PALE_CIRCUIT_MASTER.flac",
+        "size": 64002906,
+        "size_human": "61.0 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_PALE_CIRCUIT.jpg",
+        "r2_key": "artists/voidride/albums/chroma-morgue/artwork/05_PALE_CIRCUIT.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/chroma-morgue/artwork/05_PALE_CIRCUIT.jpg",
+        "size": 3051660,
+        "size_human": "2.9 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/chroma-morgue/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/chroma-morgue/release.json",
+    "size": 1824,
+    "size_human": "1.8 KB"
+  }
+}

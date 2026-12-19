@@ -1,0 +1,37 @@
+# KINETIC OVERDRIVE
+
+**Artist**: [VØIDRIDE](../../README.md) · **Status**: `release-ready` · **Genre**: Nightride Trap · **Date**: `2026-08-30`
+
+- **Album Cover (Full-Res R2)**: [album_cover.jpg](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/album_cover.jpg) (564.6 KB)
+- **Release Metadata (R2)**: [release.json](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/release.json)
+- **Album Manifest**: [album.json](album.json)
+
+<p><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/album_cover.jpg"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/album_cover.jpg" width="360" alt="KINETIC OVERDRIVE Album Cover" /></a></p>
+
+## Tracks
+
+| # | Title | FLAC Master (R2) | MP3 (R2) | Track Artwork (R2) | SoundCloud |
+| ---: | --- | --- | --- | --- | --- |
+| 01 | **SHINJUKU BLACKOUT** | [FLAC (29.0 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/01_SHINJUKU_BLACKOUT_MASTER.flac) | [MP3 (5.1 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/01_SHINJUKU_BLACKOUT_MASTER.mp3) | [Cover (10.5 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/01_SHINJUKU_BLACKOUT.png) | — |
+| 02 | **NITRO SURGE** | [FLAC (28.6 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/02_NITRO_SURGE_MASTER.flac) | [MP3 (5.0 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/02_NITRO_SURGE_MASTER.mp3) | [Cover (10.8 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/02_NITRO_SURGE.png) | — |
+| 03 | **RADAR GHOST** | [FLAC (27.8 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/03_RADAR_GHOST_MASTER.flac) | [MP3 (4.9 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/03_RADAR_GHOST_MASTER.mp3) | [Cover (8.1 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/03_RADAR_GHOST.png) | — |
+| 04 | **OVERSTEER PROTOCOL** | [FLAC (29.8 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/04_OVERSTEER_PROTOCOL_MASTER.flac) | [MP3 (4.8 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/04_OVERSTEER_PROTOCOL_MASTER.mp3) | [Cover (12.0 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/04_OVERSTEER_PROTOCOL.png) | — |
+| 05 | **STATIC HIGHWAY** | [FLAC (27.1 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/05_STATIC_HIGHWAY_MASTER.flac) | [MP3 (4.9 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/audio/05_STATIC_HIGHWAY_MASTER.mp3) | [Cover (11.9 MB)](https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/05_STATIC_HIGHWAY.png) | — |
+
+## Artwork Gallery
+
+<table><tr>
+<td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/01_SHINJUKU_BLACKOUT.png"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/01_SHINJUKU_BLACKOUT.png" width="200" alt="01. SHINJUKU BLACKOUT" /><br/><sub><b>01. SHINJUKU BLACKOUT</b> (10.5 MB)</sub></a></td>
+<td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/02_NITRO_SURGE.png"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/02_NITRO_SURGE.png" width="200" alt="02. NITRO SURGE" /><br/><sub><b>02. NITRO SURGE</b> (10.8 MB)</sub></a></td>
+<td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/03_RADAR_GHOST.png"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/03_RADAR_GHOST.png" width="200" alt="03. RADAR GHOST" /><br/><sub><b>03. RADAR GHOST</b> (8.1 MB)</sub></a></td>
+</tr><tr>
+<td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/04_OVERSTEER_PROTOCOL.png"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/04_OVERSTEER_PROTOCOL.png" width="200" alt="04. OVERSTEER PROTOCOL" /><br/><sub><b>04. OVERSTEER PROTOCOL</b> (12.0 MB)</sub></a></td>
+<td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/05_STATIC_HIGHWAY.png"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/05_STATIC_HIGHWAY.png" width="200" alt="05. STATIC HIGHWAY" /><br/><sub><b>05. STATIC HIGHWAY</b> (11.9 MB)</sub></a></td>
+<td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_01_cover.jpg"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_01_cover.jpg" width="200" alt="kinetic overdrive 01 cover" /><br/><sub><b>kinetic overdrive 01 cover</b> (567.9 KB)</sub></a></td>
+</tr><tr>
+<td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_02_cover.jpg"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_02_cover.jpg" width="200" alt="kinetic overdrive 02 cover" /><br/><sub><b>kinetic overdrive 02 cover</b> (452.4 KB)</sub></a></td>
+<td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_03_cover.jpg"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_03_cover.jpg" width="200" alt="kinetic overdrive 03 cover" /><br/><sub><b>kinetic overdrive 03 cover</b> (555.1 KB)</sub></a></td>
+<td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_04_cover.jpg"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_04_cover.jpg" width="200" alt="kinetic overdrive 04 cover" /><br/><sub><b>kinetic overdrive 04 cover</b> (554.8 KB)</sub></a></td>
+</tr><tr>
+<td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_05_cover.jpg"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_05_cover.jpg" width="200" alt="kinetic overdrive 05 cover" /><br/><sub><b>kinetic overdrive 05 cover</b> (490.0 KB)</sub></a></td>
+</tr></table>

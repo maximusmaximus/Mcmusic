@@ -1,0 +1,42 @@
+{
+  "slug": "asphalt-specter",
+  "title": "ASPHALT SPECTER",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "release-ready",
+  "date": "2026-08-27",
+  "soundcloud_playlist_url": "",
+  "track_count": 1,
+  "album_cover": null,
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "ASPHALT-SPECTER",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_ASPHALT_SPECTER_MASTER.flac",
+        "r2_key": "artists/voidride/albums/asphalt-specter/audio/01_ASPHALT_SPECTER_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/asphalt-specter/audio/01_ASPHALT_SPECTER_MASTER.flac",
+        "size": 11861806,
+        "size_human": "11.3 MB"
+      },
+      "mp3": {
+        "filename": "01_ASPHALT_SPECTER_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/asphalt-specter/audio/01_ASPHALT_SPECTER_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/asphalt-specter/audio/01_ASPHALT_SPECTER_MASTER.mp3",
+        "size": 2404844,
+        "size_human": "2.3 MB"
+      },
+      "artwork": null
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/asphalt-specter/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/asphalt-specter/release.json",
+    "size": 302,
+    "size_human": "302 B"
+  }
+}

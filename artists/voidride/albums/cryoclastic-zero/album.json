@@ -1,0 +1,154 @@
+{
+  "slug": "cryoclastic-zero",
+  "title": "CRYOCLASTIC-ZERO",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "atmospheric witch house",
+  "status": "audio-ready",
+  "date": "",
+  "soundcloud_playlist_url": "",
+  "track_count": 6,
+  "album_cover": {
+    "filename": "album_cover.png",
+    "r2_key": "artists/voidride/albums/cryoclastic-zero/artwork/album_cover.png",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/artwork/album_cover.png",
+    "size": 10105695,
+    "size_human": "9.6 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "CRYOCLASTIC ZERO",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_CRYOCLASTIC_ZERO_MASTER.flac",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/audio/01_CRYOCLASTIC_ZERO_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/audio/01_CRYOCLASTIC_ZERO_MASTER.flac",
+        "size": 32768215,
+        "size_human": "31.3 MB"
+      },
+      "mp3": {
+        "filename": "01_CRYOCLASTIC_ZERO_MASTER.mp3",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/audio/01_CRYOCLASTIC_ZERO_MASTER.mp3",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/audio/01_CRYOCLASTIC_ZERO_MASTER.mp3",
+        "size": 10404739,
+        "size_human": "9.9 MB"
+      },
+      "artwork": {
+        "filename": "01_CRYOCLASTIC_ZERO.png",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/artwork/01_CRYOCLASTIC_ZERO.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/artwork/01_CRYOCLASTIC_ZERO.png",
+        "size": 10105695,
+        "size_human": "9.6 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "FROSTBITE DRIFT",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_FROSTBITE_DRIFT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/audio/02_FROSTBITE_DRIFT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/audio/02_FROSTBITE_DRIFT_MASTER.flac",
+        "size": 50340081,
+        "size_human": "48.0 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_FROSTBITE_DRIFT.png",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/artwork/02_FROSTBITE_DRIFT.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/artwork/02_FROSTBITE_DRIFT.png",
+        "size": 8907538,
+        "size_human": "8.5 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "HYPOTHERMIA VECTOR",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_HYPOTHERMIA_VECTOR_MASTER.flac",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/audio/03_HYPOTHERMIA_VECTOR_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/audio/03_HYPOTHERMIA_VECTOR_MASTER.flac",
+        "size": 51732639,
+        "size_human": "49.3 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_HYPOTHERMIA_VECTOR.png",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/artwork/03_HYPOTHERMIA_VECTOR.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/artwork/03_HYPOTHERMIA_VECTOR.png",
+        "size": 8592954,
+        "size_human": "8.2 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "PERMAFROST CADAVER",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_PERMAFROST_CADAVER_MASTER.flac",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/audio/04_PERMAFROST_CADAVER_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/audio/04_PERMAFROST_CADAVER_MASTER.flac",
+        "size": 49450789,
+        "size_human": "47.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_PERMAFROST_CADAVER.png",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/artwork/04_PERMAFROST_CADAVER.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/artwork/04_PERMAFROST_CADAVER.png",
+        "size": 8961620,
+        "size_human": "8.5 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "SUBLIMATION RIFT",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_SUBLIMATION_RIFT_MASTER.flac",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/audio/05_SUBLIMATION_RIFT_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/audio/05_SUBLIMATION_RIFT_MASTER.flac",
+        "size": 49483772,
+        "size_human": "47.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_SUBLIMATION_RIFT.png",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/artwork/05_SUBLIMATION_RIFT.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/artwork/05_SUBLIMATION_RIFT.png",
+        "size": 9552894,
+        "size_human": "9.1 MB"
+      }
+    },
+    {
+      "track_number": 6,
+      "title": "WHITE SILENCE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "06_WHITE_SILENCE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/audio/06_WHITE_SILENCE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/audio/06_WHITE_SILENCE_MASTER.flac",
+        "size": 49509732,
+        "size_human": "47.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "06_WHITE_SILENCE.png",
+        "r2_key": "artists/voidride/albums/cryoclastic-zero/artwork/06_WHITE_SILENCE.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/artwork/06_WHITE_SILENCE.png",
+        "size": 9028754,
+        "size_human": "8.6 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/cryoclastic-zero/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cryoclastic-zero/release.json",
+    "size": 361,
+    "size_human": "361 B"
+  }
+}

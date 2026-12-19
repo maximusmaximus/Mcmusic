@@ -1,0 +1,157 @@
+{
+  "slug": "positron-bleed",
+  "title": "POSITRON-BLEED",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "",
+  "status": "published",
+  "date": "2026-09-03",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/positron-bleed",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.png",
+    "r2_key": "artists/voidride/albums/positron-bleed/artwork/album_cover.png",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/album_cover.png",
+    "size": 18867698,
+    "size_human": "18.0 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "05 DECAY VECTOR",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_05_DECAY_VECTOR_MASTER.flac",
+        "r2_key": "artists/voidride/albums/positron-bleed/audio/01_05_DECAY_VECTOR_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/audio/01_05_DECAY_VECTOR_MASTER.flac",
+        "size": 44344802,
+        "size_human": "42.3 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_05_DECAY_VECTOR.png",
+        "r2_key": "artists/voidride/albums/positron-bleed/artwork/01_05_DECAY_VECTOR.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/01_05_DECAY_VECTOR.png",
+        "size": 21953495,
+        "size_human": "20.9 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "06 GLUON SLIDE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_06_GLUON_SLIDE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/positron-bleed/audio/02_06_GLUON_SLIDE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/audio/02_06_GLUON_SLIDE_MASTER.flac",
+        "size": 44410415,
+        "size_human": "42.4 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_06_GLUON_SLIDE.png",
+        "r2_key": "artists/voidride/albums/positron-bleed/artwork/02_06_GLUON_SLIDE.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/02_06_GLUON_SLIDE.png",
+        "size": 17791292,
+        "size_human": "17.0 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "07 CHERENKOV",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_07_CHERENKOV_MASTER.flac",
+        "r2_key": "artists/voidride/albums/positron-bleed/audio/03_07_CHERENKOV_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/audio/03_07_CHERENKOV_MASTER.flac",
+        "size": 23631457,
+        "size_human": "22.5 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_07_CHERENKOV.png",
+        "r2_key": "artists/voidride/albums/positron-bleed/artwork/03_07_CHERENKOV.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/03_07_CHERENKOV.png",
+        "size": 21602712,
+        "size_human": "20.6 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "08 CRITICAL MASS",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_08_CRITICAL_MASS_MASTER.flac",
+        "r2_key": "artists/voidride/albums/positron-bleed/audio/04_08_CRITICAL_MASS_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/audio/04_08_CRITICAL_MASS_MASTER.flac",
+        "size": 45997747,
+        "size_human": "43.9 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_08_CRITICAL_MASS.png",
+        "r2_key": "artists/voidride/albums/positron-bleed/artwork/04_08_CRITICAL_MASS.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/04_08_CRITICAL_MASS.png",
+        "size": 11258920,
+        "size_human": "10.7 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "09 AFTERGLOW",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_09_AFTERGLOW_MASTER.flac",
+        "r2_key": "artists/voidride/albums/positron-bleed/audio/05_09_AFTERGLOW_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/audio/05_09_AFTERGLOW_MASTER.flac",
+        "size": 45126598,
+        "size_human": "43.0 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_09_AFTERGLOW.png",
+        "r2_key": "artists/voidride/albums/positron-bleed/artwork/05_09_AFTERGLOW.png",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/05_09_AFTERGLOW.png",
+        "size": 22614239,
+        "size_human": "21.6 MB"
+      }
+    }
+  ],
+  "extra_artwork": [
+    {
+      "filename": "CONTAINMENT_ZERO_cover.png",
+      "r2_key": "artists/voidride/albums/positron-bleed/artwork/CONTAINMENT_ZERO_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/CONTAINMENT_ZERO_cover.png",
+      "size": 10461192,
+      "size_human": "10.0 MB"
+    },
+    {
+      "filename": "PARTICLE_REQUIEM_cover.png",
+      "r2_key": "artists/voidride/albums/positron-bleed/artwork/PARTICLE_REQUIEM_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/PARTICLE_REQUIEM_cover.png",
+      "size": 10453296,
+      "size_human": "10.0 MB"
+    },
+    {
+      "filename": "QUENCH_CASCADE_cover.png",
+      "r2_key": "artists/voidride/albums/positron-bleed/artwork/QUENCH_CASCADE_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/QUENCH_CASCADE_cover.png",
+      "size": 10131423,
+      "size_human": "9.7 MB"
+    },
+    {
+      "filename": "SLOW_FISSURE_cover.png",
+      "r2_key": "artists/voidride/albums/positron-bleed/artwork/SLOW_FISSURE_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/SLOW_FISSURE_cover.png",
+      "size": 10302317,
+      "size_human": "9.8 MB"
+    }
+  ],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/positron-bleed/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/release.json",
+    "size": 762,
+    "size_human": "762 B"
+  }
+}

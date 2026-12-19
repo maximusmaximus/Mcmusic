@@ -19,6 +19,7 @@ import argparse
 import html
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -784,6 +785,19 @@ def publish(release_name, manifest, tracks_meta, flacs, force=False):
         json.dump(manifest, f, indent=2)
     cleanup_pipeline_state(release_name)
 
+    # Best-effort R2 catalog refresh after SoundCloud permalink/track URLs are saved
+    r2_sync = Path("/opt/data/scripts/sync_catalog_r2.py")
+    if not r2_sync.is_file():
+        r2_sync = Path(__file__).resolve().parents[4] / "scripts" / "sync_catalog_r2.py"
+    if r2_sync.is_file() and shutil.which("wrangler"):
+        try:
+            subprocess.run(
+                [sys.executable, str(r2_sync), "--album", release_name, "--upload", "--no-generate"],
+                capture_output=True, text=True, timeout=120,
+            )
+        except Exception:
+            pass
+
     # 6. Comprehensive, clear publication receipt
     uploaded = len(uploaded_tracks)
 
@@ -906,6 +920,19 @@ def repair_track(release_name, manifest, tracks_meta, flacs, track_idx):
     with open(manifest_path, "w") as f:
         json.dump(manifest, f, indent=2)
     cleanup_pipeline_state(release_name)
+
+    # Best-effort R2 catalog refresh after SoundCloud permalink/track URLs are saved
+    r2_sync = Path("/opt/data/scripts/sync_catalog_r2.py")
+    if not r2_sync.is_file():
+        r2_sync = Path(__file__).resolve().parents[4] / "scripts" / "sync_catalog_r2.py"
+    if r2_sync.is_file() and shutil.which("wrangler"):
+        try:
+            subprocess.run(
+                [sys.executable, str(r2_sync), "--album", release_name, "--upload", "--no-generate"],
+                capture_output=True, text=True, timeout=120,
+            )
+        except Exception:
+            pass
 
     send_telegram(f"✅ <b>Track {track_idx} ({html.escape(title)}) successfully repaired and synced to playlist!</b>")
     return True
