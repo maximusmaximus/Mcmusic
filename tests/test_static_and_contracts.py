@@ -909,6 +909,37 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertGreaterEqual(len(vr_cat.get("albums", [])), 30)
         self.assertEqual(vr_cat.get("r2_bucket"), cfg["bucket"])
 
+        # Verify sp2 automatic R2 backend detection, fail-closed secret guard & atomic GitHub push
+        old_env = {k: os.environ.get(k) for k in ("CLOUDFLARE_ACCOUNT_ID", "R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "CLOUDFLARE_API_TOKEN")}
+        orig_find_wr = sc_mod.find_wrangler_command
+        try:
+            for k in old_env:
+                os.environ.pop(k, None)
+            sc_mod.find_wrangler_command = lambda: None
+            self.assertEqual(sc_mod.detect_r2_backend(), "none")
+            os.environ["CLOUDFLARE_ACCOUNT_ID"] = "acct123"
+            os.environ["CLOUDFLARE_API_TOKEN"] = "tok_test"
+            self.assertEqual(sc_mod.detect_r2_backend(), "cf-api")
+            # Fail-closed secret guard must abort before pushing any secret pattern
+            synthetic_bad = b"token=" + b"gh" + b"p_" + (b"a" * 24)
+            with self.assertRaises(RuntimeError):
+                sc_mod._assert_no_secrets({"artists/bad.md": synthetic_bad})
+        finally:
+            sc_mod.find_wrangler_command = orig_find_wr
+            for k, v in old_env.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+        # Verify album_pipeline.py & publish_release.py invoke sync_catalog_r2.py --auto without requiring wrangler
+        ap_txt = (SCRIPTS_DIR / "album_pipeline.py").read_text(encoding="utf-8")
+        pr_txt = (REPO_ROOT / "data" / "skills" / "music" / "soundcloud" / "scripts" / "publish_release.py").read_text(encoding="utf-8")
+        self.assertIn("sync_catalog_r2.py", ap_txt)
+        self.assertIn('"--auto"', ap_txt)
+        self.assertIn("sync_catalog_r2.py", pr_txt)
+        self.assertIn('"--auto"', pr_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -149,25 +149,11 @@
   ],
   "extra_artwork": [
     {
-      "filename": "kinetic_overdrive_01_cover.jpg",
-      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_01_cover.jpg",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_01_cover.jpg",
-      "size": 581491,
-      "size_human": "567.9 KB"
-    },
-    {
-      "filename": "kinetic_overdrive_02_cover.jpg",
-      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_02_cover.jpg",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_02_cover.jpg",
-      "size": 463303,
-      "size_human": "452.4 KB"
-    },
-    {
-      "filename": "kinetic_overdrive_03_cover.jpg",
-      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_03_cover.jpg",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_03_cover.jpg",
-      "size": 568377,
-      "size_human": "555.1 KB"
+      "filename": "kinetic_overdrive_05_cover.jpg",
+      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_05_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_05_cover.jpg",
+      "size": 501728,
+      "size_human": "490.0 KB"
     },
     {
       "filename": "kinetic_overdrive_04_cover.jpg",
@@ -177,11 +163,25 @@
       "size_human": "554.8 KB"
     },
     {
-      "filename": "kinetic_overdrive_05_cover.jpg",
-      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_05_cover.jpg",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_05_cover.jpg",
-      "size": 501728,
-      "size_human": "490.0 KB"
+      "filename": "kinetic_overdrive_03_cover.jpg",
+      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_03_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_03_cover.jpg",
+      "size": 568377,
+      "size_human": "555.1 KB"
+    },
+    {
+      "filename": "kinetic_overdrive_02_cover.jpg",
+      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_02_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_02_cover.jpg",
+      "size": 463303,
+      "size_human": "452.4 KB"
+    },
+    {
+      "filename": "kinetic_overdrive_01_cover.jpg",
+      "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_01_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_01_cover.jpg",
+      "size": 581491,
+      "size_human": "567.9 KB"
     }
   ],
   "release_json": {

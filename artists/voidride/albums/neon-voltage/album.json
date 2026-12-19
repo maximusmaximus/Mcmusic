@@ -8,7 +8,13 @@
   "date": "",
   "soundcloud_playlist_url": "",
   "track_count": 5,
-  "album_cover": null,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/neon-voltage/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/artwork/album_cover.jpg",
+    "size": 2181405,
+    "size_human": "2.1 MB"
+  },
   "tracks": [
     {
       "track_number": 1,
@@ -28,7 +34,13 @@
         "size": 8804136,
         "size_human": "8.4 MB"
       },
-      "artwork": null
+      "artwork": {
+        "filename": "01_ARC_FLASH.jpg",
+        "r2_key": "artists/voidride/albums/neon-voltage/artwork/01_ARC_FLASH.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/artwork/01_ARC_FLASH.jpg",
+        "size": 321373,
+        "size_human": "313.8 KB"
+      }
     },
     {
       "track_number": 2,
@@ -48,7 +60,13 @@
         "size": 8965420,
         "size_human": "8.6 MB"
       },
-      "artwork": null
+      "artwork": {
+        "filename": "02_CIRCUIT_BREAK.jpg",
+        "r2_key": "artists/voidride/albums/neon-voltage/artwork/02_CIRCUIT_BREAK.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/artwork/02_CIRCUIT_BREAK.jpg",
+        "size": 227699,
+        "size_human": "222.4 KB"
+      }
     },
     {
       "track_number": 3,
@@ -68,7 +86,13 @@
         "size": 8726381,
         "size_human": "8.3 MB"
       },
-      "artwork": null
+      "artwork": {
+        "filename": "03_SURGE_PROTOCOL.jpg",
+        "r2_key": "artists/voidride/albums/neon-voltage/artwork/03_SURGE_PROTOCOL.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/artwork/03_SURGE_PROTOCOL.jpg",
+        "size": 340493,
+        "size_human": "332.5 KB"
+      }
     },
     {
       "track_number": 4,
@@ -88,7 +112,13 @@
         "size": 8644776,
         "size_human": "8.2 MB"
       },
-      "artwork": null
+      "artwork": {
+        "filename": "04_GRID_LOCK.jpg",
+        "r2_key": "artists/voidride/albums/neon-voltage/artwork/04_GRID_LOCK.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/artwork/04_GRID_LOCK.jpg",
+        "size": 321192,
+        "size_human": "313.7 KB"
+      }
     },
     {
       "track_number": 5,
@@ -108,7 +138,13 @@
         "size": 9445420,
         "size_human": "9.0 MB"
       },
-      "artwork": null
+      "artwork": {
+        "filename": "05_SHORT_CIRCUIT.jpg",
+        "r2_key": "artists/voidride/albums/neon-voltage/artwork/05_SHORT_CIRCUIT.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/artwork/05_SHORT_CIRCUIT.jpg",
+        "size": 224593,
+        "size_human": "219.3 KB"
+      }
     }
   ],
   "extra_artwork": [],

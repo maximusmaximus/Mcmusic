@@ -785,15 +785,19 @@ def publish(release_name, manifest, tracks_meta, flacs, force=False):
         json.dump(manifest, f, indent=2)
     cleanup_pipeline_state(release_name)
 
-    # Best-effort R2 catalog refresh after SoundCloud permalink/track URLs are saved
+    # Automatic Cloudflare R2 + GitHub artists/ catalog sync after SoundCloud permalink/track URLs are saved
     r2_sync = Path("/opt/data/scripts/sync_catalog_r2.py")
     if not r2_sync.is_file():
         r2_sync = Path(__file__).resolve().parents[4] / "scripts" / "sync_catalog_r2.py"
-    if r2_sync.is_file() and shutil.which("wrangler"):
+    if r2_sync.is_file():
         try:
             subprocess.run(
-                [sys.executable, str(r2_sync), "--album", release_name, "--upload", "--no-generate"],
-                capture_output=True, text=True, timeout=120,
+                [
+                    sys.executable, str(r2_sync),
+                    "--auto", "--album", release_name,
+                    "--commit-message", f"Catalog sync: {release_name} published on SoundCloud",
+                ],
+                capture_output=True, text=True, timeout=240,
             )
         except Exception:
             pass
@@ -921,15 +925,19 @@ def repair_track(release_name, manifest, tracks_meta, flacs, track_idx):
         json.dump(manifest, f, indent=2)
     cleanup_pipeline_state(release_name)
 
-    # Best-effort R2 catalog refresh after SoundCloud permalink/track URLs are saved
+    # Automatic Cloudflare R2 + GitHub artists/ catalog sync after SoundCloud permalink/track URLs are saved
     r2_sync = Path("/opt/data/scripts/sync_catalog_r2.py")
     if not r2_sync.is_file():
         r2_sync = Path(__file__).resolve().parents[4] / "scripts" / "sync_catalog_r2.py"
-    if r2_sync.is_file() and shutil.which("wrangler"):
+    if r2_sync.is_file():
         try:
             subprocess.run(
-                [sys.executable, str(r2_sync), "--album", release_name, "--upload", "--no-generate"],
-                capture_output=True, text=True, timeout=120,
+                [
+                    sys.executable, str(r2_sync),
+                    "--auto", "--album", release_name,
+                    "--commit-message", f"Catalog sync: {release_name} published on SoundCloud",
+                ],
+                capture_output=True, text=True, timeout=240,
             )
         except Exception:
             pass

@@ -119,18 +119,18 @@
   ],
   "extra_artwork": [
     {
-      "filename": "Track_3_cover.jpg",
-      "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg",
-      "size": 1116630,
-      "size_human": "1.1 MB"
-    },
-    {
       "filename": "Track_5_cover.jpg",
       "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/Track_5_cover.jpg",
       "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_5_cover.jpg",
       "size": 1008393,
       "size_human": "984.8 KB"
+    },
+    {
+      "filename": "Track_3_cover.jpg",
+      "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg",
+      "size": 1116630,
+      "size_human": "1.1 MB"
     }
   ],
   "release_json": {

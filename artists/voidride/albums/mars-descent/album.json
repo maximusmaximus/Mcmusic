@@ -149,25 +149,11 @@
   ],
   "extra_artwork": [
     {
-      "filename": "mars_descent_1_IGNITION_VEIL.png",
-      "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_1_IGNITION_VEIL.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_1_IGNITION_VEIL.png",
-      "size": 9030421,
-      "size_human": "8.6 MB"
-    },
-    {
-      "filename": "mars_descent_2_APOGEE_DRIFT.png",
-      "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_2_APOGEE_DRIFT.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_2_APOGEE_DRIFT.png",
-      "size": 9663399,
-      "size_human": "9.2 MB"
-    },
-    {
-      "filename": "mars_descent_3_PLASMA_SHEAR.png",
-      "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_3_PLASMA_SHEAR.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_3_PLASMA_SHEAR.png",
-      "size": 7627192,
-      "size_human": "7.3 MB"
+      "filename": "mars_descent_5_RED_REQUIEM.png",
+      "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_5_RED_REQUIEM.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_5_RED_REQUIEM.png",
+      "size": 6659776,
+      "size_human": "6.4 MB"
     },
     {
       "filename": "mars_descent_4_GRAVITY_LOCK.png",
@@ -177,11 +163,25 @@
       "size_human": "7.4 MB"
     },
     {
-      "filename": "mars_descent_5_RED_REQUIEM.png",
-      "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_5_RED_REQUIEM.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_5_RED_REQUIEM.png",
-      "size": 6659776,
-      "size_human": "6.4 MB"
+      "filename": "mars_descent_3_PLASMA_SHEAR.png",
+      "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_3_PLASMA_SHEAR.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_3_PLASMA_SHEAR.png",
+      "size": 7627192,
+      "size_human": "7.3 MB"
+    },
+    {
+      "filename": "mars_descent_2_APOGEE_DRIFT.png",
+      "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_2_APOGEE_DRIFT.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_2_APOGEE_DRIFT.png",
+      "size": 9663399,
+      "size_human": "9.2 MB"
+    },
+    {
+      "filename": "mars_descent_1_IGNITION_VEIL.png",
+      "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_1_IGNITION_VEIL.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_1_IGNITION_VEIL.png",
+      "size": 9030421,
+      "size_human": "8.6 MB"
     }
   ],
   "release_json": {

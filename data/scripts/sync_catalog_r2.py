@@ -26,6 +26,7 @@ Cloudflare R2 via Wrangler, and generates a clean, browsable GitHub folder hiera
 """
 
 import argparse
+import base64
 import concurrent.futures
 import glob
 import hashlib
@@ -36,9 +37,12 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -46,6 +50,35 @@ from typing import Any, Dict, List, Optional, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_CONFIG_PATH = REPO_ROOT / "data" / "config" / "r2_catalog.json"
+DEFAULT_GITHUB_REPO = os.environ.get("MCMUSIC_REPO", "maximusmaximus/Mcmusic")
+GITHUB_API = "https://api.github.com"
+
+
+def _load_dotenv() -> None:
+    """Load runtime credentials (GH_TOKEN, R2_*, CLOUDFLARE_*) from gitignored .env files."""
+    for env_path in (
+        "/opt/data/.env",
+        "/opt/hermes/.env",
+        r"D:\sp2\data\.env",
+        r"D:\sp2\.env",
+        r"D:\hermes-music\.env",
+    ):
+        if os.path.isfile(env_path):
+            try:
+                with open(env_path, "r", encoding="utf-8", errors="ignore") as f:
+                    for raw_line in f:
+                        line = raw_line.strip()
+                        if line and not line.startswith("#") and "=" in line:
+                            k, v = line.split("=", 1)
+                            k = k.strip()
+                            v = v.strip().strip('"').strip("'")
+                            if k and v and k not in os.environ:
+                                os.environ[k] = v
+            except Exception:
+                pass
+
+
+_load_dotenv()
 
 SKIP_ALBUM_SLUGS = {
     "voidride-v2-covers",
@@ -138,9 +171,17 @@ def resolve_music_root(custom: Optional[str] = None) -> Path:
 
 
 def load_r2_config(config_path: Optional[str] = None) -> Dict[str, Any]:
-    p = Path(config_path) if config_path else DEFAULT_CONFIG_PATH
-    if p.is_file():
-        return json.loads(p.read_text(encoding="utf-8"))
+    candidates = []
+    if config_path:
+        candidates.append(Path(config_path))
+    candidates.extend([
+        Path(__file__).resolve().parent.parent / "config" / "r2_catalog.json",
+        Path("/opt/data/config/r2_catalog.json"),
+        DEFAULT_CONFIG_PATH,
+    ])
+    for p in candidates:
+        if p.is_file():
+            return json.loads(p.read_text(encoding="utf-8"))
     return {
         "bucket": "hermes-music-catalog",
         "public_base_url": "",
@@ -592,10 +633,10 @@ def discover_catalog(music_root: Path, cfg: Dict[str, Any]) -> Dict[str, Any]:
             seen_art_tokens.add("album")
             seen_art_tokens.add("cover")
 
-        # Sort candidate images so releases + jpg win first
+        # Sort candidate images deterministically across OSes (releases + jpg win first, then lowercase path)
         sorted_imgs = sorted(
             image_files,
-            key=lambda x: ({"releases": 3, "albums": 2, "artwork": 1}.get(x[0], 0), _image_priority(str(x[1]))),
+            key=lambda x: ({"releases": 3, "albums": 2, "artwork": 1}.get(x[0], 0), _image_priority(str(x[1])), str(x[1]).lower()),
             reverse=True,
         )
         alb_tok = norm_token(slug)
@@ -735,8 +776,9 @@ def discover_catalog(music_root: Path, cfg: Dict[str, Any]) -> Dict[str, Any]:
     # 4. Standalone artist artwork: playlist banners + remaining standalone single covers
     banners_dir = artwork_dir / "playlists-and-banners"
     if banners_dir.is_dir():
-        for r, _, fs in os.walk(banners_dir):
-            for f in sorted(fs):
+        for r, dirs, fs in os.walk(banners_dir):
+            dirs.sort(key=lambda d: d.lower())
+            for f in sorted(fs, key=lambda x: x.lower()):
                 fp = Path(r) / f
                 if fp.suffix.lower() not in IMAGE_EXTS or fp.stat().st_size < 10_000:
                     continue
@@ -755,6 +797,8 @@ def discover_catalog(music_root: Path, cfg: Dict[str, Any]) -> Dict[str, Any]:
         meta = _register_upload(f"artists/{def_artist_slug}/artwork/singles/{safe_fn}", cov_fp, "artwork")
         def_artist["artwork"].append({"category": "single-cover", "title": cov_fp.stem.replace("_", " ").upper(), **meta})
 
+    def_artist["artwork"].sort(key=lambda x: (x.get("category", ""), x.get("r2_key", "").lower()))
+
     # Compute summary stats
     total_bytes = sum(it["size"] for it in upload_items.values())
     return {
@@ -769,8 +813,8 @@ def discover_catalog(music_root: Path, cfg: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def find_wrangler_command() -> List[str]:
-    """Locate fastest sanctioned Wrangler invocation (direct cached wrangler.js > global wrangler > npx)."""
+def find_wrangler_command() -> Optional[List[str]]:
+    """Locate fastest sanctioned Wrangler invocation (direct cached wrangler.js > global wrangler)."""
     env_bin = os.environ.get("WRANGLER_BIN", "").strip()
     if env_bin and os.path.isfile(env_bin):
         return ["node", env_bin] if env_bin.endswith(".js") else [env_bin]
@@ -785,8 +829,45 @@ def find_wrangler_command() -> List[str]:
     wr = shutil.which("wrangler")
     if wr:
         return [wr]
-    npx = shutil.which("npx") or "npx"
-    return [npx, "--yes", "wrangler"]
+    return None
+
+
+def _get_r2_account_id() -> str:
+    return (os.environ.get("CLOUDFLARE_ACCOUNT_ID") or os.environ.get("R2_ACCOUNT_ID") or "").strip()
+
+
+def detect_r2_backend(preferred: Optional[str] = None) -> str:
+    """Select best available R2 upload backend: 's3' (boto3) > 'cf-api' > 'wrangler' > 'none'."""
+    if preferred and preferred in ("s3", "cf-api", "wrangler"):
+        return preferred
+    acct = _get_r2_account_id()
+    has_s3_keys = bool(acct and os.environ.get("R2_ACCESS_KEY_ID") and os.environ.get("R2_SECRET_ACCESS_KEY"))
+    if has_s3_keys:
+        try:
+            import boto3  # noqa: F401
+            return "s3"
+        except Exception:
+            pass
+    if acct and os.environ.get("CLOUDFLARE_API_TOKEN"):
+        return "cf-api"
+    if find_wrangler_command() is not None:
+        return "wrangler"
+    return "none"
+
+
+def get_github_token() -> str:
+    for var in ("GH_TOKEN", "GITHUB_TOKEN"):
+        val = os.environ.get(var, "").strip()
+        if val:
+            return val
+    if shutil.which("gh"):
+        try:
+            proc = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=10)
+            if proc.returncode == 0 and proc.stdout.strip():
+                return proc.stdout.strip()
+        except Exception:
+            pass
+    return ""
 
 
 def _content_type_for(path_str: str) -> str:
@@ -813,8 +894,9 @@ def upload_to_r2(
     workers: int = 6,
     album_filter: Optional[str] = None,
     force: bool = False,
+    backend_override: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Incrementally upload new/changed catalog objects to Cloudflare R2 via Wrangler."""
+    """Incrementally upload new/changed catalog objects to Cloudflare R2 (boto3 S3 / Cloudflare API / Wrangler)."""
     bucket = catalog["bucket"]
     manifest_path = music_root / ".r2_catalog_manifest.json"
     manifest: Dict[str, Any] = {}
@@ -838,15 +920,38 @@ def upload_to_r2(
             continue
         pending.append(it)
 
+    backend = detect_r2_backend(backend_override)
     if not pending:
-        print(f"[r2-sync] All {skipped} object(s) already up to date in bucket '{bucket}'.")
-        return {"uploaded": 0, "skipped": skipped, "failed": 0, "errors": []}
+        print(f"[r2-sync] All {skipped} object(s) already up to date in bucket '{bucket}' (backend={backend}).")
+        return {"uploaded": 0, "skipped": skipped, "failed": 0, "backend": backend, "errors": []}
 
-    wr_cmd = find_wrangler_command()
+    if backend == "none":
+        msg = (
+            "No Cloudflare R2 upload credentials configured in this environment. "
+            "Set CLOUDFLARE_ACCOUNT_ID + R2_ACCESS_KEY_ID + R2_SECRET_ACCESS_KEY (or CLOUDFLARE_API_TOKEN) in /opt/data/.env."
+        )
+        print(f"[r2-sync] WARNING: {msg}", file=sys.stderr)
+        return {"uploaded": 0, "skipped": skipped, "failed": 0, "backend": "none", "skipped_reason": msg, "errors": []}
+
+    wr_cmd = find_wrangler_command() if backend == "wrangler" else None
+    s3_client = None
+    if backend == "s3":
+        import boto3
+        from botocore.config import Config as BotoConfig
+        acct = _get_r2_account_id()
+        s3_client = boto3.client(
+            "s3",
+            endpoint_url=f"https://{acct}.r2.cloudflarestorage.com",
+            aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"].strip(),
+            aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"].strip(),
+            region_name="auto",
+            config=BotoConfig(signature_version="s3v4", max_pool_connections=max(8, int(workers) + 2)),
+        )
+
     print(
         f"[r2-sync] Uploading {len(pending)} new/changed file(s) "
         f"({human_size(sum(x['size'] for x in pending))}, skipping {skipped} unchanged) "
-        f"to R2 bucket '{bucket}' using {workers} workers..."
+        f"to R2 bucket '{bucket}' via {backend} ({workers} workers)..."
     )
 
     env = os.environ.copy()
@@ -869,27 +974,56 @@ def upload_to_r2(
         fp = item["local_path"]
         ct = _content_type_for(fp)
         cc = "public, max-age=3600" if key.endswith(".json") else "public, max-age=31536000, immutable"
-        cmd = wr_cmd + [
-            "r2", "object", "put", f"{bucket}/{key}",
-            "--file", fp,
-            "--content-type", ct,
-            "--cache-control", cc,
-            "--remote",
-        ]
         last_err = ""
         for attempt in range(1, 4):
             try:
-                proc = subprocess.run(
-                    cmd,
-                    cwd=str(REPO_ROOT),
-                    env=env,
-                    capture_output=True,
-                    text=True,
-                    timeout=300,
-                )
-                if proc.returncode == 0:
+                if backend == "s3" and s3_client is not None:
+                    s3_client.upload_file(
+                        fp,
+                        bucket,
+                        key,
+                        ExtraArgs={"ContentType": ct, "CacheControl": cc},
+                    )
                     return True, item, ""
-                last_err = (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip()[-240:]
+                elif backend == "cf-api":
+                    acct = _get_r2_account_id()
+                    cf_tok = os.environ["CLOUDFLARE_API_TOKEN"].strip()
+                    quoted_k = urllib.parse.quote(key, safe="/-_.~")
+                    url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/r2/buckets/{bucket}/objects/{quoted_k}"
+                    raw_bytes = Path(fp).read_bytes()
+                    req = urllib.request.Request(
+                        url,
+                        data=raw_bytes,
+                        method="PUT",
+                        headers={
+                            "Authorization": f"Bearer {cf_tok}",
+                            "Content-Type": ct,
+                            "Cache-Control": cc,
+                        },
+                    )
+                    with urllib.request.urlopen(req, timeout=300) as resp:
+                        if 200 <= resp.status < 300:
+                            return True, item, ""
+                        last_err = f"HTTP {resp.status}"
+                else:
+                    cmd = (wr_cmd or ["wrangler"]) + [
+                        "r2", "object", "put", f"{bucket}/{key}",
+                        "--file", fp,
+                        "--content-type", ct,
+                        "--cache-control", cc,
+                        "--remote",
+                    ]
+                    proc = subprocess.run(
+                        cmd,
+                        cwd=str(REPO_ROOT if REPO_ROOT.is_dir() else Path.cwd()),
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=300,
+                    )
+                    if proc.returncode == 0:
+                        return True, item, ""
+                    last_err = (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip()[-240:]
             except Exception as e:
                 last_err = str(e)
             time.sleep(attempt * 1.5)
@@ -928,8 +1062,8 @@ def upload_to_r2(
     with lock:
         _save_manifest()
 
-    print(f"[r2-sync] Done: uploaded={uploaded}, skipped={skipped}, failed={failed} in {time.time() - t_start:.1f}s")
-    return {"uploaded": uploaded, "skipped": skipped, "failed": failed, "errors": errors}
+    print(f"[r2-sync] Done ({backend}): uploaded={uploaded}, skipped={skipped}, failed={failed} in {time.time() - t_start:.1f}s")
+    return {"uploaded": uploaded, "skipped": skipped, "failed": failed, "backend": backend, "errors": errors}
 
 
 def _write_lf(path: Path, text: str) -> None:
@@ -1170,6 +1304,178 @@ def generate_repo_catalog(catalog: Dict[str, Any], repo_root: Path = REPO_ROOT) 
     return {"artists": len(catalog["artists"]), "album_pages": pages_written}
 
 
+_SECRET_PATTERNS = (
+    re.compile(r"\bgh[pousr]_[A-Za-z0-9_]{20,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
+    re.compile(r"\bVENICE_API_KEY\s*=\s*\S+"),
+    re.compile(r"\bR2_SECRET_ACCESS_KEY\s*=\s*\S+"),
+    re.compile(r"\bCLOUDFLARE_API_TOKEN\s*=\s*\S+"),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+)
+
+
+def _assert_no_secrets(files_map: Dict[str, bytes]) -> None:
+    for rel_path, raw in files_map.items():
+        text = raw.decode("utf-8", errors="ignore")
+        for pat in _SECRET_PATTERNS:
+            if pat.search(text):
+                raise RuntimeError(f"Secret-shield abort: suspicious secret pattern found in {rel_path}")
+
+
+def _git_blob_sha(raw: bytes) -> str:
+    hdr = f"blob {len(raw)}\0".encode("ascii")
+    return hashlib.sha1(hdr + raw).hexdigest()
+
+
+def _github_api(method: str, endpoint: str, token: str, payload: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    url = f"{GITHUB_API}{endpoint}"
+    body = json.dumps(payload).encode("utf-8") if payload is not None else None
+    req = urllib.request.Request(
+        url,
+        data=body,
+        method=method,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "Hermes-Music-CatalogSync/1.0",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        raw = resp.read().decode("utf-8")
+        return json.loads(raw) if raw.strip() else {}
+
+
+def _is_timestamp_only_file(rel_path: str) -> bool:
+    """Files that contain a generated_at / Last synced timestamp even when catalog content is unchanged."""
+    name = Path(rel_path).name
+    if rel_path in ("artists/README.md", "artists/catalog.json"):
+        return True
+    if name in ("catalog.json", "singles.json", "artwork.json"):
+        return True
+    return False
+
+
+def push_catalog_to_github(
+    catalog: Dict[str, Any],
+    repo_slug: str = DEFAULT_GITHUB_REPO,
+    branch: str = "main",
+    commit_message: Optional[str] = None,
+    dry_run: bool = False,
+    force: bool = False,
+) -> Dict[str, Any]:
+    """
+    Atomically push changed `artists/` Markdown & JSON pages directly to GitHub via Git Data API.
+    Works from inside `sp2` (no local `.git` clone required) using GH_TOKEN / GITHUB_TOKEN.
+    Skips committing when zero semantic catalog changes exist relative to `origin/<branch>`.
+    """
+    token = get_github_token()
+    if not token:
+        msg = "No GH_TOKEN / GITHUB_TOKEN available — skipping GitHub catalog push."
+        print(f"[gh-sync] WARNING: {msg}", file=sys.stderr)
+        return {"status": "skipped_no_token", "files_updated": 0, "message": msg}
+
+    tmp_root = Path(tempfile.mkdtemp(prefix="r2_gh_push_"))
+    try:
+        generate_repo_catalog(catalog, repo_root=tmp_root)
+        generated_files: Dict[str, bytes] = {}
+        art_root = tmp_root / "artists"
+        for fp in sorted(art_root.rglob("*")):
+            if fp.is_file():
+                rel = fp.relative_to(tmp_root).as_posix()
+                generated_files[rel] = fp.read_bytes()
+
+        _assert_no_secrets(generated_files)
+
+        ref_data = _github_api("GET", f"/repos/{repo_slug}/git/ref/heads/{branch}", token)
+        head_sha = ref_data["object"]["sha"]
+        commit_data = _github_api("GET", f"/repos/{repo_slug}/git/commits/{head_sha}", token)
+        base_tree_sha = commit_data["tree"]["sha"]
+        tree_data = _github_api("GET", f"/repos/{repo_slug}/git/trees/{base_tree_sha}?recursive=1", token)
+
+        remote_shas: Dict[str, str] = {}
+        for entry in tree_data.get("tree", []):
+            p = entry.get("path", "")
+            if entry.get("type") == "blob" and p.startswith("artists/"):
+                remote_shas[p] = entry.get("sha", "")
+
+        changed_paths: List[str] = []
+        semantic_changes: List[str] = []
+        for rel, raw in sorted(generated_files.items()):
+            local_sha = _git_blob_sha(raw)
+            if remote_shas.get(rel) != local_sha:
+                changed_paths.append(rel)
+                if not _is_timestamp_only_file(rel):
+                    semantic_changes.append(rel)
+
+        # Also detect newly added or removed artist/album paths even if only index files
+        new_paths = [p for p in generated_files if p not in remote_shas]
+        if new_paths:
+            semantic_changes.extend(p for p in new_paths if p not in semantic_changes)
+
+        if not force and not semantic_changes:
+            print(f"[gh-sync] GitHub '{repo_slug}@{branch}' artists/ catalog is already up to date ({len(generated_files)} files checked).")
+            return {"status": "up_to_date", "files_checked": len(generated_files), "files_updated": 0, "head_sha": head_sha}
+
+        if dry_run:
+            print(f"[gh-sync] Dry-run: would push {len(changed_paths)} file(s) ({len(semantic_changes)} semantic) to {repo_slug}@{branch}.")
+            return {
+                "status": "dry_run",
+                "files_checked": len(generated_files),
+                "files_updated": len(changed_paths),
+                "semantic_changes": semantic_changes[:20],
+            }
+
+        tree_entries = []
+        for rel in changed_paths:
+            raw = generated_files[rel]
+            blob_resp = _github_api(
+                "POST",
+                f"/repos/{repo_slug}/git/blobs",
+                token,
+                {"content": base64.b64encode(raw).decode("ascii"), "encoding": "base64"},
+            )
+            tree_entries.append({
+                "path": rel,
+                "mode": "100644",
+                "type": "blob",
+                "sha": blob_resp["sha"],
+            })
+
+        new_tree = _github_api(
+            "POST",
+            f"/repos/{repo_slug}/git/trees",
+            token,
+            {"base_tree": base_tree_sha, "tree": tree_entries},
+        )
+        msg = commit_message or f"Auto-sync music catalog (artists/ + R2 links): {len(changed_paths)} file(s) updated"
+        new_commit = _github_api(
+            "POST",
+            f"/repos/{repo_slug}/git/commits",
+            token,
+            {"message": msg, "tree": new_tree["sha"], "parents": [head_sha]},
+        )
+        _github_api(
+            "PATCH",
+            f"/repos/{repo_slug}/git/refs/heads/{branch}",
+            token,
+            {"sha": new_commit["sha"], "force": False},
+        )
+        new_sha = new_commit["sha"]
+        print(f"[gh-sync] Pushed atomic commit {new_sha[:7]} to {repo_slug}@{branch} ({len(changed_paths)} files updated).")
+        return {
+            "status": "pushed",
+            "repo": repo_slug,
+            "branch": branch,
+            "commit_sha": new_sha,
+            "files_updated": len(changed_paths),
+            "url": f"https://github.com/{repo_slug}/commit/{new_sha}",
+        }
+    finally:
+        shutil.rmtree(tmp_root, ignore_errors=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Multi-artist catalog indexer & Cloudflare R2 media publisher")
     parser.add_argument("--music-root", default=None, help="Path to music root (default: D:\\music or /opt/data/music)")
@@ -1178,11 +1484,31 @@ def main():
     parser.add_argument("--bucket", default=None, help="Override R2 bucket name")
     parser.add_argument("--album", default=None, help="Optional single album slug to upload incrementally")
     parser.add_argument("--upload", action="store_true", help="Upload new/changed assets to Cloudflare R2")
-    parser.add_argument("--force", action="store_true", help="Force re-upload ignoring local manifest cache")
+    parser.add_argument("--backend", default=None, choices=["s3", "cf-api", "wrangler"], help="Force R2 upload backend")
+    parser.add_argument("--push-github", action="store_true", help="Atomically push updated artists/ catalog to GitHub via Git Data API")
+    parser.add_argument("--repo", default=DEFAULT_GITHUB_REPO, help="Target GitHub repo slug (default: maximusmaximus/Mcmusic)")
+    parser.add_argument("--branch", default="main", help="Target GitHub branch (default: main)")
+    parser.add_argument("--commit-message", default=None, help="Custom commit message for --push-github")
+    parser.add_argument("--auto", action="store_true", help="End-to-end post-release mode: upload to R2 + update local artists/ (if git checkout) + push to GitHub")
+    parser.add_argument("--check-auth", action="store_true", help="Check available R2 & GitHub auth backends without modifying anything")
+    parser.add_argument("--force", action="store_true", help="Force re-upload / force GitHub commit")
     parser.add_argument("--workers", type=int, default=6, help="Parallel R2 upload workers (default: 6)")
     parser.add_argument("--dry-run", action="store_true", help="Discover and print inventory without writing or uploading")
-    parser.add_argument("--no-generate", action="store_true", help="Skip regenerating artists/ Markdown & JSON files")
+    parser.add_argument("--no-generate", action="store_true", help="Skip regenerating local artists/ Markdown & JSON files")
     args = parser.parse_args()
+
+    if args.check_auth:
+        info = {
+            "r2_backend": detect_r2_backend(args.backend),
+            "r2_account_id_set": bool(_get_r2_account_id()),
+            "r2_s3_keys_set": bool(os.environ.get("R2_ACCESS_KEY_ID") and os.environ.get("R2_SECRET_ACCESS_KEY")),
+            "cf_api_token_set": bool(os.environ.get("CLOUDFLARE_API_TOKEN")),
+            "wrangler_available": find_wrangler_command() is not None,
+            "github_token_available": bool(get_github_token()),
+            "music_root": str(resolve_music_root(args.music_root)),
+        }
+        print(json.dumps(info, indent=2))
+        return
 
     music_root = resolve_music_root(args.music_root)
     cfg = load_r2_config(args.config)
@@ -1209,17 +1535,47 @@ def main():
                 tc = sum(1 for t in alb["tracks"] if t["artwork"])
                 ac = "Y" if alb["album_cover"] else "N"
                 print(f"  [{a_slug}] {alb['slug']:26s} | tracks={len(alb['tracks']):2d} (flac={fl:2d} mp3={mp:2d} tcov={tc:2d}) | alb_cov={ac} | extra_art={len(alb['extra_artwork']):2d} | {alb['status']}")
+        if args.push_github:
+            push_catalog_to_github(catalog, repo_slug=args.repo, branch=args.branch, commit_message=args.commit_message, dry_run=True, force=args.force)
         return
 
-    if args.upload:
-        res = upload_to_r2(catalog, music_root, workers=args.workers, album_filter=args.album, force=args.force)
-        if res["failed"] > 0:
-            print(f"[r2-sync] WARNING: {res['failed']} upload(s) failed.", file=sys.stderr)
-            sys.exit(1)
+    do_upload = bool(args.upload or args.auto)
+    do_push = bool(args.push_github or args.auto)
+    do_local_gen = (not args.no_generate) and (not args.auto or (REPO_ROOT / ".git").exists())
 
-    if not args.no_generate:
+    r2_res = None
+    if do_upload:
+        r2_res = upload_to_r2(
+            catalog,
+            music_root,
+            workers=args.workers,
+            album_filter=args.album,
+            force=args.force,
+            backend_override=args.backend,
+        )
+        if r2_res["failed"] > 0:
+            print(f"[r2-sync] WARNING: {r2_res['failed']} upload(s) failed.", file=sys.stderr)
+            if not args.auto:
+                sys.exit(1)
+
+    if do_local_gen:
         gen_res = generate_repo_catalog(catalog, REPO_ROOT)
         print(f"[catalog] Generated repo catalog under {REPO_ROOT / 'artists'}: {gen_res}")
+
+    if do_push:
+        # In --auto mode, only push to GitHub if R2 didn't fail uploads
+        if r2_res and r2_res.get("failed", 0) > 0:
+            print("[gh-sync] Skipping GitHub push because R2 upload reported failures.", file=sys.stderr)
+        else:
+            gh_res = push_catalog_to_github(
+                catalog,
+                repo_slug=args.repo,
+                branch=args.branch,
+                commit_message=args.commit_message or (f"Catalog sync: {args.album} (R2 + GitHub)" if args.album else None),
+                dry_run=False,
+                force=args.force,
+            )
+            print(json.dumps({"r2": r2_res, "github": gh_res}))
 
 
 if __name__ == "__main__":

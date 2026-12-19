@@ -28,7 +28,7 @@
 </tr><tr>
 <td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/04_REPOSSESSION.jpg"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/04_REPOSSESSION.jpg" width="200" alt="04. REPOSSESSION" /><br/><sub><b>04. REPOSSESSION</b> (1.2 MB)</sub></a></td>
 <td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/05_BURNT_RECEIPT.jpg"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/05_BURNT_RECEIPT.jpg" width="200" alt="05. BURNT RECEIPT" /><br/><sub><b>05. BURNT RECEIPT</b> (984.8 KB)</sub></a></td>
-<td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg" width="200" alt="Track 3 cover" /><br/><sub><b>Track 3 cover</b> (1.1 MB)</sub></a></td>
-</tr><tr>
 <td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_5_cover.jpg"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_5_cover.jpg" width="200" alt="Track 5 cover" /><br/><sub><b>Track 5 cover</b> (984.8 KB)</sub></a></td>
+</tr><tr>
+<td align="center"><a href="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg"><img src="https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg" width="200" alt="Track 3 cover" /><br/><sub><b>Track 3 cover</b> (1.1 MB)</sub></a></td>
 </tr></table>

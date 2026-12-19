@@ -5304,16 +5304,24 @@ def assemble_release(proposal, tracklist, album_slug):
     except Exception as se:
         logger.warning(f"Export sync warning: {se}")
 
-    # 5c. Best-effort Cloudflare R2 catalog sync when wrangler/R2 is available
+    # 5c. Automatic Cloudflare R2 + GitHub artists/ catalog sync (uses boto3 S3 / CF API / Wrangler + GH_TOKEN)
     r2_sync_script = os.path.join(os.path.dirname(__file__), "sync_catalog_r2.py")
-    if os.path.isfile(r2_sync_script) and shutil.which("wrangler"):
+    if os.path.isfile(r2_sync_script):
         try:
-            subprocess.run(
-                [sys.executable, r2_sync_script, "--album", album_slug, "--upload", "--no-generate"],
-                capture_output=True, text=True, timeout=180,
+            r2_proc = subprocess.run(
+                [
+                    sys.executable, r2_sync_script,
+                    "--auto", "--album", album_slug,
+                    "--commit-message", f"Catalog sync: {album_slug} (release-ready on R2)",
+                ],
+                capture_output=True, text=True, timeout=300,
             )
+            if r2_proc.returncode == 0:
+                logger.info(f"Automatic R2 + GitHub catalog sync completed for {album_slug}")
+            else:
+                logger.warning(f"Automatic R2 + GitHub catalog sync warning ({r2_proc.returncode}): {(r2_proc.stderr or r2_proc.stdout)[-240:]}")
         except Exception as r2e:
-            logger.warning(f"Optional R2 catalog sync skipped/warned: {r2e}")
+            logger.warning(f"Optional R2 + GitHub catalog sync skipped/warned: {r2e}")
 
     return release_dir
 

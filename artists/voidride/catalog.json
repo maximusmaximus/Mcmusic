@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T02:14:41Z",
+  "generated_at": "2026-12-19T02:34:39Z",
   "r2_bucket": "hermes-music-catalog",
   "r2_public_base_url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev",
   "artist": {
@@ -160,25 +160,11 @@
       ],
       "extra_artwork": [
         {
-          "filename": "CRUSH_DEPTH_cover_1k.png",
-          "r2_key": "artists/voidride/albums/abyss-throttle/artwork/CRUSH_DEPTH_cover_1k.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/abyss-throttle/artwork/CRUSH_DEPTH_cover_1k.png",
-          "size": 325367,
-          "size_human": "317.7 KB"
-        },
-        {
-          "filename": "FATHOM_ZERO_cover_1k.png",
-          "r2_key": "artists/voidride/albums/abyss-throttle/artwork/FATHOM_ZERO_cover_1k.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/abyss-throttle/artwork/FATHOM_ZERO_cover_1k.png",
-          "size": 316114,
-          "size_human": "308.7 KB"
-        },
-        {
-          "filename": "HADAL_GRIP_cover_1k.png",
-          "r2_key": "artists/voidride/albums/abyss-throttle/artwork/HADAL_GRIP_cover_1k.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/abyss-throttle/artwork/HADAL_GRIP_cover_1k.png",
-          "size": 355573,
-          "size_human": "347.2 KB"
+          "filename": "SONAR_MAW_cover_1k.png",
+          "r2_key": "artists/voidride/albums/abyss-throttle/artwork/SONAR_MAW_cover_1k.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/abyss-throttle/artwork/SONAR_MAW_cover_1k.png",
+          "size": 378613,
+          "size_human": "369.7 KB"
         },
         {
           "filename": "HULLBREAK_cover_1k.png",
@@ -188,11 +174,25 @@
           "size_human": "1.6 MB"
         },
         {
-          "filename": "SONAR_MAW_cover_1k.png",
-          "r2_key": "artists/voidride/albums/abyss-throttle/artwork/SONAR_MAW_cover_1k.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/abyss-throttle/artwork/SONAR_MAW_cover_1k.png",
-          "size": 378613,
-          "size_human": "369.7 KB"
+          "filename": "HADAL_GRIP_cover_1k.png",
+          "r2_key": "artists/voidride/albums/abyss-throttle/artwork/HADAL_GRIP_cover_1k.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/abyss-throttle/artwork/HADAL_GRIP_cover_1k.png",
+          "size": 355573,
+          "size_human": "347.2 KB"
+        },
+        {
+          "filename": "FATHOM_ZERO_cover_1k.png",
+          "r2_key": "artists/voidride/albums/abyss-throttle/artwork/FATHOM_ZERO_cover_1k.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/abyss-throttle/artwork/FATHOM_ZERO_cover_1k.png",
+          "size": 316114,
+          "size_human": "308.7 KB"
+        },
+        {
+          "filename": "CRUSH_DEPTH_cover_1k.png",
+          "r2_key": "artists/voidride/albums/abyss-throttle/artwork/CRUSH_DEPTH_cover_1k.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/abyss-throttle/artwork/CRUSH_DEPTH_cover_1k.png",
+          "size": 325367,
+          "size_human": "317.7 KB"
         },
         {
           "filename": "album_cover_1k.png",
@@ -915,25 +915,11 @@
       ],
       "extra_artwork": [
         {
-          "filename": "01_BLUE_RADIATION_3000.png",
-          "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/01_BLUE_RADIATION_3000.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/01_BLUE_RADIATION_3000.png",
-          "size": 16595002,
-          "size_human": "15.8 MB"
-        },
-        {
-          "filename": "02_GRAPHITE_CORE_3000.png",
-          "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/02_GRAPHITE_CORE_3000.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/02_GRAPHITE_CORE_3000.png",
-          "size": 16457645,
-          "size_human": "15.7 MB"
-        },
-        {
-          "filename": "03_FISSION_ECHO_3000.png",
-          "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/03_FISSION_ECHO_3000.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/03_FISSION_ECHO_3000.png",
-          "size": 15236259,
-          "size_human": "14.5 MB"
+          "filename": "05_ISOTOPE_REQUIEM_3000.png",
+          "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/05_ISOTOPE_REQUIEM_3000.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/05_ISOTOPE_REQUIEM_3000.png",
+          "size": 14442543,
+          "size_human": "13.8 MB"
         },
         {
           "filename": "04_GAMMA_HAUNT_3000.png",
@@ -943,11 +929,25 @@
           "size_human": "12.5 MB"
         },
         {
-          "filename": "05_ISOTOPE_REQUIEM_3000.png",
-          "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/05_ISOTOPE_REQUIEM_3000.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/05_ISOTOPE_REQUIEM_3000.png",
-          "size": 14442543,
-          "size_human": "13.8 MB"
+          "filename": "03_FISSION_ECHO_3000.png",
+          "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/03_FISSION_ECHO_3000.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/03_FISSION_ECHO_3000.png",
+          "size": 15236259,
+          "size_human": "14.5 MB"
+        },
+        {
+          "filename": "02_GRAPHITE_CORE_3000.png",
+          "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/02_GRAPHITE_CORE_3000.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/02_GRAPHITE_CORE_3000.png",
+          "size": 16457645,
+          "size_human": "15.7 MB"
+        },
+        {
+          "filename": "01_BLUE_RADIATION_3000.png",
+          "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/01_BLUE_RADIATION_3000.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/01_BLUE_RADIATION_3000.png",
+          "size": 16595002,
+          "size_human": "15.8 MB"
         },
         {
           "filename": "album_3000.png",
@@ -1471,25 +1471,11 @@
       "tracks": [],
       "extra_artwork": [
         {
-          "filename": "ASH_PROCESSION_cover.png",
-          "r2_key": "artists/voidride/albums/desert-void/artwork/ASH_PROCESSION_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/ASH_PROCESSION_cover.png",
-          "size": 5405765,
-          "size_human": "5.2 MB"
-        },
-        {
-          "filename": "DUNE_WRAITH_cover.png",
-          "r2_key": "artists/voidride/albums/desert-void/artwork/DUNE_WRAITH_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DUNE_WRAITH_cover.png",
-          "size": 8519787,
-          "size_human": "8.1 MB"
-        },
-        {
-          "filename": "DUST_MERIDIAN_cover.png",
-          "r2_key": "artists/voidride/albums/desert-void/artwork/DUST_MERIDIAN_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DUST_MERIDIAN_cover.png",
-          "size": 7666863,
-          "size_human": "7.3 MB"
+          "filename": "MIRAGE_STATIC_cover.png",
+          "r2_key": "artists/voidride/albums/desert-void/artwork/MIRAGE_STATIC_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/MIRAGE_STATIC_cover.png",
+          "size": 7798879,
+          "size_human": "7.4 MB"
         },
         {
           "filename": "EMBER_VIGIL_cover.png",
@@ -1499,25 +1485,25 @@
           "size_human": "7.6 MB"
         },
         {
-          "filename": "MIRAGE_STATIC_cover.png",
-          "r2_key": "artists/voidride/albums/desert-void/artwork/MIRAGE_STATIC_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/MIRAGE_STATIC_cover.png",
-          "size": 7798879,
-          "size_human": "7.4 MB"
+          "filename": "DUST_MERIDIAN_cover.png",
+          "r2_key": "artists/voidride/albums/desert-void/artwork/DUST_MERIDIAN_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DUST_MERIDIAN_cover.png",
+          "size": 7666863,
+          "size_human": "7.3 MB"
         },
         {
-          "filename": "DESERT_VOID_playlist_2k.png",
-          "r2_key": "artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_2k.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_2k.png",
-          "size": 6637874,
-          "size_human": "6.3 MB"
+          "filename": "DUNE_WRAITH_cover.png",
+          "r2_key": "artists/voidride/albums/desert-void/artwork/DUNE_WRAITH_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DUNE_WRAITH_cover.png",
+          "size": 8519787,
+          "size_human": "8.1 MB"
         },
         {
-          "filename": "DESERT_VOID_playlist_space.png",
-          "r2_key": "artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_space.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_space.png",
-          "size": 21089367,
-          "size_human": "20.1 MB"
+          "filename": "ASH_PROCESSION_cover.png",
+          "r2_key": "artists/voidride/albums/desert-void/artwork/ASH_PROCESSION_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/ASH_PROCESSION_cover.png",
+          "size": 5405765,
+          "size_human": "5.2 MB"
         },
         {
           "filename": "DESERT_VOID_playlist_space_option2.png",
@@ -1525,6 +1511,13 @@
           "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_space_option2.png",
           "size": 20603171,
           "size_human": "19.6 MB"
+        },
+        {
+          "filename": "DESERT_VOID_playlist_2k.png",
+          "r2_key": "artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_2k.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/desert-void/artwork/DESERT_VOID_playlist_2k.png",
+          "size": 6637874,
+          "size_human": "6.3 MB"
         }
       ],
       "release_json": null
@@ -2273,25 +2266,11 @@
       "tracks": [],
       "extra_artwork": [
         {
-          "filename": "CRAWLSPACE_cover.png",
-          "r2_key": "artists/voidride/albums/interiorrence/artwork/CRAWLSPACE_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/CRAWLSPACE_cover.png",
-          "size": 6731572,
-          "size_human": "6.4 MB"
-        },
-        {
-          "filename": "ENTRYWOUND_cover.png",
-          "r2_key": "artists/voidride/albums/interiorrence/artwork/ENTRYWOUND_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/ENTRYWOUND_cover.png",
-          "size": 8114830,
-          "size_human": "7.7 MB"
-        },
-        {
-          "filename": "GLASSUNDER_cover.png",
-          "r2_key": "artists/voidride/albums/interiorrence/artwork/GLASSUNDER_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/GLASSUNDER_cover.png",
-          "size": 8165747,
-          "size_human": "7.8 MB"
+          "filename": "UNDERCROFT_cover.png",
+          "r2_key": "artists/voidride/albums/interiorrence/artwork/UNDERCROFT_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/UNDERCROFT_cover.png",
+          "size": 7486270,
+          "size_human": "7.1 MB"
         },
         {
           "filename": "NIGHTRITE_cover.png",
@@ -2301,11 +2280,25 @@
           "size_human": "8.0 MB"
         },
         {
-          "filename": "UNDERCROFT_cover.png",
-          "r2_key": "artists/voidride/albums/interiorrence/artwork/UNDERCROFT_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/UNDERCROFT_cover.png",
-          "size": 7486270,
-          "size_human": "7.1 MB"
+          "filename": "GLASSUNDER_cover.png",
+          "r2_key": "artists/voidride/albums/interiorrence/artwork/GLASSUNDER_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/GLASSUNDER_cover.png",
+          "size": 8165747,
+          "size_human": "7.8 MB"
+        },
+        {
+          "filename": "ENTRYWOUND_cover.png",
+          "r2_key": "artists/voidride/albums/interiorrence/artwork/ENTRYWOUND_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/ENTRYWOUND_cover.png",
+          "size": 8114830,
+          "size_human": "7.7 MB"
+        },
+        {
+          "filename": "CRAWLSPACE_cover.png",
+          "r2_key": "artists/voidride/albums/interiorrence/artwork/CRAWLSPACE_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/interiorrence/artwork/CRAWLSPACE_cover.png",
+          "size": 6731572,
+          "size_human": "6.4 MB"
         },
         {
           "filename": "INTERIORRENCE_album_new.png",
@@ -2603,25 +2596,11 @@
       ],
       "extra_artwork": [
         {
-          "filename": "kinetic_overdrive_01_cover.jpg",
-          "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_01_cover.jpg",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_01_cover.jpg",
-          "size": 581491,
-          "size_human": "567.9 KB"
-        },
-        {
-          "filename": "kinetic_overdrive_02_cover.jpg",
-          "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_02_cover.jpg",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_02_cover.jpg",
-          "size": 463303,
-          "size_human": "452.4 KB"
-        },
-        {
-          "filename": "kinetic_overdrive_03_cover.jpg",
-          "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_03_cover.jpg",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_03_cover.jpg",
-          "size": 568377,
-          "size_human": "555.1 KB"
+          "filename": "kinetic_overdrive_05_cover.jpg",
+          "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_05_cover.jpg",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_05_cover.jpg",
+          "size": 501728,
+          "size_human": "490.0 KB"
         },
         {
           "filename": "kinetic_overdrive_04_cover.jpg",
@@ -2631,11 +2610,25 @@
           "size_human": "554.8 KB"
         },
         {
-          "filename": "kinetic_overdrive_05_cover.jpg",
-          "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_05_cover.jpg",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_05_cover.jpg",
-          "size": 501728,
-          "size_human": "490.0 KB"
+          "filename": "kinetic_overdrive_03_cover.jpg",
+          "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_03_cover.jpg",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_03_cover.jpg",
+          "size": 568377,
+          "size_human": "555.1 KB"
+        },
+        {
+          "filename": "kinetic_overdrive_02_cover.jpg",
+          "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_02_cover.jpg",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_02_cover.jpg",
+          "size": 463303,
+          "size_human": "452.4 KB"
+        },
+        {
+          "filename": "kinetic_overdrive_01_cover.jpg",
+          "r2_key": "artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_01_cover.jpg",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/kinetic-overdrive/artwork/kinetic_overdrive_01_cover.jpg",
+          "size": 581491,
+          "size_human": "567.9 KB"
         }
       ],
       "release_json": {
@@ -2797,25 +2790,11 @@
       ],
       "extra_artwork": [
         {
-          "filename": "mars_descent_1_IGNITION_VEIL.png",
-          "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_1_IGNITION_VEIL.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_1_IGNITION_VEIL.png",
-          "size": 9030421,
-          "size_human": "8.6 MB"
-        },
-        {
-          "filename": "mars_descent_2_APOGEE_DRIFT.png",
-          "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_2_APOGEE_DRIFT.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_2_APOGEE_DRIFT.png",
-          "size": 9663399,
-          "size_human": "9.2 MB"
-        },
-        {
-          "filename": "mars_descent_3_PLASMA_SHEAR.png",
-          "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_3_PLASMA_SHEAR.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_3_PLASMA_SHEAR.png",
-          "size": 7627192,
-          "size_human": "7.3 MB"
+          "filename": "mars_descent_5_RED_REQUIEM.png",
+          "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_5_RED_REQUIEM.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_5_RED_REQUIEM.png",
+          "size": 6659776,
+          "size_human": "6.4 MB"
         },
         {
           "filename": "mars_descent_4_GRAVITY_LOCK.png",
@@ -2825,11 +2804,25 @@
           "size_human": "7.4 MB"
         },
         {
-          "filename": "mars_descent_5_RED_REQUIEM.png",
-          "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_5_RED_REQUIEM.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_5_RED_REQUIEM.png",
-          "size": 6659776,
-          "size_human": "6.4 MB"
+          "filename": "mars_descent_3_PLASMA_SHEAR.png",
+          "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_3_PLASMA_SHEAR.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_3_PLASMA_SHEAR.png",
+          "size": 7627192,
+          "size_human": "7.3 MB"
+        },
+        {
+          "filename": "mars_descent_2_APOGEE_DRIFT.png",
+          "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_2_APOGEE_DRIFT.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_2_APOGEE_DRIFT.png",
+          "size": 9663399,
+          "size_human": "9.2 MB"
+        },
+        {
+          "filename": "mars_descent_1_IGNITION_VEIL.png",
+          "r2_key": "artists/voidride/albums/mars-descent/artwork/mars_descent_1_IGNITION_VEIL.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/mars-descent/artwork/mars_descent_1_IGNITION_VEIL.png",
+          "size": 9030421,
+          "size_human": "8.6 MB"
         }
       ],
       "release_json": {
@@ -2978,7 +2971,13 @@
       "date": "",
       "soundcloud_playlist_url": "",
       "track_count": 5,
-      "album_cover": null,
+      "album_cover": {
+        "filename": "album_cover.jpg",
+        "r2_key": "artists/voidride/albums/neon-voltage/artwork/album_cover.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/artwork/album_cover.jpg",
+        "size": 2181405,
+        "size_human": "2.1 MB"
+      },
       "tracks": [
         {
           "track_number": 1,
@@ -2998,7 +2997,13 @@
             "size": 8804136,
             "size_human": "8.4 MB"
           },
-          "artwork": null
+          "artwork": {
+            "filename": "01_ARC_FLASH.jpg",
+            "r2_key": "artists/voidride/albums/neon-voltage/artwork/01_ARC_FLASH.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/artwork/01_ARC_FLASH.jpg",
+            "size": 321373,
+            "size_human": "313.8 KB"
+          }
         },
         {
           "track_number": 2,
@@ -3018,7 +3023,13 @@
             "size": 8965420,
             "size_human": "8.6 MB"
           },
-          "artwork": null
+          "artwork": {
+            "filename": "02_CIRCUIT_BREAK.jpg",
+            "r2_key": "artists/voidride/albums/neon-voltage/artwork/02_CIRCUIT_BREAK.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/artwork/02_CIRCUIT_BREAK.jpg",
+            "size": 227699,
+            "size_human": "222.4 KB"
+          }
         },
         {
           "track_number": 3,
@@ -3038,7 +3049,13 @@
             "size": 8726381,
             "size_human": "8.3 MB"
           },
-          "artwork": null
+          "artwork": {
+            "filename": "03_SURGE_PROTOCOL.jpg",
+            "r2_key": "artists/voidride/albums/neon-voltage/artwork/03_SURGE_PROTOCOL.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/artwork/03_SURGE_PROTOCOL.jpg",
+            "size": 340493,
+            "size_human": "332.5 KB"
+          }
         },
         {
           "track_number": 4,
@@ -3058,7 +3075,13 @@
             "size": 8644776,
             "size_human": "8.2 MB"
           },
-          "artwork": null
+          "artwork": {
+            "filename": "04_GRID_LOCK.jpg",
+            "r2_key": "artists/voidride/albums/neon-voltage/artwork/04_GRID_LOCK.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/artwork/04_GRID_LOCK.jpg",
+            "size": 321192,
+            "size_human": "313.7 KB"
+          }
         },
         {
           "track_number": 5,
@@ -3078,7 +3101,13 @@
             "size": 9445420,
             "size_human": "9.0 MB"
           },
-          "artwork": null
+          "artwork": {
+            "filename": "05_SHORT_CIRCUIT.jpg",
+            "r2_key": "artists/voidride/albums/neon-voltage/artwork/05_SHORT_CIRCUIT.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/artwork/05_SHORT_CIRCUIT.jpg",
+            "size": 224593,
+            "size_human": "219.3 KB"
+          }
         }
       ],
       "extra_artwork": [],
@@ -3914,18 +3943,18 @@
       ],
       "extra_artwork": [
         {
-          "filename": "Track_3_cover.jpg",
-          "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg",
-          "size": 1116630,
-          "size_human": "1.1 MB"
-        },
-        {
           "filename": "Track_5_cover.jpg",
           "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/Track_5_cover.jpg",
           "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_5_cover.jpg",
           "size": 1008393,
           "size_human": "984.8 KB"
+        },
+        {
+          "filename": "Track_3_cover.jpg",
+          "r2_key": "artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/pawnshop-eclipse/artwork/Track_3_cover.jpg",
+          "size": 1116630,
+          "size_human": "1.1 MB"
         }
       ],
       "release_json": {
@@ -4057,18 +4086,11 @@
       ],
       "extra_artwork": [
         {
-          "filename": "CONTAINMENT_ZERO_cover.png",
-          "r2_key": "artists/voidride/albums/positron-bleed/artwork/CONTAINMENT_ZERO_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/CONTAINMENT_ZERO_cover.png",
-          "size": 10461192,
-          "size_human": "10.0 MB"
-        },
-        {
-          "filename": "PARTICLE_REQUIEM_cover.png",
-          "r2_key": "artists/voidride/albums/positron-bleed/artwork/PARTICLE_REQUIEM_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/PARTICLE_REQUIEM_cover.png",
-          "size": 10453296,
-          "size_human": "10.0 MB"
+          "filename": "SLOW_FISSURE_cover.png",
+          "r2_key": "artists/voidride/albums/positron-bleed/artwork/SLOW_FISSURE_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/SLOW_FISSURE_cover.png",
+          "size": 10302317,
+          "size_human": "9.8 MB"
         },
         {
           "filename": "QUENCH_CASCADE_cover.png",
@@ -4078,11 +4100,18 @@
           "size_human": "9.7 MB"
         },
         {
-          "filename": "SLOW_FISSURE_cover.png",
-          "r2_key": "artists/voidride/albums/positron-bleed/artwork/SLOW_FISSURE_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/SLOW_FISSURE_cover.png",
-          "size": 10302317,
-          "size_human": "9.8 MB"
+          "filename": "PARTICLE_REQUIEM_cover.png",
+          "r2_key": "artists/voidride/albums/positron-bleed/artwork/PARTICLE_REQUIEM_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/PARTICLE_REQUIEM_cover.png",
+          "size": 10453296,
+          "size_human": "10.0 MB"
+        },
+        {
+          "filename": "CONTAINMENT_ZERO_cover.png",
+          "r2_key": "artists/voidride/albums/positron-bleed/artwork/CONTAINMENT_ZERO_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/positron-bleed/artwork/CONTAINMENT_ZERO_cover.png",
+          "size": 10461192,
+          "size_human": "10.0 MB"
         }
       ],
       "release_json": {
@@ -4886,32 +4915,11 @@
       "tracks": [],
       "extra_artwork": [
         {
-          "filename": "CLOUDBURIAL_cover.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/CLOUDBURIAL_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/CLOUDBURIAL_cover.png",
-          "size": 9482413,
-          "size_human": "9.0 MB"
-        },
-        {
-          "filename": "GHOSTSHIFT_cover.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/GHOSTSHIFT_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/GHOSTSHIFT_cover.png",
-          "size": 9495723,
-          "size_human": "9.1 MB"
-        },
-        {
-          "filename": "HOLLOW_CHOIR_cover.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/HOLLOW_CHOIR_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/HOLLOW_CHOIR_cover.png",
-          "size": 7659330,
-          "size_human": "7.3 MB"
-        },
-        {
-          "filename": "RAINSHADOW_cover.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/RAINSHADOW_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/RAINSHADOW_cover.png",
-          "size": 11399028,
-          "size_human": "10.9 MB"
+          "filename": "STORMHEX_cover.png",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/STORMHEX_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/STORMHEX_cover.png",
+          "size": 10698273,
+          "size_human": "10.2 MB"
         },
         {
           "filename": "REDLINE_WRAITH_cover.png",
@@ -4921,102 +4929,46 @@
           "size_human": "10.0 MB"
         },
         {
-          "filename": "STORMHEX_cover.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/STORMHEX_cover.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/STORMHEX_cover.png",
-          "size": 10698273,
-          "size_human": "10.2 MB"
+          "filename": "RAINSHADOW_cover.png",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/RAINSHADOW_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/RAINSHADOW_cover.png",
+          "size": 11399028,
+          "size_human": "10.9 MB"
         },
         {
-          "filename": "sounddesign_album_3k.jpg",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/sounddesign_album_3k.jpg",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/sounddesign_album_3k.jpg",
-          "size": 1577358,
-          "size_human": "1.5 MB"
-        },
-        {
-          "filename": "sounddesign_album_playlist.jpg",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/sounddesign_album_playlist.jpg",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/sounddesign_album_playlist.jpg",
-          "size": 987508,
-          "size_human": "964.4 KB"
-        },
-        {
-          "filename": "01_THUNDERVEIL_blue_edited.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/01_THUNDERVEIL_blue_edited.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/01_THUNDERVEIL_blue_edited.png",
-          "size": 6817516,
-          "size_human": "6.5 MB"
-        },
-        {
-          "filename": "01_THUNDERVEIL_space.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/01_THUNDERVEIL_space.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/01_THUNDERVEIL_space.png",
-          "size": 8502445,
-          "size_human": "8.1 MB"
-        },
-        {
-          "filename": "02_RAINSHADOW_space.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/02_RAINSHADOW_space.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/02_RAINSHADOW_space.png",
-          "size": 8843286,
-          "size_human": "8.4 MB"
-        },
-        {
-          "filename": "03_REDLINE_WRAITH_blue_edited.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/03_REDLINE_WRAITH_blue_edited.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/03_REDLINE_WRAITH_blue_edited.png",
-          "size": 7669943,
+          "filename": "HOLLOW_CHOIR_cover.png",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/HOLLOW_CHOIR_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/HOLLOW_CHOIR_cover.png",
+          "size": 7659330,
           "size_human": "7.3 MB"
         },
         {
-          "filename": "03_REDLINE_WRAITH_space.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/03_REDLINE_WRAITH_space.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/03_REDLINE_WRAITH_space.png",
-          "size": 8411654,
-          "size_human": "8.0 MB"
+          "filename": "GHOSTSHIFT_cover.png",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/GHOSTSHIFT_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/GHOSTSHIFT_cover.png",
+          "size": 9495723,
+          "size_human": "9.1 MB"
         },
         {
-          "filename": "04_HOLLOW_CHOIR_blue_edited.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/04_HOLLOW_CHOIR_blue_edited.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/04_HOLLOW_CHOIR_blue_edited.png",
-          "size": 6951982,
-          "size_human": "6.6 MB"
+          "filename": "CLOUDBURIAL_cover.png",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/CLOUDBURIAL_cover.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/CLOUDBURIAL_cover.png",
+          "size": 9482413,
+          "size_human": "9.0 MB"
         },
         {
-          "filename": "04_HOLLOW_CHOIR_space.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/04_HOLLOW_CHOIR_space.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/04_HOLLOW_CHOIR_space.png",
-          "size": 8071702,
-          "size_human": "7.7 MB"
+          "filename": "sounddesign_album_playlist_v2.jpg",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/sounddesign_album_playlist_v2.jpg",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/sounddesign_album_playlist_v2.jpg",
+          "size": 1315044,
+          "size_human": "1.3 MB"
         },
         {
-          "filename": "05_STORMHEX_blue_edited.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/05_STORMHEX_blue_edited.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/05_STORMHEX_blue_edited.png",
-          "size": 8042161,
-          "size_human": "7.7 MB"
-        },
-        {
-          "filename": "05_STORMHEX_space.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/05_STORMHEX_space.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/05_STORMHEX_space.png",
-          "size": 7381726,
-          "size_human": "7.0 MB"
-        },
-        {
-          "filename": "06_GHOSTSHIFT_blue_edited.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/06_GHOSTSHIFT_blue_edited.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/06_GHOSTSHIFT_blue_edited.png",
-          "size": 7946932,
-          "size_human": "7.6 MB"
-        },
-        {
-          "filename": "06_GHOSTSHIFT_space.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/06_GHOSTSHIFT_space.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/06_GHOSTSHIFT_space.png",
-          "size": 8766616,
-          "size_human": "8.4 MB"
+          "filename": "07_CLOUDBURIAL_space.webp",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/07_CLOUDBURIAL_space.webp",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/07_CLOUDBURIAL_space.webp",
+          "size": 186280,
+          "size_human": "181.9 KB"
         },
         {
           "filename": "07_CLOUDBURIAL_blue_edited.png",
@@ -5026,11 +4978,81 @@
           "size_human": "6.2 MB"
         },
         {
-          "filename": "07_CLOUDBURIAL_space.png",
-          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/07_CLOUDBURIAL_space.png",
-          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/07_CLOUDBURIAL_space.png",
-          "size": 3227865,
-          "size_human": "3.1 MB"
+          "filename": "06_GHOSTSHIFT_space.webp",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/06_GHOSTSHIFT_space.webp",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/06_GHOSTSHIFT_space.webp",
+          "size": 589114,
+          "size_human": "575.3 KB"
+        },
+        {
+          "filename": "06_GHOSTSHIFT_blue_edited.png",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/06_GHOSTSHIFT_blue_edited.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/06_GHOSTSHIFT_blue_edited.png",
+          "size": 7946932,
+          "size_human": "7.6 MB"
+        },
+        {
+          "filename": "05_STORMHEX_space.webp",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/05_STORMHEX_space.webp",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/05_STORMHEX_space.webp",
+          "size": 484210,
+          "size_human": "472.9 KB"
+        },
+        {
+          "filename": "05_STORMHEX_blue_edited.png",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/05_STORMHEX_blue_edited.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/05_STORMHEX_blue_edited.png",
+          "size": 8042161,
+          "size_human": "7.7 MB"
+        },
+        {
+          "filename": "04_HOLLOW_CHOIR_space.webp",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/04_HOLLOW_CHOIR_space.webp",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/04_HOLLOW_CHOIR_space.webp",
+          "size": 537098,
+          "size_human": "524.5 KB"
+        },
+        {
+          "filename": "04_HOLLOW_CHOIR_blue_edited.png",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/04_HOLLOW_CHOIR_blue_edited.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/04_HOLLOW_CHOIR_blue_edited.png",
+          "size": 6951982,
+          "size_human": "6.6 MB"
+        },
+        {
+          "filename": "03_REDLINE_WRAITH_space.webp",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/03_REDLINE_WRAITH_space.webp",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/03_REDLINE_WRAITH_space.webp",
+          "size": 605476,
+          "size_human": "591.3 KB"
+        },
+        {
+          "filename": "03_REDLINE_WRAITH_blue_edited.png",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/03_REDLINE_WRAITH_blue_edited.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/03_REDLINE_WRAITH_blue_edited.png",
+          "size": 7669943,
+          "size_human": "7.3 MB"
+        },
+        {
+          "filename": "02_RAINSHADOW_space.webp",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/02_RAINSHADOW_space.webp",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/02_RAINSHADOW_space.webp",
+          "size": 616294,
+          "size_human": "601.8 KB"
+        },
+        {
+          "filename": "01_THUNDERVEIL_space.webp",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/01_THUNDERVEIL_space.webp",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/01_THUNDERVEIL_space.webp",
+          "size": 582504,
+          "size_human": "568.9 KB"
+        },
+        {
+          "filename": "01_THUNDERVEIL_blue_edited.png",
+          "r2_key": "artists/voidride/albums/thunderveil-ep/artwork/01_THUNDERVEIL_blue_edited.png",
+          "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/thunderveil-ep/artwork/01_THUNDERVEIL_blue_edited.png",
+          "size": 6817516,
+          "size_human": "6.5 MB"
         }
       ],
       "release_json": null
@@ -5637,33 +5659,6 @@
   "artwork": [
     {
       "category": "playlist-banner",
-      "title": "BLACKOUT TORRENT PLAYLIST BANNER",
-      "filename": "BLACKOUT_TORRENT_playlist_banner.png",
-      "r2_key": "artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_banner.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_banner.png",
-      "size": 904313,
-      "size_human": "883.1 KB"
-    },
-    {
-      "category": "playlist-banner",
-      "title": "BLACKOUT TORRENT PLAYLIST COVER",
-      "filename": "BLACKOUT_TORRENT_playlist_cover.jpg",
-      "r2_key": "artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.jpg",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.jpg",
-      "size": 624530,
-      "size_human": "609.9 KB"
-    },
-    {
-      "category": "playlist-banner",
-      "title": "BLACKOUT TORRENT PLAYLIST COVER",
-      "filename": "BLACKOUT_TORRENT_playlist_cover.png",
-      "r2_key": "artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.png",
-      "size": 11460372,
-      "size_human": "10.9 MB"
-    },
-    {
-      "category": "playlist-banner",
       "title": "BLACK MASS PLAYLIST SPACE",
       "filename": "BLACK_MASS_playlist_space.png",
       "r2_key": "artists/voidride/artwork/banners/BLACK_MASS/BLACK_MASS_playlist_space.png",
@@ -5697,6 +5692,33 @@
       "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACK_MASS/BLACK_MASS_playlist_titled_sm.jpg",
       "size": 79092,
       "size_human": "77.2 KB"
+    },
+    {
+      "category": "playlist-banner",
+      "title": "BLACKOUT TORRENT PLAYLIST BANNER",
+      "filename": "BLACKOUT_TORRENT_playlist_banner.png",
+      "r2_key": "artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_banner.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_banner.png",
+      "size": 904313,
+      "size_human": "883.1 KB"
+    },
+    {
+      "category": "playlist-banner",
+      "title": "BLACKOUT TORRENT PLAYLIST COVER",
+      "filename": "BLACKOUT_TORRENT_playlist_cover.jpg",
+      "r2_key": "artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.jpg",
+      "size": 624530,
+      "size_human": "609.9 KB"
+    },
+    {
+      "category": "playlist-banner",
+      "title": "BLACKOUT TORRENT PLAYLIST COVER",
+      "filename": "BLACKOUT_TORRENT_playlist_cover.png",
+      "r2_key": "artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.png",
+      "size": 11460372,
+      "size_human": "10.9 MB"
     },
     {
       "category": "playlist-banner",
@@ -6006,6 +6028,33 @@
     },
     {
       "category": "playlist-banner",
+      "title": "UNDERPASS ALBUM V2 3000",
+      "filename": "underpass_album_v2_3000.png",
+      "r2_key": "artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_3000.png",
+      "size": 15289114,
+      "size_human": "14.6 MB"
+    },
+    {
+      "category": "playlist-banner",
+      "title": "UNDERPASS ALBUM V2 COVER",
+      "filename": "underpass_album_v2_cover.jpg",
+      "r2_key": "artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.jpg",
+      "size": 566903,
+      "size_human": "553.6 KB"
+    },
+    {
+      "category": "playlist-banner",
+      "title": "UNDERPASS ALBUM V2 COVER",
+      "filename": "underpass_album_v2_cover.png",
+      "r2_key": "artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.png",
+      "size": 9287113,
+      "size_human": "8.9 MB"
+    },
+    {
+      "category": "playlist-banner",
       "title": "UNDERPASS PLAYLIST SPACE",
       "filename": "UNDERPASS_playlist_space.png",
       "r2_key": "artists/voidride/artwork/banners/UNDERPASS/UNDERPASS_playlist_space.png",
@@ -6039,33 +6088,6 @@
       "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/UNDERPASS_playlist_titled_sm.jpg",
       "size": 140356,
       "size_human": "137.1 KB"
-    },
-    {
-      "category": "playlist-banner",
-      "title": "UNDERPASS ALBUM V2 3000",
-      "filename": "underpass_album_v2_3000.png",
-      "r2_key": "artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_3000.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_3000.png",
-      "size": 15289114,
-      "size_human": "14.6 MB"
-    },
-    {
-      "category": "playlist-banner",
-      "title": "UNDERPASS ALBUM V2 COVER",
-      "filename": "underpass_album_v2_cover.jpg",
-      "r2_key": "artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.jpg",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.jpg",
-      "size": 566903,
-      "size_human": "553.6 KB"
-    },
-    {
-      "category": "playlist-banner",
-      "title": "UNDERPASS ALBUM V2 COVER",
-      "filename": "underpass_album_v2_cover.png",
-      "r2_key": "artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.png",
-      "size": 9287113,
-      "size_human": "8.9 MB"
     },
     {
       "category": "playlist-banner",
@@ -6411,19 +6433,19 @@
     },
     {
       "category": "single-cover",
-      "title": "SHUT UP AND DROP",
-      "filename": "Shut_Up_and_Drop.png",
-      "r2_key": "artists/voidride/artwork/singles/Shut_Up_and_Drop.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/singles/Shut_Up_and_Drop.png",
+      "title": "SHUT UP & DROP",
+      "filename": "SHUT_UP___DROP.png",
+      "r2_key": "artists/voidride/artwork/singles/SHUT_UP___DROP.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/singles/SHUT_UP___DROP.png",
       "size": 9256390,
       "size_human": "8.8 MB"
     },
     {
       "category": "single-cover",
-      "title": "SHUT UP & DROP",
-      "filename": "SHUT_UP___DROP.png",
-      "r2_key": "artists/voidride/artwork/singles/SHUT_UP___DROP.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/singles/SHUT_UP___DROP.png",
+      "title": "SHUT UP AND DROP",
+      "filename": "Shut_Up_and_Drop.png",
+      "r2_key": "artists/voidride/artwork/singles/Shut_Up_and_Drop.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/singles/Shut_Up_and_Drop.png",
       "size": 9256390,
       "size_human": "8.8 MB"
     },

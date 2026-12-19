@@ -1,34 +1,7 @@
 {
   "artist": "VØIDRIDE",
-  "generated_at": "2026-12-19T02:14:41Z",
+  "generated_at": "2026-12-19T02:34:39Z",
   "artwork": [
-    {
-      "category": "playlist-banner",
-      "title": "BLACKOUT TORRENT PLAYLIST BANNER",
-      "filename": "BLACKOUT_TORRENT_playlist_banner.png",
-      "r2_key": "artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_banner.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_banner.png",
-      "size": 904313,
-      "size_human": "883.1 KB"
-    },
-    {
-      "category": "playlist-banner",
-      "title": "BLACKOUT TORRENT PLAYLIST COVER",
-      "filename": "BLACKOUT_TORRENT_playlist_cover.jpg",
-      "r2_key": "artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.jpg",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.jpg",
-      "size": 624530,
-      "size_human": "609.9 KB"
-    },
-    {
-      "category": "playlist-banner",
-      "title": "BLACKOUT TORRENT PLAYLIST COVER",
-      "filename": "BLACKOUT_TORRENT_playlist_cover.png",
-      "r2_key": "artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.png",
-      "size": 11460372,
-      "size_human": "10.9 MB"
-    },
     {
       "category": "playlist-banner",
       "title": "BLACK MASS PLAYLIST SPACE",
@@ -64,6 +37,33 @@
       "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACK_MASS/BLACK_MASS_playlist_titled_sm.jpg",
       "size": 79092,
       "size_human": "77.2 KB"
+    },
+    {
+      "category": "playlist-banner",
+      "title": "BLACKOUT TORRENT PLAYLIST BANNER",
+      "filename": "BLACKOUT_TORRENT_playlist_banner.png",
+      "r2_key": "artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_banner.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_banner.png",
+      "size": 904313,
+      "size_human": "883.1 KB"
+    },
+    {
+      "category": "playlist-banner",
+      "title": "BLACKOUT TORRENT PLAYLIST COVER",
+      "filename": "BLACKOUT_TORRENT_playlist_cover.jpg",
+      "r2_key": "artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.jpg",
+      "size": 624530,
+      "size_human": "609.9 KB"
+    },
+    {
+      "category": "playlist-banner",
+      "title": "BLACKOUT TORRENT PLAYLIST COVER",
+      "filename": "BLACKOUT_TORRENT_playlist_cover.png",
+      "r2_key": "artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/BLACKOUT_TORRENT/BLACKOUT_TORRENT_playlist_cover.png",
+      "size": 11460372,
+      "size_human": "10.9 MB"
     },
     {
       "category": "playlist-banner",
@@ -373,6 +373,33 @@
     },
     {
       "category": "playlist-banner",
+      "title": "UNDERPASS ALBUM V2 3000",
+      "filename": "underpass_album_v2_3000.png",
+      "r2_key": "artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_3000.png",
+      "size": 15289114,
+      "size_human": "14.6 MB"
+    },
+    {
+      "category": "playlist-banner",
+      "title": "UNDERPASS ALBUM V2 COVER",
+      "filename": "underpass_album_v2_cover.jpg",
+      "r2_key": "artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.jpg",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.jpg",
+      "size": 566903,
+      "size_human": "553.6 KB"
+    },
+    {
+      "category": "playlist-banner",
+      "title": "UNDERPASS ALBUM V2 COVER",
+      "filename": "underpass_album_v2_cover.png",
+      "r2_key": "artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.png",
+      "size": 9287113,
+      "size_human": "8.9 MB"
+    },
+    {
+      "category": "playlist-banner",
       "title": "UNDERPASS PLAYLIST SPACE",
       "filename": "UNDERPASS_playlist_space.png",
       "r2_key": "artists/voidride/artwork/banners/UNDERPASS/UNDERPASS_playlist_space.png",
@@ -406,33 +433,6 @@
       "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/UNDERPASS_playlist_titled_sm.jpg",
       "size": 140356,
       "size_human": "137.1 KB"
-    },
-    {
-      "category": "playlist-banner",
-      "title": "UNDERPASS ALBUM V2 3000",
-      "filename": "underpass_album_v2_3000.png",
-      "r2_key": "artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_3000.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_3000.png",
-      "size": 15289114,
-      "size_human": "14.6 MB"
-    },
-    {
-      "category": "playlist-banner",
-      "title": "UNDERPASS ALBUM V2 COVER",
-      "filename": "underpass_album_v2_cover.jpg",
-      "r2_key": "artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.jpg",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.jpg",
-      "size": 566903,
-      "size_human": "553.6 KB"
-    },
-    {
-      "category": "playlist-banner",
-      "title": "UNDERPASS ALBUM V2 COVER",
-      "filename": "underpass_album_v2_cover.png",
-      "r2_key": "artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/banners/UNDERPASS/underpass_album_v2_cover.png",
-      "size": 9287113,
-      "size_human": "8.9 MB"
     },
     {
       "category": "playlist-banner",
@@ -778,19 +778,19 @@
     },
     {
       "category": "single-cover",
-      "title": "SHUT UP AND DROP",
-      "filename": "Shut_Up_and_Drop.png",
-      "r2_key": "artists/voidride/artwork/singles/Shut_Up_and_Drop.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/singles/Shut_Up_and_Drop.png",
+      "title": "SHUT UP & DROP",
+      "filename": "SHUT_UP___DROP.png",
+      "r2_key": "artists/voidride/artwork/singles/SHUT_UP___DROP.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/singles/SHUT_UP___DROP.png",
       "size": 9256390,
       "size_human": "8.8 MB"
     },
     {
       "category": "single-cover",
-      "title": "SHUT UP & DROP",
-      "filename": "SHUT_UP___DROP.png",
-      "r2_key": "artists/voidride/artwork/singles/SHUT_UP___DROP.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/singles/SHUT_UP___DROP.png",
+      "title": "SHUT UP AND DROP",
+      "filename": "Shut_Up_and_Drop.png",
+      "r2_key": "artists/voidride/artwork/singles/Shut_Up_and_Drop.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/artwork/singles/Shut_Up_and_Drop.png",
       "size": 9256390,
       "size_human": "8.8 MB"
     },

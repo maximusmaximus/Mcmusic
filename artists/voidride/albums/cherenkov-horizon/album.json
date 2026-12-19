@@ -119,25 +119,11 @@
   ],
   "extra_artwork": [
     {
-      "filename": "01_BLUE_RADIATION_3000.png",
-      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/01_BLUE_RADIATION_3000.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/01_BLUE_RADIATION_3000.png",
-      "size": 16595002,
-      "size_human": "15.8 MB"
-    },
-    {
-      "filename": "02_GRAPHITE_CORE_3000.png",
-      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/02_GRAPHITE_CORE_3000.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/02_GRAPHITE_CORE_3000.png",
-      "size": 16457645,
-      "size_human": "15.7 MB"
-    },
-    {
-      "filename": "03_FISSION_ECHO_3000.png",
-      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/03_FISSION_ECHO_3000.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/03_FISSION_ECHO_3000.png",
-      "size": 15236259,
-      "size_human": "14.5 MB"
+      "filename": "05_ISOTOPE_REQUIEM_3000.png",
+      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/05_ISOTOPE_REQUIEM_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/05_ISOTOPE_REQUIEM_3000.png",
+      "size": 14442543,
+      "size_human": "13.8 MB"
     },
     {
       "filename": "04_GAMMA_HAUNT_3000.png",
@@ -147,11 +133,25 @@
       "size_human": "12.5 MB"
     },
     {
-      "filename": "05_ISOTOPE_REQUIEM_3000.png",
-      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/05_ISOTOPE_REQUIEM_3000.png",
-      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/05_ISOTOPE_REQUIEM_3000.png",
-      "size": 14442543,
-      "size_human": "13.8 MB"
+      "filename": "03_FISSION_ECHO_3000.png",
+      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/03_FISSION_ECHO_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/03_FISSION_ECHO_3000.png",
+      "size": 15236259,
+      "size_human": "14.5 MB"
+    },
+    {
+      "filename": "02_GRAPHITE_CORE_3000.png",
+      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/02_GRAPHITE_CORE_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/02_GRAPHITE_CORE_3000.png",
+      "size": 16457645,
+      "size_human": "15.7 MB"
+    },
+    {
+      "filename": "01_BLUE_RADIATION_3000.png",
+      "r2_key": "artists/voidride/albums/cherenkov-horizon/artwork/01_BLUE_RADIATION_3000.png",
+      "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/cherenkov-horizon/artwork/01_BLUE_RADIATION_3000.png",
+      "size": 16595002,
+      "size_human": "15.8 MB"
     },
     {
       "filename": "album_3000.png",

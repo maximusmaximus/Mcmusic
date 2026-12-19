@@ -12,10 +12,10 @@ Browse every artist's albums, lossless FLAC masters, MP3 previews, standalone si
 - **[All Artists Directory (`artists/README.md`)](artists/README.md)** · [Master JSON Index (`artists/catalog.json`)](artists/catalog.json)
 - **[VØIDRIDE (`artists/voidride/`)](artists/voidride/README.md)** — [Albums](artists/voidride/README.md#albums) · [Singles](artists/voidride/singles/README.md) · [Artwork & Banners](artists/voidride/artwork/README.md)
 
-Large lossless audio and hi-res artwork binaries are hosted on Cloudflare R2 (`hermes-music-catalog` → `https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev`) and synced incrementally via:
+Large lossless audio and hi-res artwork binaries are hosted on Cloudflare R2 (`hermes-music-catalog` → `https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev`) and synced automatically from `sp2` after every Phase 6 release assembly & SoundCloud publish (`boto3` S3 R2 + atomic GitHub Git Data API commit), or manually via:
 
 ```bash
-python data/scripts/sync_catalog_r2.py --upload
+python data/scripts/sync_catalog_r2.py --auto
 ```
 
 ## Quick Start
