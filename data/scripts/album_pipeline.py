@@ -2679,6 +2679,7 @@ def parse_song_fix_flag(flag, content, total_tracks=5):
             "targets": targets,
             "feedback": str(data.get("feedback") or "").strip(),
             "placement": str(data.get("placement") or "").strip().lower(),
+            "reuse_existing": bool(data.get("reuse_existing", False)),
         }
 
     if f == "songs_rejected" or f == "songs_remake_album":
@@ -2718,6 +2719,7 @@ def parse_song_fix_flag(flag, content, total_tracks=5):
             "targets": _parse_target_track_nums(data.get("targets", "all"), total_tracks=total_tracks),
             "feedback": str(data.get("feedback") or "").strip(),
             "placement": str(data.get("placement") or "").strip().lower(),
+            "reuse_existing": bool(data.get("reuse_existing", False)),
         }
 
     return None

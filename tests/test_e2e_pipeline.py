@@ -1043,13 +1043,16 @@ class TestHermeticE2EPipeline(unittest.TestCase):
             try:
                 pipe.FLAGS_DIR = str(flags_dir)
                 pipe._is_pipeline_lock_active = lambda: (True, 88888)
-                rc = pipe.run_fix_songs_cli(None, "all", fix_mode="add_instrument", feedback="dark bowed solo cello", placement="breakdown_drop2")
+                rc = pipe.run_fix_songs_cli(None, "all", fix_mode="add_instrument", feedback="dark bowed solo cello", placement="breakdown_drop2", reuse_existing=True)
                 self.assertEqual(rc, 0)
                 sig = json.loads((flags_dir / "songs_fix").read_text(encoding="utf-8"))
                 self.assertEqual(sig["mode"], "add_instrument")
                 self.assertEqual(sig["targets"], "all")
                 self.assertEqual(sig["feedback"], "dark bowed solo cello")
                 self.assertEqual(sig["placement"], "breakdown_drop2")
+                self.assertTrue(sig["reuse_existing"])
+                parsed_sig = pipe.parse_song_fix_flag("songs_fix", (flags_dir / "songs_fix").read_text(encoding="utf-8"), total_tracks=5)
+                self.assertTrue(parsed_sig["reuse_existing"])
             finally:
                 pipe.FLAGS_DIR = old_flags
                 pipe._is_pipeline_lock_active = old_chk
