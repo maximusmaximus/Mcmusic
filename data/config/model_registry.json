@@ -159,10 +159,11 @@
     "llm.proposals": {
       "primary": "qwen-3-8-max",
       "fallbacks": [
+        "claude-sonnet-5-5",
+        "grok-4-7",
         "deepseek-v4-pro",
         "z-ai-glm-5-3",
-        "qwen-3-7-plus",
-        "deepseek-v4-flash"
+        "qwen-3-7-plus"
       ],
       "modality": "text",
       "description": "5-proposal cohesive V\u00d8IDRIDE nocturnal concept generator",
@@ -177,11 +178,11 @@
       }
     },
     "llm.showrunner": {
-      "primary": "deepseek-v4-pro",
+      "primary": "claude-sonnet-5-5",
       "fallbacks": [
-        "z-ai-glm-5-3",
-        "claude-sonnet-5-5",
         "grok-4-7",
+        "deepseek-v4-pro",
+        "z-ai-glm-5-3",
         "qwen-3-7-plus"
       ],
       "modality": "text",
@@ -195,10 +196,11 @@
       }
     },
     "llm.creative_director": {
-      "primary": "z-ai-glm-5-3",
+      "primary": "claude-sonnet-5-5",
       "fallbacks": [
         "deepseek-v4-pro",
-        "claude-sonnet-5-5",
+        "grok-4-7",
+        "z-ai-glm-5-3",
         "qwen-3-8-max",
         "deepseek-v4-flash"
       ],

@@ -95,7 +95,7 @@ DEFAULT_REGISTRY: Dict[str, Any] = {
         },
         "llm.proposals": {
             "primary": "qwen-3-8-max",
-            "fallbacks": ["deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-7-plus", "deepseek-v4-flash"],
+            "fallbacks": ["claude-sonnet-5-5", "grok-4-7", "deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-7-plus"],
             "modality": "text",
             "params": {
                 "temperature": 0.85,
@@ -108,14 +108,14 @@ DEFAULT_REGISTRY: Dict[str, Any] = {
             },
         },
         "llm.showrunner": {
-            "primary": "deepseek-v4-pro",
-            "fallbacks": ["z-ai-glm-5-3", "claude-sonnet-5-5", "grok-4-7", "qwen-3-7-plus"],
+            "primary": "claude-sonnet-5-5",
+            "fallbacks": ["grok-4-7", "deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-7-plus"],
             "modality": "text",
             "params": {"temperature": 0.55, "max_tokens": 7200, "venice_parameters": {"strip_thinking_response": True}},
         },
         "llm.creative_director": {
-            "primary": "z-ai-glm-5-3",
-            "fallbacks": ["deepseek-v4-pro", "claude-sonnet-5-5", "qwen-3-8-max", "deepseek-v4-flash"],
+            "primary": "claude-sonnet-5-5",
+            "fallbacks": ["deepseek-v4-pro", "grok-4-7", "z-ai-glm-5-3", "qwen-3-8-max", "deepseek-v4-flash"],
             "modality": "text",
             "params": {"temperature": 0.55, "max_tokens": 4200, "venice_parameters": {"strip_thinking_response": True}},
         },

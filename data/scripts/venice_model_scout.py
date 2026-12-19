@@ -176,11 +176,35 @@ def benchmark_text_model(api_key: str, model_id: str, live_info: Dict[str, Any])
             res = json.loads(resp.read().decode("utf-8"))
         latency = round(time.time() - t0, 2)
         msg = res.get("choices", [{}])[0].get("message", {}) or {}
-        raw = (msg.get("content") or "").strip()
+        raw = (msg.get("content") or msg.get("reasoning_content") or "").strip()
+        if "<think>" in raw:
+            raw = raw.split("</think>")[-1].strip()
         if "```" in raw:
             m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", raw, re.DOTALL)
-            raw = m.group(1) if m else raw
-        parsed = json.loads(raw)
+            raw = m.group(1) if m else re.sub(r"```(?:json)?|```", "", raw).strip()
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError:
+            parsed = None
+            depth = 0
+            start_p = None
+            for pos, ch in enumerate(raw):
+                if ch == "{":
+                    if depth == 0:
+                        start_p = pos
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0 and start_p is not None:
+                        try:
+                            cand = json.loads(raw[start_p:pos + 1])
+                            if isinstance(cand, dict) and "tracks" in cand:
+                                parsed = cand
+                        except Exception:
+                            pass
+                        start_p = None
+            if parsed is None:
+                raise json.JSONDecodeError("Expecting value", raw[:40], 0)
         tracks = parsed.get("tracks", [])
         score = 0
         if isinstance(tracks, list) and len(tracks) >= 2:

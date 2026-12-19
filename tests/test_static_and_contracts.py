@@ -785,8 +785,8 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertTrue(ok, f"Registry schema errors: {errs}")
         self.assertIn("llm.research", reg["roles"])
         self.assertEqual(reg["roles"]["llm.research"]["primary"], "claude-sonnet-5-5")
-        self.assertEqual(reg["roles"]["llm.showrunner"]["primary"], "deepseek-v4-pro")
-        self.assertEqual(reg["roles"]["llm.creative_director"]["primary"], "z-ai-glm-5-3")
+        self.assertEqual(reg["roles"]["llm.showrunner"]["primary"], "claude-sonnet-5-5")
+        self.assertEqual(reg["roles"]["llm.creative_director"]["primary"], "claude-sonnet-5-5")
         self.assertEqual(reg["roles"]["llm.proposals"]["primary"], "qwen-3-8-max")
 
         # 2. master-producer.py: dead zai-org-glm-5-1 removed; augment_existing_session unpacks dict and supports reuse_existing
