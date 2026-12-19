@@ -5306,12 +5306,18 @@ def assemble_release(proposal, tracklist, album_slug):
 
     # 5c. Automatic Cloudflare R2 + GitHub artists/ catalog sync (uses boto3 S3 / CF API / Wrangler + GH_TOKEN)
     r2_sync_script = os.path.join(os.path.dirname(__file__), "sync_catalog_r2.py")
-    if os.path.isfile(r2_sync_script):
+    if (
+        os.path.isfile(r2_sync_script)
+        and "unittest" not in sys.modules
+        and not os.environ.get("PYTEST_CURRENT_TEST")
+        and not os.environ.get("HERMES_DISABLE_R2_SYNC")
+        and (os.path.isdir("/opt/data/music/releases") or os.path.isdir(r"D:\music\releases"))
+    ):
         try:
             r2_proc = subprocess.run(
                 [
                     sys.executable, r2_sync_script,
-                    "--auto", "--album", album_slug,
+                    "--auto", "--no-generate", "--album", album_slug,
                     "--commit-message", f"Catalog sync: {album_slug} (release-ready on R2)",
                 ],
                 capture_output=True, text=True, timeout=300,

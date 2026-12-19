@@ -696,7 +696,7 @@ def discover_catalog(music_root: Path, cfg: Dict[str, Any]) -> Dict[str, Any]:
     single_covers_by_tok: Dict[str, Path] = {}
     art_singles_dir = artwork_dir / "singles"
     if art_singles_dir.is_dir():
-        for fp in sorted(art_singles_dir.iterdir()):
+        for fp in sorted(art_singles_dir.iterdir(), key=lambda p: p.name.lower()):
             if not fp.is_file() or fp.suffix.lower() not in IMAGE_EXTS:
                 continue
             low = fp.name.lower()
@@ -1542,6 +1542,14 @@ def main():
     do_upload = bool(args.upload or args.auto)
     do_push = bool(args.push_github or args.auto)
     do_local_gen = (not args.no_generate) and (not args.auto or (REPO_ROOT / ".git").exists())
+
+    # Fail-closed guard: NEVER wipe repo artists/ or push empty catalog if music_root is missing/unmounted
+    if (not music_root.is_dir()) or catalog["total_files"] == 0:
+        msg = f"[catalog] Guard abort: music_root '{music_root}' missing or contains 0 catalog files — refusing to overwrite artists/ or push."
+        print(msg, file=sys.stderr)
+        if args.auto:
+            return
+        sys.exit(1)
 
     r2_res = None
     if do_upload:

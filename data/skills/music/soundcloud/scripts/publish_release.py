@@ -789,12 +789,17 @@ def publish(release_name, manifest, tracks_meta, flacs, force=False):
     r2_sync = Path("/opt/data/scripts/sync_catalog_r2.py")
     if not r2_sync.is_file():
         r2_sync = Path(__file__).resolve().parents[4] / "scripts" / "sync_catalog_r2.py"
-    if r2_sync.is_file():
+    if (
+        r2_sync.is_file()
+        and "unittest" not in sys.modules
+        and not os.environ.get("PYTEST_CURRENT_TEST")
+        and not os.environ.get("HERMES_DISABLE_R2_SYNC")
+    ):
         try:
             subprocess.run(
                 [
                     sys.executable, str(r2_sync),
-                    "--auto", "--album", release_name,
+                    "--auto", "--no-generate", "--album", release_name,
                     "--commit-message", f"Catalog sync: {release_name} published on SoundCloud",
                 ],
                 capture_output=True, text=True, timeout=240,
@@ -929,12 +934,17 @@ def repair_track(release_name, manifest, tracks_meta, flacs, track_idx):
     r2_sync = Path("/opt/data/scripts/sync_catalog_r2.py")
     if not r2_sync.is_file():
         r2_sync = Path(__file__).resolve().parents[4] / "scripts" / "sync_catalog_r2.py"
-    if r2_sync.is_file():
+    if (
+        r2_sync.is_file()
+        and "unittest" not in sys.modules
+        and not os.environ.get("PYTEST_CURRENT_TEST")
+        and not os.environ.get("HERMES_DISABLE_R2_SYNC")
+    ):
         try:
             subprocess.run(
                 [
                     sys.executable, str(r2_sync),
-                    "--auto", "--album", release_name,
+                    "--auto", "--no-generate", "--album", release_name,
                     "--commit-message", f"Catalog sync: {release_name} published on SoundCloud",
                 ],
                 capture_output=True, text=True, timeout=240,
