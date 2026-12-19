@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T02:41:27Z",
+  "generated_at": "2026-12-19T02:43:09Z",
   "r2_bucket": "hermes-music-catalog",
   "r2_public_base_url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev",
   "artist": {
@@ -2967,9 +2967,9 @@
       "artist": "VØIDRIDE",
       "artist_slug": "voidride",
       "genre": "clinical witch house trap / heavy california 808 bass",
-      "status": "release-ready",
+      "status": "published",
       "date": "2026-12-19",
-      "soundcloud_playlist_url": "",
+      "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/neon-voltage",
       "track_count": 5,
       "album_cover": {
         "filename": "album_cover.jpg",
@@ -2982,7 +2982,7 @@
         {
           "track_number": 1,
           "title": "ARC FLASH",
-          "soundcloud_url": "",
+          "soundcloud_url": "https://soundcloud.com/ridethevoid/arc-flash",
           "flac": {
             "filename": "01_ARC_FLASH_MASTER.flac",
             "r2_key": "artists/voidride/albums/neon-voltage/audio/01_ARC_FLASH_MASTER.flac",
@@ -3002,7 +3002,7 @@
         {
           "track_number": 2,
           "title": "CIRCUIT BREAK",
-          "soundcloud_url": "",
+          "soundcloud_url": "https://soundcloud.com/ridethevoid/circuit-break",
           "flac": {
             "filename": "02_CIRCUIT_BREAK_MASTER.flac",
             "r2_key": "artists/voidride/albums/neon-voltage/audio/02_CIRCUIT_BREAK_MASTER.flac",
@@ -3022,7 +3022,7 @@
         {
           "track_number": 3,
           "title": "SURGE PROTOCOL",
-          "soundcloud_url": "",
+          "soundcloud_url": "https://soundcloud.com/ridethevoid/surge-protocol",
           "flac": {
             "filename": "03_SURGE_PROTOCOL_MASTER.flac",
             "r2_key": "artists/voidride/albums/neon-voltage/audio/03_SURGE_PROTOCOL_MASTER.flac",
@@ -3042,7 +3042,7 @@
         {
           "track_number": 4,
           "title": "GRID LOCK",
-          "soundcloud_url": "",
+          "soundcloud_url": "https://soundcloud.com/ridethevoid/grid-lock",
           "flac": {
             "filename": "04_GRID_LOCK_MASTER.flac",
             "r2_key": "artists/voidride/albums/neon-voltage/audio/04_GRID_LOCK_MASTER.flac",
@@ -3062,7 +3062,7 @@
         {
           "track_number": 5,
           "title": "SHORT CIRCUIT",
-          "soundcloud_url": "",
+          "soundcloud_url": "https://soundcloud.com/ridethevoid/short-circuit",
           "flac": {
             "filename": "05_SHORT_CIRCUIT_MASTER.flac",
             "r2_key": "artists/voidride/albums/neon-voltage/audio/05_SHORT_CIRCUIT_MASTER.flac",
@@ -3085,8 +3085,8 @@
         "filename": "release.json",
         "r2_key": "artists/voidride/albums/neon-voltage/release.json",
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/neon-voltage/release.json",
-        "size": 430,
-        "size_human": "430 B"
+        "size": 1854,
+        "size_human": "1.8 KB"
       }
     },
     {
