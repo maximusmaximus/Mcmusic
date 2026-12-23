@@ -757,14 +757,15 @@ def plan_album_showrunner(
         "('earworm', 'singable hook', 'club weapon', 'festival drop', 'octave-lifted', 'moment of silence'), "
         "NEVER ask for mid-track silence drops or bass dropouts, and NEVER use organic/woodland foley.\n"
         "   - DISTINCT DYNAMIC SPACE & NATURAL OUTRO FADE-OUT (MANDATORY ON ALL 5 TRACKS): Articulate clear dynamic separation between the centered 808 sub, crisp dragged half-time ritual snares/kicks, foreground witch-house analog lead motif, and wide background synth/atmosphere beds, AND conclude every track with a natural gradual nocturnal fade-out where percussion recedes and gliding sub-bass and dark synth reverb tails decay smoothly into silence (NEVER end abruptly).\n"
-        "4. MULTI-STEM DARK DEPTH: For every track, write:\n"
-        "   - `texture_prompt` (<420 chars, for `stable-audio-25`): dark witch-house detuned analog Hoover & tape-warped minor synth pad haze in the exact locked key and BPM (supporting role, no vocals, no choir, no drums).\n"
+        "4. MULTI-STEM DARK DEPTH (STATIC HARMONIC LOCK — ZERO CLASHING CHORDS): For every track, write:\n"
+        "   - `texture_prompt` (<420 chars, for `stable-audio-25`): static root-key and fifth sustained dark witch-house detuned analog synth pad drone in the exact locked key and BPM (NO chord changes, NO independent melody, NO arpeggios, no vocals, no drums).\n"
         "   - `atmosphere_prompt` (<420 chars, for `stable-audio-25`): deep cavernous cyber-noir sub drone & nocturnal mist/rain reflection bed in the exact locked key and BPM (no drums, no melody, no vocals).\n"
         "   - `foley_prompt` (<380 chars, for `elevenlabs-sound-effects-v2`): subtle, warm, low-pass filtered cyber-noir environmental air from the cover visual, drenched in dark velvet reverb (smooth, non-jarring, no sharp clicks).\n"
-        "5. ADAPTIVE EXTRA INSTRUMENTS & WORLD-MATCHED CUSTOM SAMPLES (COHESIVE & FIT-AS-NEEDED):\n"
-        "   - In `album_sonic_palette`, define `extra_instrument_family` (1–2 cohesive world-matched solo instruments shared across the EP — e.g. dark bowed cello, cold glass marimba, muted low brass horn, Gothic pipe organ, distorted industrial guitar harmonic, haunted harpsichord, or acid 303 counter-arp — NEVER vocals/choirs) and `custom_sample_family` (1–2 bespoke mechanical/acoustic/ritual sample textures matching the cover world).\n"
-        "   - For EACH track, selectively include `extra_instrument_prompt` (<420 chars, for `stable-audio-25`, strictly SOLO instrument in the exact locked key & BPM, no drums, no bass, no vocals) + `extra_instrument_placement` (`breakdown_drop2` | `verse_outro` | `build_drop2` | `call_response`) ONLY on tracks where an extra melodic/harmonic voice deepens cohesion & contrast (leave empty string `\"\"` on stripped-back tracks where it isn't needed!).\n"
-        "   - Similarly, selectively include `custom_sample_prompt` (<360 chars, for `elevenlabs-sound-effects-v2`, crisp world-matched one-shot/percussive/mechanical sample hit with natural decay, no speech/vocals) + `custom_sample_placement` (`turnarounds` | `breakdown_accent` | `drop_punctuate` | `intro_outro`) when it enhances that track's sonic world (or `\"\"` if unnecessary).\n"
+        "5. COMPOSITIONAL INSTRUMENT DISCIPLINE — ZERO RANDOM INSTRUMENTS (CRITICAL):\n"
+        "   - In `album_sonic_palette`, define `locked_core_ensemble` (max 3 cohesive core voices composed TOGETHER inside `main_prompt`: 1. 808/Reese + drums, 2. primary witch-house analog synth family, 3. ONE signature world instrument) and `shared_chord_motif` (an explicit recurring 4-bar minor harmonic cadence such as `i -> bVI -> bVII` or `i -> iv -> bVI` uniting the whole album).\n"
+        "   - COMPOSE HERO INSTRUMENTS INSIDE `main_prompt` (`elevenlabs-music`): Every melodic instrument MUST play together inside `main_prompt` with structured call-and-response and disciplined 2–3 voice instrumentation — NEVER pile 6 unrelated instruments into one track or stack unconditioned competing melodies.\n"
+        "   - SPARSE HARMONIC OVERLAYS ONLY (`<= 2` of 5 tracks max!): Because `stable-audio-25` does not listen to `main.wav`, include `extra_instrument_prompt` on AT MOST 2 tracks (typically Track 3 centerpiece and/or Track 5 closer; leave `\"\"` on the other 3+ tracks!) and restrict it strictly to a **slow sustained single-note / root-fifth harmonic swell or drone** in the exact locked key & BPM (NEVER arpeggios, NEVER rapid sequences, NEVER independent chord progressions, no drums/bass/vocals), placed in `breakdown_drop2` or `verse_outro` where Drop 1 is muted.\n"
+        "   - Similarly, include `custom_sample_prompt` (<360 chars, for `elevenlabs-sound-effects-v2`) on AT MOST 2 tracks (`turnarounds` | `breakdown_accent` | `intro_outro`) for sparse structural punctuation (leave `\"\"` on the remaining tracks).\n"
         + (
             "6. HIGHEST-PRIORITY USER REVISION DIRECTIVE (MANDATORY ON ALL 5 TRACKS): The user explicitly rejected the prior take and provided `[USER REVISION]` instructions in the album theme above. "
             "Bake EVERY point of that `[USER REVISION]` directly into every track's `main_prompt` and `direction`! "
@@ -776,10 +777,12 @@ def plan_album_showrunner(
         "{\n"
         '  "album_sonic_palette": {\n'
         '    "signature_808_glide": "Shared West Coast 808 sub-bass & coiling Reese character across all chapters",\n'
+        '    "locked_core_ensemble": "Max 3 cohesive core voices composed together inside main_prompt (808/Reese + primary synth + 1 world instrument)",\n'
+        '    "shared_chord_motif": "Recurring 4-bar dark minor harmonic progression uniting all 5 tracks (e.g. i -> bVI -> bVII)",\n'
         '    "recurring_lead_motifs": "Shared detuned analog Hoover/supersaw & tape-warped minor synth family binding the EP",\n'
-        '    "witch_house_pad_and_space": "Shared dark analog synth pad & cavernous gated plate reverb space",\n'
-        '    "extra_instrument_family": "1-2 cohesive world-matched solo extra instruments shared across the EP (NO vocals)",\n'
-        '    "custom_sample_family": "1-2 world-matched bespoke acoustic/mechanical/ritual sample motifs"\n'
+        '    "witch_house_pad_and_space": "Shared static root-fifth dark analog synth drone & cavernous gated plate reverb space",\n'
+        '    "extra_instrument_family": "1-2 cohesive sustained root-fifth solo voices (NO busy arps/sequences, NO vocals)",\n'
+        '    "custom_sample_family": "1-2 sparse world-matched structural turnaround sample motifs"\n'
         "  },\n"
         '  "tracks": [\n'
         "    {\n"
@@ -1027,10 +1030,15 @@ def plan_album_showrunner(
                     "stems": stems_dict,
                 }
 
-            # Enforce strict album-wide <= 1 vocal-texture cap & scrub vocal/choir words across pure-instrumental tracks
+            # Enforce strict album-wide <= 1 vocal-texture cap AND anti-randomness instrument cohesion (<=2 extra_instrument & <=2 custom_sample, sustained root-fifth overlays only)
             if _cr is not None:
                 ordered_plans = [plans_by_num[k] for k in sorted(plans_by_num.keys())]
                 enforced_plans = _cr.enforce_album_vocal_cap(ordered_plans, max_vocal_tracks=cap_vocals, preferred_index=2)
+                enforced_plans = _cr.enforce_album_instrument_cohesion(
+                    enforced_plans,
+                    max_extra_instrument_tracks=3,
+                    max_custom_sample_tracks=3,
+                )
                 for idx_p, k_num in enumerate(sorted(plans_by_num.keys())):
                     ep = enforced_plans[idx_p]
                     if "main" in ep.get("stems", {}):

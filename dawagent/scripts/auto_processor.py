@@ -149,12 +149,14 @@ def build_stem_daw_chain(stem_name, bpm=134, use_lv2=False, mix_tweaks=None):
         if use_lv2:
             return ",".join([
                 "highpass=f=210",
-                _lv2_filter("calf_saturator", {"drive": 1.55, "blend": 0.0, "mix": 0.26}),
-                _lv2_filter("calf_exciter", {"amount": 0.45, "drive": 4.5, "freq": 3800, "ceil_active": 1, "ceil": 11500}),
-                _lv2_filter("calf_vintage_delay", {"bpm": f"{bpm_val:.1f}", "subdiv": 4, "time_l": 3, "time_r": 5, "feedback": 0.28, "amount": 0.18, "dry": 1.0, "medium": 1}),
-                _lv2_filter("calf_reverb", {"decay_time": 2.2, "room_size": 2, "amount": 0.18, "dry": 0.96, "bass_cut": 280, "treble_cut": 5600}),
+                "lowpass=f=6800",
+                "stereotools=mlev=0.82:slev=1.18",
+                _lv2_filter("calf_saturator", {"drive": 1.45, "blend": 0.0, "mix": 0.22}),
+                _lv2_filter("calf_exciter", {"amount": 0.36, "drive": 3.8, "freq": 3800, "ceil_active": 1, "ceil": 10500}),
+                _lv2_filter("calf_vintage_delay", {"bpm": f"{bpm_val:.1f}", "subdiv": 4, "time_l": 3, "time_r": 5, "feedback": 0.24, "amount": 0.16, "dry": 1.0, "medium": 1}),
+                _lv2_filter("calf_reverb", {"decay_time": 2.4, "room_size": 2, "amount": 0.22, "dry": 0.92, "bass_cut": 280, "treble_cut": 5200}),
             ])
-        return "highpass=f=210,equalizer=f=2800:t=q:w=1.2:g=1.4,aecho=0.8:0.84:280|420:0.18|0.12"
+        return "highpass=f=210,lowpass=f=6800,stereotools=mlev=0.82:slev=1.18,equalizer=f=2800:t=q:w=1.2:g=1.2,aecho=0.8:0.84:280|420:0.16|0.10"
 
     if "custom_sample" in sname:
         if use_lv2:

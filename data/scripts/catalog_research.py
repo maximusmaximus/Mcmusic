@@ -289,7 +289,7 @@ _WORLD_INSTRUMENT_PALETTES: Tuple[Tuple[Tuple[str, ...], Dict[str, Any]], ...] =
         ("pier", "harbor", "marina", "ocean", "pacific", "sea", "tide", "coast", "salt", "abyss", "trench", "ship", "hull", "dock", "fog"),
         {
             "world_archetype": "maritime_abyssal_nocturne",
-            "extra_instruments": ["dark bowed solo cello", "pitched-down muted low brass foghorn swell", "cold underwater FM glass bell"],
+            "extra_instruments": ["slow sustained dark bowed solo cello root lament", "pitched-down muted low brass foghorn pedal swell", "sparse sustained underwater FM glass bell harmonic"],
             "custom_samples": ["wet rusted iron mooring chain strike", "distant sonar hull ping reverberation", "muffled timber pier creak & surf mist"],
             "default_placement": "breakdown_drop2",
             "daw_focus": "Calf Saturator warmth + BPM-locked Calf VintageDelay tape dub + dark Calf Hall Reverb",
@@ -299,7 +299,7 @@ _WORLD_INSTRUMENT_PALETTES: Tuple[Tuple[Tuple[str, ...], Dict[str, Any]], ...] =
         ("glass", "quarry", "crystal", "ice", "frost", "mirror", "prism", "lens", "optic", "glacier", "quartz", "vitreous"),
         {
             "world_archetype": "crystalline_obsidian_chamber",
-            "extra_instruments": ["cold resonant glass marimba harmonics", "bowed steel cello overtone", "haunted minor-key celesta & FM ice pluck"],
+            "extra_instruments": ["slow sustained bowed steel cello harmonic drone", "sparse resonant glass harmonic long-tone swell", "sustained cold celesta root-fifth halo"],
             "custom_samples": ["resonant struck crystal chime one-shot", "fracturing obsidian glass harmonic shimmer", "metallic quarry stone echo strike"],
             "default_placement": "breakdown_drop2",
             "daw_focus": "Calf Exciter crystalline air + stereo Calf MultiChorus + BPM-locked VintageDelay",
@@ -309,9 +309,9 @@ _WORLD_INSTRUMENT_PALETTES: Tuple[Tuple[Tuple[str, ...], Dict[str, Any]], ...] =
         ("basalt", "industrial", "reactor", "dam", "turbine", "refinery", "smelter", "vault", "bunker", "steel", "iron", "forge", "foundry", "concrete", "sluice"),
         {
             "world_archetype": "brutalist_industrial_ritual",
-            "extra_instruments": ["distorted bowed metal & industrial guitar harmonic lead", "dark Gothic pipe organ minor chord drone", "detuned brass horn stab"],
+            "extra_instruments": ["sustained dark Gothic pipe organ root-fifth pedal drone", "slow bowed metallic cello harmonic swell", "sustained low muted brass horn pedal"],
             "custom_samples": ["heavy damped anvil & iron pipe hit", "low-passed hydraulic valve hiss & steel clank", "cavernous turbine sub-impact thump"],
-            "default_placement": "build_drop2",
+            "default_placement": "breakdown_drop2",
             "daw_focus": "Calf Saturator console drive + Calf Exciter mid-bite + gated Calf Reverb hall",
         },
     ),
@@ -319,9 +319,9 @@ _WORLD_INSTRUMENT_PALETTES: Tuple[Tuple[Tuple[str, ...], Dict[str, Any]], ...] =
         ("fiber", "voltage", "static", "signal", "circuit", "grid", "plasma", "neon", "cyber", "server", "laser", "ridge", "highway", "radar", "tower"),
         {
             "world_archetype": "cyber_nocturne_voltage",
-            "extra_instruments": ["acid 303 dark resonant counter-arpeggio", "tape-warped analog polysynth lead", "detuned FM metallic bell sequence"],
+            "extra_instruments": ["sustained dark resonant analog synth root pedal swell", "slow tape-warped analog polysynth long-tone drone", "sparse single-note cold metallic bell resonance"],
             "custom_samples": ["high-voltage transformer hum & crisp relay click", "analog tape-stop cassette mech snap", "filtered radio static sweep accent"],
-            "default_placement": "call_response",
+            "default_placement": "breakdown_drop2",
             "daw_focus": "Calf Exciter transient sheen + BPM-locked VintageDelay ping-pong + Calf StereoTools width",
         },
     ),
@@ -329,7 +329,7 @@ _WORLD_INSTRUMENT_PALETTES: Tuple[Tuple[Tuple[str, ...], Dict[str, Any]], ...] =
         ("desert", "canyon", "mirage", "dune", "alkali", "ash", "volcanic", "crypt", "catacomb", "occult", "eclipse", "shadow", "moon", "witch"),
         {
             "world_archetype": "occult_desert_catacomb",
-            "extra_instruments": ["dark bowed solo viola lament", "haunted detuned harpsichord minor arpeggio", "ominous low church organ reed"],
+            "extra_instruments": ["slow sustained dark bowed solo viola root drone", "sparse low Gothic church organ pedal tone", "sustained bowed bronze resonant harmonic"],
             "custom_samples": ["distant ritual iron bell toll", "dry wind-swept metallic wind-chime resonance", "muffled ceremonial frame-drum strike"],
             "default_placement": "verse_outro",
             "daw_focus": "Calf Saturator dark tape warmth + Calf MultiChorus + cavernous Calf Hall Reverb",
@@ -339,11 +339,140 @@ _WORLD_INSTRUMENT_PALETTES: Tuple[Tuple[Tuple[str, ...], Dict[str, Any]], ...] =
 
 _DEFAULT_WORLD_PALETTE: Dict[str, Any] = {
     "world_archetype": "midnight_witchhouse_bass",
-    "extra_instruments": ["dark bowed solo cello", "detuned analog brass horn motif", "cold haunted FM bell pluck"],
+    "extra_instruments": ["slow sustained dark bowed solo cello root swell", "sustained detuned low analog brass pedal", "sparse single-note cold haunted FM bell resonance"],
     "custom_samples": ["damped metallic ritual percussion strike", "analog tape-reel stop & dark mechanical click", "cavernous sub-resonance iron chime"],
     "default_placement": "breakdown_drop2",
     "daw_focus": "Calf Saturator warmth + Calf Exciter presence + BPM-locked Calf VintageDelay + Calf Hall Reverb",
 }
+
+_BUSY_UNCONDITIONED_PATTERNS: Tuple[Tuple[str, str], ...] = (
+    (r"\bcounter[-\s]*arpeggios?\b", "sustained harmonic root-fifth pedal swell"),
+    (r"\barpeggiat(?:ed|ing)\b", "sustained long-tone"),
+    (r"\barpeggios?\b", "sustained root-fifth swell"),
+    (r"\bbell\s+sequences?\b", "sparse single-note bell resonance"),
+    (r"\bmelodic\s+sequences?\b", "sustained harmonic long-tone"),
+    (r"\bsequences?\b", "sustained long-tone"),
+    (r"\brapid\s+(?:solo|melody|riff|notes?)\b", "slow sustained single-note swell"),
+    (r"\bchord\s+progressions?\b", "static root-fifth pedal drone"),
+    (r"\bacid\s+303\s+[^,.;]*", "sustained dark resonant analog synth root pedal swell"),
+)
+
+
+def sanitize_non_random_layer_prompt(
+    prompt: str,
+    role: str = "extra_instrument",
+    key: str = "",
+    bpm: Optional[int] = None,
+) -> str:
+    """Constrain unconditioned `stable-audio-25` stems (`extra_instrument` / `texture`) to
+    sustained root-and-fifth harmonic pedal tones / slow long-tone swells so they lock cleanly
+    into `01_main.wav`'s composed chords instead of injecting random clashing melodies or arps.
+    """
+    txt = str(prompt or "").strip()
+    if not txt:
+        return ""
+    for pat, repl in _BUSY_UNCONDITIONED_PATTERNS:
+        txt = re.sub(pat, repl, txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\s{2,}", " ", txt).strip(" ,;")
+
+    r_low = str(role or "extra_instrument").strip().lower()
+    if r_low == "texture":
+        if "no chord changes" not in txt.lower():
+            txt = (
+                f"{txt.rstrip('. ')}. Static root-key and fifth sustained dark pad drone only, "
+                f"no chord changes, no independent melody, no rapid notes, no drums."
+            )
+    elif r_low == "extra_instrument":
+        if "root-fifth" not in txt.lower() and "long-tone" not in txt.lower():
+            txt = (
+                f"{txt.rstrip('. ')}. Slow sustained root-fifth long-tone harmonic swells only, "
+                f"static harmony, no rapid notes, no competing chord changes, no drums, no bass, no vocals."
+            )
+    if key and key.lower() not in txt.lower():
+        txt = f"{txt.rstrip('. ')} ({key})."
+    if bpm and f"{bpm}" not in txt:
+        txt = f"{txt.rstrip('. ')} at {bpm} BPM."
+    return txt[:445]
+
+
+def enforce_album_instrument_cohesion(
+    tracks: List[Dict[str, Any]],
+    max_extra_instrument_tracks: int = 3,
+    max_custom_sample_tracks: int = 3,
+) -> List[Dict[str, Any]]:
+    """Prevent random, overcrowded instrumentation across an album:
+    1. Caps external unconditioned `extra_instrument` stems (`stable-audio-25`) to `<= max_extra_instrument_tracks`
+       (never all 5/5 tracks; prioritizing Centerpiece, Closer, and Track 2 contrast slot) so multiple tracks rely
+       purely on `elevenlabs-music`'s internally-composed unified ensemble.
+    2. Caps `custom_sample` stems so world samples remain intentional & sparse.
+    3. Sanitizes all kept `extra_instrument` & `texture` prompts into sustained root-fifth harmonic
+       pedals (zero competing arpeggios or random chord progressions) and locks `extra_instrument`
+       placement out of Drop 1 (`breakdown_drop2` / `verse_outro`).
+    """
+    if not tracks:
+        return []
+    cap_inst = max(0, int(max_extra_instrument_tracks))
+    cap_samp = max(0, int(max_custom_sample_tracks))
+
+    n = len(tracks)
+    # Priority order favors Centerpiece (idx 2), Closer (idx n-1), and Track 2 (idx 1) for extra harmonic bloom
+    priority_order = []
+    for cand in (2, n - 1, 1, 3, 0):
+        if 0 <= cand < n and cand not in priority_order:
+            priority_order.append(cand)
+    for i in range(n):
+        if i not in priority_order:
+            priority_order.append(i)
+
+    inst_candidates = [
+        i for i in priority_order
+        if isinstance(tracks[i], dict)
+        and isinstance(tracks[i].get("stems"), dict)
+        and "extra_instrument" in tracks[i]["stems"]
+    ]
+    keep_inst_idx = set(inst_candidates[:cap_inst])
+
+    samp_candidates = [
+        i for i in priority_order
+        if isinstance(tracks[i], dict)
+        and isinstance(tracks[i].get("stems"), dict)
+        and "custom_sample" in tracks[i]["stems"]
+    ]
+    keep_samp_idx = set(samp_candidates[:cap_samp])
+
+    out: List[Dict[str, Any]] = []
+    for idx, tr in enumerate(tracks):
+        if not isinstance(tr, dict):
+            out.append(tr)
+            continue
+        updated = dict(tr)
+        stems = dict(updated.get("stems") or {}) if isinstance(updated.get("stems"), dict) else None
+        key_val = str(updated.get("key") or "")
+        bpm_val = updated.get("bpm")
+        if stems is not None:
+            if "texture" in stems and isinstance(stems["texture"], dict) and stems["texture"].get("prompt"):
+                tx = dict(stems["texture"])
+                tx["prompt"] = sanitize_non_random_layer_prompt(tx["prompt"], role="texture", key=key_val, bpm=bpm_val)
+                stems["texture"] = tx
+
+            if "extra_instrument" in stems:
+                if idx not in keep_inst_idx:
+                    stems.pop("extra_instrument", None)
+                elif isinstance(stems["extra_instrument"], dict):
+                    ei = dict(stems["extra_instrument"])
+                    ei["prompt"] = sanitize_non_random_layer_prompt(
+                        ei.get("prompt", ""), role="extra_instrument", key=key_val, bpm=bpm_val
+                    )
+                    if str(ei.get("placement") or "").lower() == "call_response":
+                        ei["placement"] = "breakdown_drop2"
+                    stems["extra_instrument"] = ei
+
+            if "custom_sample" in stems and idx not in keep_samp_idx:
+                stems.pop("custom_sample", None)
+
+            updated["stems"] = stems
+        out.append(updated)
+    return out
 
 
 def recommend_world_instrumentation_and_samples(
@@ -1120,10 +1249,14 @@ def run_main_production_research(
         f"and coiling detuned Reese bass (75–175 Hz) with authentic Witch-House synthesis — detuned analog Hoover & supersaw leads, "
         f"tape-warped dark minor synth strings, cold haunted FM plucks, dragged half-time ritual snares with cavernous gated plate reverb, "
         f"and velvet-smooth filtered dark transitions.\n"
-        f"• Cohesive Extra Instruments & Custom Samples (World: {inst_palette['world_archetype']}): Select ONLY as fit per chapter from this "
-        f"unified album palette — Extra Instruments (`music.extra_instrument` via `stable-audio-25`, solo in {root_key} @ {target_bpm} BPM, no drums/vocals): "
-        f"[{inst_list_str}]; World-Matched Custom Samples (`music.custom_sample` via `elevenlabs-sound-effects-v2`): [{samp_list_str}]. "
-        f"Place extra instruments in contrasting arrangement pockets (`{inst_palette['default_placement']}`, Breakdown/Drop 2/Outro) so Drop 1 stays massive and uncluttered.\n"
+        f"• Compositional Instrument Cohesion — ZERO Random Instruments (World: {inst_palette['world_archetype']}): "
+        f"Lock the entire album to ONE disciplined 3-voice core ensemble composed TOGETHER inside `01_main.wav` (`elevenlabs-music`) "
+        f"over an explicit recurring 4-bar minor harmonic cadence (1: 808/Reese + drums, 2: ONE primary synth lead timbre per chapter, "
+        f"3: ONE cohesive world instrument baked directly into `main_prompt` — NEVER throw 5+ unrelated instruments into one track). "
+        f"Keep `02_texture` (`stable-audio-25`) strictly as a static root-and-fifth sustained dark pad drone (NO competing chord changes). "
+        f"Limit external unconditioned `extra_instrument` (`stable-audio-25`) to AT MOST 2/5 tracks as slow sustained root-fifth long-tone swells "
+        f"[{inst_list_str}] in contrasting Breakdown/Outro pockets (`{inst_palette['default_placement']}`, Drop 1 muted 0.00 — NEVER busy arpeggios or rapid sequences!). "
+        f"Limit world-matched `custom_sample` (`elevenlabs-sound-effects-v2`) to AT MOST 2/5 tracks [{samp_list_str}] on clean structural turnarounds only.\n"
         f"• Studio DAW Enhancement ({inst_palette['daw_focus']}): Discrete stems (`07_extra_instrument`, `08_custom_sample`) are processed inside DAWAGENT with native Calf/x42/LSP LV2 chains.\n"
         f"• HITL Quality Guardrails (from human review & redo history): {redo_guardrails}.\n"
         f"• Strict Vocal Minimization (`max_vocal_tracks={cap}`): {vocal_plan_line}\n"

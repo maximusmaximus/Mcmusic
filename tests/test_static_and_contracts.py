@@ -940,6 +940,174 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertIn("sync_catalog_r2.py", pr_txt)
         self.assertIn('"--auto"', pr_txt)
 
+    def test_15_cover_title_rotation_warp_transparency_and_coherent_instruments(self):
+        """Verify rotating per-album key color, 3-gradient <=10% transparency, <=5% centered warp + edge reach, and non-random instrument cohesion."""
+        import shutil
+        import tempfile
+        from PIL import Image, ImageDraw
+
+        # 1. overlay-title.py: consecutive albums rotate key color, 3 gradients, <=10% transparency, <=5% warp & centered
+        ov_path = REPO_ROOT / "data" / "skills" / "creative" / "cover-title-overlay" / "scripts" / "overlay-title.py"
+        ov_mirror = REPO_ROOT / "skills" / "creative" / "cover-title-overlay" / "scripts" / "overlay-title.py"
+        self.assertEqual(
+            ov_path.read_bytes(),
+            ov_mirror.read_bytes(),
+            "Both repo copies of overlay-title.py must remain byte-identical",
+        )
+        ov_mod = _load_module_from_path("overlay_title_r15", ov_path)
+        self.assertAlmostEqual(ov_mod.MAX_TEXT_TRANSPARENCY, 0.10, places=3)
+        self.assertAlmostEqual(ov_mod.MAX_WARP_RATIO, 0.05, places=3)
+        self.assertAlmostEqual(ov_mod.MAX_EDGE_ALLOW_RATIO, 0.05, places=3)
+        self.assertGreaterEqual(ov_mod.DEFAULT_BASE_OPACITY, 0.90)
+
+        tmp = Path(tempfile.mkdtemp(prefix="test_overlay_r15_"))
+        try:
+            hist_file = tmp / "album_key_history.json"
+            key_hues = []
+            for idx, alb_title in enumerate(["VOID ENGINE", "SIGNAL DUST", "GLASS CORRIDOR"], 1):
+                adir = tmp / f"album_{idx}"
+                adir.mkdir()
+                bg = adir / "album_cover_bg.png"
+                im = Image.new("RGB", (720, 720), (8, 12, 20))
+                dr = ImageDraw.Draw(im)
+                dr.rectangle([40, 120, 680, 320], fill=(0, 225, 240))
+                im.save(bg, "PNG")
+
+                out = adir / "album_cover.png"
+                # Intentionally test over-budget opacity (0.50 -> must clamp to >=0.90) and warp (0.18 -> must clamp to <=0.05)
+                ov_mod.overlay_title(
+                    str(bg),
+                    alb_title,
+                    output_path=str(out),
+                    bottom=True,
+                    auto_color=True,
+                    opacity=0.50 if idx == 2 else None,
+                    warp_ratio=0.18 if idx == 3 else ov_mod.DEFAULT_WARP_RATIO,
+                    stacked=True,
+                    is_album=True,
+                    history_path=str(hist_file),
+                )
+                self.assertTrue(out.exists())
+                pal = json.loads((adir / ".cover_palettes.json").read_text(encoding="utf-8"))
+                entry = pal["album"]
+                self.assertEqual(len(entry["stops_hex"]), 3, "Title must render a 3-stop gradient")
+                self.assertGreaterEqual(len(set(entry["stops_hex"])), 3, "All 3 gradient stops must be visually distinct")
+                self.assertLessEqual(
+                    entry["mean_transparency"],
+                    0.10,
+                    f"Transparency exceeded 10% cap on {alb_title}: {entry['mean_transparency']}",
+                )
+                self.assertLessEqual(entry["warp_ratio"], 0.05, f"Warp exceeded 5% cap on {alb_title}")
+                self.assertLessEqual(
+                    abs(entry["center_offset_px"]),
+                    3.0,
+                    f"Warped text drifted off-center on {alb_title}: {entry['center_offset_px']}px",
+                )
+                self.assertGreaterEqual(entry["width_coverage"], 0.88)
+                self.assertGreaterEqual(entry["edge_left_ratio"], -0.05)
+                self.assertGreaterEqual(entry["edge_right_ratio"], -0.05)
+                key_hues.append(float(pal["_album_family"]["key_hue"]))
+
+            self.assertGreaterEqual(
+                ov_mod._hue_dist(key_hues[0], key_hues[1]),
+                55.0,
+                f"Consecutive albums 1->2 repeated key color: {key_hues}",
+            )
+            self.assertGreaterEqual(
+                ov_mod._hue_dist(key_hues[1], key_hues[2]),
+                55.0,
+                f"Consecutive albums 2->3 repeated key color: {key_hues}",
+            )
+            self.assertGreaterEqual(
+                ov_mod._hue_dist(key_hues[0], key_hues[2]),
+                38.0,
+                f"Albums 1 & 3 bounced back to same key color: {key_hues}",
+            )
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+        # album_pipeline.py must not override opacity below 0.90
+        ap_txt = (SCRIPTS_DIR / "album_pipeline.py").read_text(encoding="utf-8")
+        self.assertNotIn("0.62 if is_album else 0.68", ap_txt)
+        self.assertIn("max(0.90", ap_txt)
+
+        # 2. Anti-randomness instrument cohesion in catalog_research.py
+        cr_mod = _load_module_from_path("catalog_research_r15", SCRIPTS_DIR / "catalog_research.py")
+        pal_volt = cr_mod.recommend_world_instrumentation_and_samples("NEON VOLTAGE", cover_visual="cyber neon circuit grid")
+        self.assertNotEqual(pal_volt["default_placement"], "call_response")
+        for inst_desc in pal_volt["extra_instruments"]:
+            low_i = inst_desc.lower()
+            self.assertNotIn("arpeggio", low_i)
+            self.assertNotIn("sequence", low_i)
+
+        noisy_inst = cr_mod.sanitize_non_random_layer_prompt(
+            "Acid 303 dark resonant counter-arpeggio and rapid solo bell sequence in Dm",
+            role="extra_instrument",
+            key="Dm",
+            bpm=148,
+        )
+        self.assertNotIn("arpeggio", noisy_inst.lower())
+        self.assertNotIn("sequence", noisy_inst.lower())
+        self.assertIn("Dm", noisy_inst)
+
+        five_crowded = [
+            {
+                "track_number": i + 1,
+                "title": f"CH {i + 1}",
+                "key": "Dm",
+                "bpm": 146,
+                "stems": {
+                    "main": {"prompt": "Witch-house bass main"},
+                    "texture": {"prompt": "Minor chord progression pad in Dm"},
+                    "extra_instrument": {"prompt": "Acid 303 counter-arpeggio solo", "placement": "call_response"},
+                    "custom_sample": {"prompt": "Transformer relay snap", "placement": "turnarounds"},
+                },
+            }
+            for i in range(5)
+        ]
+        cohesive = cr_mod.enforce_album_instrument_cohesion(five_crowded, max_extra_instrument_tracks=2, max_custom_sample_tracks=2)
+        kept_inst = [t for t in cohesive if "extra_instrument" in t["stems"]]
+        kept_samp = [t for t in cohesive if "custom_sample" in t["stems"]]
+        self.assertLessEqual(len(kept_inst), 2, "Overcrowded 5/5 extra instruments must be capped")
+        self.assertLessEqual(len(kept_samp), 2, "Overcrowded 5/5 custom samples must be capped")
+        for t in kept_inst:
+            self.assertNotEqual(t["stems"]["extra_instrument"]["placement"], "call_response")
+            self.assertNotIn("arpeggio", t["stems"]["extra_instrument"]["prompt"].lower())
+        for t in cohesive:
+            self.assertIn("no chord changes", t["stems"]["texture"]["prompt"].lower())
+
+        # 3. master-producer.py: Drop 1 uncluttered (0.00), pure-Python harmonic chroma shift & clash ducker
+        mp_path = REPO_ROOT / "data" / "skills" / "master-producer" / "master-producer" / "scripts" / "master-producer.py"
+        mp_mod = _load_module_from_path("master_producer_r15", mp_path)
+        for pl_name, pl_cfg in mp_mod.EXTRA_INSTRUMENT_PLACEMENTS.items():
+            self.assertEqual(pl_cfg["drop"], 0.0, f"Placement '{pl_name}' must mute Drop 1 (0.0) so main stays clean")
+
+        # Synthetic Dm triad chroma (D=2, F=5, A=9) vs stem shifted down by 3 semitones (B=11, D=2, F#=6)
+        dm_chroma = [0.0] * 12
+        dm_chroma[2], dm_chroma[5], dm_chroma[9] = 1.0, 0.85, 0.90
+        shifted_stem = [0.0] * 12
+        shifted_stem[11], shifted_stem[2], shifted_stem[6] = 1.0, 0.85, 0.90
+        opt_st, opt_sc, zero_sc = mp_mod.compute_optimal_chroma_shift(dm_chroma, shifted_stem, main_key="Dm")
+        self.assertEqual(opt_st, 3.0, f"Expected +3st harmonic lock recovery, got {opt_st}st")
+        self.assertGreater(opt_sc, zero_sc + 0.30)
+
+        # Harmonic clash frame ducker: 6 consonant frames followed by 6 tritone/semitone-clashing frames
+        clash_chroma = [0.0] * 12
+        clash_chroma[1], clash_chroma[3], clash_chroma[8] = 1.0, 0.9, 0.85
+        main_frames = [dm_chroma] * 12
+        stem_frames = [dm_chroma] * 6 + [clash_chroma] * 6
+        gains, mean_sim = mp_mod.compute_harmonic_cohesion_gains(main_frames, stem_frames, stem_role="extra_instrument")
+        self.assertEqual(len(gains), 12)
+        self.assertGreaterEqual(gains[1], 0.95, "Consonant frames must pass cleanly")
+        self.assertLessEqual(gains[10], 0.45, f"Clashing frames must be smoothly ducked, got {gains[10]}")
+        self.assertGreater(mean_sim, 0.40)
+
+        # Both copies of auto_processor.py stay byte-identical and carve side pocket for extra_instrument
+        ap1 = REPO_ROOT / "data" / "skills" / "dawagent" / "dawagent" / "scripts" / "auto_processor.py"
+        ap2 = REPO_ROOT / "dawagent" / "scripts" / "auto_processor.py"
+        self.assertEqual(ap1.read_bytes(), ap2.read_bytes(), "Both repo copies of auto_processor.py must match")
+        self.assertIn("stereotools=mlev=0.82:slev=1.18", ap1.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4438,13 +4438,14 @@ def _save_bounded_cover_jpg(src_img_path, jpg_path, max_bytes=8_000_000):
 
 def _run_overlay_title(bg_path, title, out_path, is_album=False, album_anchor=None, opacity=None):
     """
-    Run `overlay-title.py` with album-cohesive neon palette anchoring (`--album` or `--album-anchor`),
-    producing both `out_path` and a `< 8 MB` companion `.jpg`.
+    Run `overlay-title.py` with cross-album rotating key color + album-cohesive 3-stop gradient
+    (`--album` or `--album-anchor`), <= 10% transparency (opacity >= 0.90), <= 5% centered warp,
+    and up to 5% edge allowance, producing both `out_path` and a `< 8 MB` companion `.jpg`.
     """
     if not os.path.exists(bg_path):
         return False
     python_bin, overlay_script = _resolve_overlay_script_and_python()
-    eff_opacity = opacity if opacity is not None else (0.62 if is_album else 0.68)
+    eff_opacity = max(0.90, min(1.0, float(opacity))) if opacity is not None else 0.94
     if overlay_script:
         styled = stylize_title(title)
         cmd = [
@@ -4456,6 +4457,7 @@ def _run_overlay_title(bg_path, title, out_path, is_album=False, album_anchor=No
             "--bottom",
             "--auto-color",
             "--opacity", f"{eff_opacity:.2f}",
+            "--warp", "0.04",
             "--output", out_path,
         ]
         if is_album:

@@ -871,19 +871,19 @@ CRITICAL RULES:
 1. Each stem gets its OWN prompt, tailored to that model's max_prompt length
 2. Main stem prompt ("{_MAIN_MUSIC_MODEL}", 110-185 words continuous dark prose): MUST start with exact subgenre, BPM (122-148), dark minor key (Cm/Dm/Fm/Ebm), and the VØIDRIDE Witch-House Bass anchor:
    "Dark Witch-House Bass Music fused with California bass and heavy West Coast 808 sub-bass — massive continuous sub-bass dominance, gliding West Coast 808 slides with slow predatory pitch portamento..."
-   - Describe continuous centered 808 sub glides, coiling detuned Reese undertows, punchy acoustic-sampled kicks, dragged half-time ritual snares with cavernous gated plate reverb, rolling syncopated hi-hats, detuned analog Hoover & supersaw witch-house leads, tape-warped dark minor synth strings, haunted cold FM bell / sine plucks, and 3D binaural delay throws, with clear dynamic breathing space between the sub-bass, crisp percussion, foreground witch-house synth lead, and wide background pads.
+   - LOCKED 3-VOICE ENSEMBLE & COHESIVE COMPOSITION (ZERO RANDOM INSTRUMENTS): Compose ALL core melodic & rhythmic instruments TOGETHER inside `main` using a disciplined 3-voice ensemble (1: centered 808 sub glides + coiling Reese undertow + punchy kicks/dragged half-time gated ritual snares/rolling hi-hats, 2: ONE primary detuned analog Hoover/supersaw or tape-warped minor synth lead playing a recurring 4-bar minor motif, 3: at most ONE cohesive secondary world instrument answering in call-and-response) — NEVER pile 5+ unrelated instruments into one track.
    - STRICT VOCAL MINIMIZATION: Follow `VOCAL POLICY FOR THIS TRACK` above — never write foreground vocals, choir leads, or vocal chops on instrumental tracks.
    - NATURAL OUTRO FADE-OUT (MANDATORY): End the final 8 bars with a smooth, natural nocturnal fade-out — percussion gradually strips back while the 808 sub sustains a final slow portamento decay and detuned witch-house synth reverb tails dissolve smoothly into silence (NEVER end abruptly mid-bar).
    - STRICTLY FORBIDDEN: NEVER use bracketed timestamps like [0:00-0:14], NEVER ask for mid-track silence drops or bass dropouts, and NEVER use commercial pop/EDM clichés ("earworm", "octave-lifted Climax Drop 2", "moment of silence").
 3. Dark harmonic & atmospheric beds (texture, atmosphere): Set model to "{_DARK_TEXTURE_MODEL}" (<440 chars) in the exact track key and BPM:
-   - texture: dark witch-house detuned analog Hoover & tape-warped minor synth pad haze (supporting layer, no vocals, no choir, no drums)
+   - texture: STATIC root-key and fifth sustained dark witch-house analog pad drone ONLY (NO independent chord progression, NO competing melody, NO arpeggios, no vocals, no choir, no drums)
    - atmosphere: deep cavernous cyber-noir sub drone & nocturnal mist reflection wash (no drums, no melody, no vocals)
 4. Spatial 3D reflection stem (spatial): Set model to "demucs-harmonic-synth" (<360 chars) in the exact track key and BPM.
 5. Curated smooth transition SFX (accent, riser): Set model to "voidride-sfx-vault" with velvet-smooth, warm low-passed descriptions (<260 chars).
 6. Bespoke foley stem: Set model to "{_FOLEY_SFX_MODEL}" (<420 chars) — subtle, warm low-passed cyber-noir ambient texture inspired by the album cover scene and track title (smooth, NO harsh clanks/clicks).
-7. OPTIONAL ADAPTIVE EXTRA INSTRUMENTS & CUSTOM SAMPLES (include ONLY when musically warranted by the song prompt or album world — omit if stripped-back is stronger):
-   - extra_instrument: Set model to "{_EXTRA_INSTRUMENT_MODEL}" (<440 chars) for a solo world-matched counter-melody instrument in the exact track key & BPM (e.g. dark bowed cello, cold glass marimba, muted low brass horn, Gothic pipe organ, distorted industrial guitar harmonic, acid 303 arp — strictly solo instrument, NO drums, NO bass, NO vocals) with `"placement"` set to `"breakdown_drop2"` | `"verse_outro"` | `"build_drop2"` | `"call_response"`.
-   - custom_sample: Set model to "{_CUSTOM_SAMPLE_MODEL}" (<380 chars) for a bespoke world-matched acoustic/mechanical/ritual one-shot sample (NO speech/vocals) with `"placement"` set to `"turnarounds"` | `"breakdown_accent"` | `"drop_punctuate"` | `"intro_outro"`.
+7. OPTIONAL ADAPTIVE EXTRA INSTRUMENTS & CUSTOM SAMPLES (SPARINGLY — omit when `main`'s locked ensemble is stronger!):
+   - extra_instrument: Set model to "{_EXTRA_INSTRUMENT_MODEL}" (<440 chars) ONLY for a SLOW, SUSTAINED root-fifth single-note harmonic swell / drone in the exact track key & BPM (e.g. slow bowed dark cello root lament, sustained Gothic pipe organ pedal, sparse single-note glass bell resonance — strictly NO busy arpeggios, NO rapid sequences, NO competing chord changes, NO drums, NO bass, NO vocals) with `"placement"` set to `"breakdown_drop2"` or `"verse_outro"` (Drop 1 stays 100% muted).
+   - custom_sample: Set model to "{_CUSTOM_SAMPLE_MODEL}" (<380 chars) for a sparse world-matched acoustic/mechanical/ritual one-shot sample (NO speech/vocals) with `"placement"` set to `"turnarounds"` | `"breakdown_accent"` | `"intro_outro"`.
 8. Model assignment rules:
    - main: "{_MAIN_MUSIC_MODEL}" (for all instrumental VØIDRIDE tracks)
    - texture: "{_DARK_TEXTURE_MODEL}"
@@ -1498,20 +1498,21 @@ def compute_natural_fade_out_window(duration, bpm=134):
 ARRANGEMENT = {
     # Each section: (start%, end%, {stem: volume_multiplier})
     # Supporting stems step back (-5 to -7 dB) in Drops so 808/drums/lead cut cleanly, and bloom (+2 dB) in Intro/Breakdown/Outro!
-    "intro":     (0.00, 0.14, {"main": 0.86, "texture": 1.18, "accent": 0.55, "riser": 0.80, "foley": 0.95, "atmosphere": 1.22, "b_section": 0.00, "spatial": 1.20, "ear_candy_bus": 0.95, "extra_instrument": 0.00, "custom_sample": 0.92}),
-    "build":     (0.14, 0.36, {"main": 0.95, "texture": 0.92, "accent": 0.80, "riser": 1.00, "foley": 0.85, "atmosphere": 0.88, "b_section": 0.00, "spatial": 1.00, "ear_candy_bus": 1.05, "extra_instrument": 0.38, "custom_sample": 1.00}),
-    "drop":      (0.36, 0.58, {"main": 1.00, "texture": 0.52, "accent": 0.92, "riser": 0.55, "foley": 0.52, "atmosphere": 0.46, "b_section": 0.00, "spatial": 0.68, "ear_candy_bus": 0.72, "extra_instrument": 0.28, "custom_sample": 0.78}),
-    "breakdown": (0.58, 0.73, {"main": 0.82, "texture": 1.22, "accent": 0.72, "riser": 0.95, "foley": 1.00, "atmosphere": 1.25, "b_section": 1.00, "spatial": 1.28, "ear_candy_bus": 1.08, "extra_instrument": 1.15, "custom_sample": 1.08}),
-    "drop2":     (0.73, 0.90, {"main": 1.03, "texture": 0.58, "accent": 0.95, "riser": 0.82, "foley": 0.56, "atmosphere": 0.50, "b_section": 0.00, "spatial": 0.76, "ear_candy_bus": 0.82, "extra_instrument": 1.05, "custom_sample": 0.90}),
-    "outro":     (0.90, 1.00, {"main": 0.80, "texture": 1.15, "accent": 0.50, "riser": 0.40, "foley": 0.92, "atmosphere": 1.20, "b_section": 0.35, "spatial": 1.22, "ear_candy_bus": 0.85, "extra_instrument": 0.90, "custom_sample": 0.85}),
+    "intro":     (0.00, 0.14, {"main": 0.86, "texture": 1.18, "accent": 0.55, "riser": 0.80, "foley": 0.95, "atmosphere": 1.22, "b_section": 0.00, "spatial": 1.20, "ear_candy_bus": 0.95, "extra_instrument": 0.00, "custom_sample": 0.88}),
+    "build":     (0.14, 0.36, {"main": 0.95, "texture": 0.92, "accent": 0.80, "riser": 1.00, "foley": 0.85, "atmosphere": 0.88, "b_section": 0.00, "spatial": 1.00, "ear_candy_bus": 1.05, "extra_instrument": 0.00, "custom_sample": 0.92}),
+    "drop":      (0.36, 0.58, {"main": 1.00, "texture": 0.52, "accent": 0.92, "riser": 0.55, "foley": 0.52, "atmosphere": 0.46, "b_section": 0.00, "spatial": 0.68, "ear_candy_bus": 0.72, "extra_instrument": 0.00, "custom_sample": 0.40}),
+    "breakdown": (0.58, 0.73, {"main": 0.82, "texture": 1.22, "accent": 0.72, "riser": 0.95, "foley": 1.00, "atmosphere": 1.25, "b_section": 1.00, "spatial": 1.28, "ear_candy_bus": 1.08, "extra_instrument": 1.15, "custom_sample": 1.02}),
+    "drop2":     (0.73, 0.90, {"main": 1.03, "texture": 0.58, "accent": 0.95, "riser": 0.82, "foley": 0.56, "atmosphere": 0.50, "b_section": 0.00, "spatial": 0.76, "ear_candy_bus": 0.82, "extra_instrument": 0.58, "custom_sample": 0.65}),
+    "outro":     (0.90, 1.00, {"main": 0.80, "texture": 1.15, "accent": 0.50, "riser": 0.40, "foley": 0.92, "atmosphere": 1.20, "b_section": 0.35, "spatial": 1.22, "ear_candy_bus": 0.85, "extra_instrument": 0.68, "custom_sample": 0.75}),
 }
 
-# Placement-specific section envelopes so adaptive extra instruments enter in the best parts for cohesive contrast:
+# Placement-specific section envelopes so adaptive extra instruments ONLY bloom in spacious pockets
+# (Drop 1 strictly 0.00 across all placements so 01_main.wav's core composition is NEVER stepped on!):
 EXTRA_INSTRUMENT_PLACEMENTS = {
-    "breakdown_drop2": {"intro": 0.00, "build": 0.38, "drop": 0.28, "breakdown": 1.15, "drop2": 1.05, "outro": 0.90},
-    "verse_outro":     {"intro": 0.65, "build": 1.00, "drop": 0.22, "breakdown": 1.10, "drop2": 0.42, "outro": 1.12},
-    "build_drop2":     {"intro": 0.25, "build": 0.95, "drop": 0.40, "breakdown": 0.75, "drop2": 1.15, "outro": 0.65},
-    "call_response":   {"intro": 0.45, "build": 0.85, "drop": 0.68, "breakdown": 1.05, "drop2": 0.95, "outro": 0.85},
+    "breakdown_drop2": {"intro": 0.00, "build": 0.00, "drop": 0.00, "breakdown": 1.15, "drop2": 0.58, "outro": 0.68},
+    "verse_outro":     {"intro": 0.42, "build": 0.60, "drop": 0.00, "breakdown": 1.05, "drop2": 0.25, "outro": 0.92},
+    "build_drop2":     {"intro": 0.00, "build": 0.68, "drop": 0.00, "breakdown": 0.65, "drop2": 0.70, "outro": 0.55},
+    "call_response":   {"intro": 0.00, "build": 0.42, "drop": 0.00, "breakdown": 1.00, "drop2": 0.55, "outro": 0.65},
 }
 
 
@@ -1854,10 +1855,10 @@ def measure_post_fx_stem_levels(stems):
 #   Tier 4 (-11.0 dB): atmosphere (deep subterranean cavern floor)
 STEM_TIER_OFFSET_DB = {
     "b_section": -6.0,
-    "extra_instrument": -6.5,
     "texture": -7.5,
     "ear_candy_bus": -8.0,
-    "custom_sample": -8.0,
+    "extra_instrument": -8.5,
+    "custom_sample": -9.5,
     "spatial": -9.5,
     "atmosphere": -11.0,
     "accent": -8.5,
@@ -1975,9 +1976,163 @@ def compute_semitone_shift(src_key, dst_key):
     return float(best_diff)
 
 
-def align_stem_to_main(stem_path, stem_role, stem_analysis, main_bpm, main_key, main_duration):
+def compute_optimal_chroma_shift(main_chroma_12, stem_chroma_12, main_key=None):
+    """Pure-Python 12-pitch-class circular chroma optimizer (zero external dependencies).
+    Finds the semitone shift `k in [-6..+6]` that maximizes harmonic cosine consonance between
+    `stem_chroma_12` and `main_chroma_12` (gently anchored by `main_key`'s tonic/fifth/minor-3rd prior).
+    Returns `(best_shift_semitones, best_score, zero_shift_score)`.
+    """
+    m_vec = [max(0.0, float(x)) for x in list(main_chroma_12)[:12]]
+    s_vec = [max(0.0, float(x)) for x in list(stem_chroma_12)[:12]]
+    if len(m_vec) < 12 or len(s_vec) < 12:
+        return 0.0, 0.0, 0.0
+
+    # Lightly reinforce tonic + fifth + minor/major 3rd when main_key is known so noisy spectra stay rooted
+    parsed_root, parsed_minor = parse_musical_key(main_key) if main_key else (None, True)
+    m_norm_raw = math.sqrt(sum(v * v for v in m_vec))
+    s_norm = math.sqrt(sum(v * v for v in s_vec))
+    if m_norm_raw < 1e-8 or s_norm < 1e-8:
+        return 0.0, 0.0, 0.0
+
+    target = [v / m_norm_raw for v in m_vec]
+    if parsed_root is not None:
+        r_pc = int(parsed_root) % 12
+        third_off = 3 if parsed_minor else 4
+        # Add subtle tonic / 5th / 3rd harmonic anchor
+        for off, w_prior in ((0, 0.14), (7, 0.10), (third_off, 0.07)):
+            target[(r_pc + off) % 12] += w_prior
+    t_norm = math.sqrt(sum(v * v for v in target)) or 1.0
+    target = [v / t_norm for v in target]
+    s_unit = [v / s_norm for v in s_vec]
+
+    def _score_shift(k_st):
+        # Shifting stem UP by +k semitones maps stem pitch class `p` -> `(p + k) % 12`
+        return sum(s_unit[(p - k_st) % 12] * target[p] for p in range(12))
+
+    zero_score = _score_shift(0)
+    best_k = 0
+    best_score = zero_score
+    for k in range(-6, 7):
+        sc = _score_shift(k)
+        # Prefer smaller pitch shift on near-ties (avoid unnecessary pitch-shifting artifacts)
+        if sc > best_score + 0.015 or (abs(sc - best_score) <= 0.015 and abs(k) < abs(best_k)):
+            best_score = sc
+            best_k = k
+    return float(best_k), round(best_score, 4), round(zero_score, 4)
+
+
+def compute_harmonic_cohesion_gains(main_frames_12, stem_frames_12, stem_role="extra_instrument"):
+    """Pure-Python frame-wise harmonic clash ducker (zero external dependencies).
+    Compares 12-bin chroma frames between `01_main.wav` and an unconditioned supporting stem
+    (`extra_instrument` or `texture`) and returns smoothed per-frame linear gains in `[floor, 1.0]`:
+      - Consonant frames (cosine similarity >= 0.56) pass cleanly at `1.0`.
+      - Harmonically clashing frames (< 0.56) smoothly duck down to `0.22` (`extra_instrument`)
+        or `0.48` (`texture`) so random off-chord notes never collide with `01_main.wav`.
+      - If overall track mean consonance is very weak (< 0.34), applies an additional protective
+        ceiling (`0.60x`) to keep dissonant stems strictly subtle.
+    Returns `(smoothed_gains_list, mean_similarity)`.
+    """
+    n = min(len(main_frames_12), len(stem_frames_12))
+    if n == 0:
+        return [], 1.0
+
+    r_low = str(stem_role or "extra_instrument").lower()
+    clash_floor = 0.22 if r_low == "extra_instrument" else 0.48
+    cons_thresh = 0.56
+
+    sims = []
+    for idx in range(n):
+        mv = main_frames_12[idx]
+        sv = stem_frames_12[idx]
+        mn = math.sqrt(sum(float(x) * float(x) for x in mv))
+        sn = math.sqrt(sum(float(x) * float(x) for x in sv))
+        if mn < 1e-8 or sn < 1e-8:
+            sims.append(cons_thresh)
+            continue
+        dot = sum(float(mv[p]) * float(sv[p]) for p in range(12))
+        sims.append(max(0.0, min(1.0, dot / (mn * sn))))
+
+    mean_sim = sum(sims) / float(n)
+    # 5-frame (~2.5s) symmetric moving average for silky, click-free gain riding
+    raw_gains = []
+    for s_val in sims:
+        if s_val >= cons_thresh:
+            raw_gains.append(1.0)
+        else:
+            frac = max(0.0, min(1.0, (s_val - 0.16) / max(0.05, cons_thresh - 0.16)))
+            raw_gains.append(clash_floor + (1.0 - clash_floor) * frac)
+
+    smoothed = []
+    half_win = 2
+    for i in range(n):
+        lo = max(0, i - half_win)
+        hi = min(n, i + half_win + 1)
+        g = sum(raw_gains[lo:hi]) / float(hi - lo)
+        if mean_sim < 0.34 and r_low == "extra_instrument":
+            g *= 0.60
+        smoothed.append(round(max(clash_floor * 0.6, min(1.0, g)), 4))
+
+    return smoothed, round(mean_sim, 4)
+
+
+def _extract_wav_chroma_frames(audio_or_path, sr=None, frame_sec=0.5):
+    """Fast NumPy FFT 12-pitch-class chromagram extractor (65..2600 Hz).
+    Accepts either a file path or a numpy array `(channels, frames)` with explicit `sr`.
+    Returns `(frames_12_list, global_chroma_12_list)` or `(None, None)` if unavailable.
+    """
+    try:
+        import numpy as np
+        if isinstance(audio_or_path, str):
+            from pedalboard.io import AudioFile
+            with AudioFile(audio_or_path) as f:
+                sr = f.samplerate
+                arr = f.read(f.frames)
+        else:
+            arr = audio_or_path
+        if arr is None or sr is None or sr <= 0:
+            return None, None
+        mono = np.mean(arr, axis=0).astype(np.float32) if arr.ndim == 2 else arr.astype(np.float32)
+        if mono.size < int(sr * 1.0):
+            return None, None
+
+        # Downsample by integer stride to ~11-12 kHz for crisp <0.25s chroma extraction
+        stride = max(1, int(round(sr / 11025.0)))
+        mono_ds = mono[::stride]
+        sr_ds = float(sr) / float(stride)
+
+        hop = max(256, int(round(frame_sec * sr_ds)))
+        n_fft = 4096
+        window = np.hanning(n_fft).astype(np.float32)
+        freqs = np.fft.rfftfreq(n_fft, d=1.0 / sr_ds)
+        valid_mask = (freqs >= 65.0) & (freqs <= 2600.0)
+        valid_freqs = freqs[valid_mask]
+        midi_bins = np.round(69.0 + 12.0 * np.log2(valid_freqs / 440.0)).astype(np.int32)
+        pc_bins = midi_bins % 12
+
+        frames_out = []
+        global_acc = np.zeros(12, dtype=np.float64)
+        n_frames = max(1, int(math.ceil(mono_ds.size / float(hop))))
+        for fi in range(n_frames):
+            start = fi * hop
+            seg = mono_ds[start:start + n_fft]
+            if seg.size < n_fft:
+                seg = np.pad(seg, (0, n_fft - seg.size), mode="constant")
+            mag = np.abs(np.fft.rfft(seg * window))[valid_mask] ** 2
+            chroma = np.zeros(12, dtype=np.float64)
+            np.add.at(chroma, pc_bins, mag)
+            global_acc += chroma
+            frames_out.append(chroma.tolist())
+
+        return frames_out, global_acc.tolist()
+    except Exception:
+        return None, None
+
+
+def align_stem_to_main(stem_path, stem_role, stem_analysis, main_bpm, main_key, main_duration, main_path=None):
     """Pillar 3: Phase-lock supporting stem BPM and key to main stem using pedalboard.time_stretch,
-    and extend to full main_duration using a bar-aligned equal-power cosine crossfade (eliminating hard 180s loop cuts).
+    verify/refine pitch alignment via 12-pitch-class Harmonic Chroma Compatibility against `main_path`,
+    extend to full `main_duration` via bar-aligned equal-power cosine crossfade, and apply smooth
+    frame-wise harmonic anti-clash gating so unconditioned stems never sound random against `01_main.wav`.
     """
     if stem_role not in ("texture", "atmosphere", "spatial", "b_section", "extra_instrument"):
         return stem_path
@@ -2011,9 +2166,23 @@ def align_stem_to_main(stem_path, stem_role, stem_analysis, main_bpm, main_key, 
             if 0.82 <= raw_ratio <= 1.22 and abs(raw_ratio - 1.0) > 0.012:
                 stretch_factor = raw_ratio
 
-        # 2. Calculate harmonic key semitone shift
+        # 2. Calculate harmonic key semitone shift — refined by direct chromagram lock against 01_main.wav!
         stem_key = (stem_analysis or {}).get("key")
         pitch_shift = compute_semitone_shift(stem_key, main_key) if (stem_key and main_key) else 0.0
+        main_chroma_frames = None
+        if main_path and os.path.isfile(main_path) and stem_role in ("extra_instrument", "texture"):
+            main_chroma_frames, main_global_chroma = _extract_wav_chroma_frames(main_path, frame_sec=0.5)
+            _, stem_global_chroma = _extract_wav_chroma_frames(audio, sr=sr, frame_sec=0.5)
+            if main_global_chroma and stem_global_chroma:
+                opt_shift, opt_score, zero_score = compute_optimal_chroma_shift(
+                    main_global_chroma, stem_global_chroma, main_key=main_key
+                )
+                if opt_score >= zero_score + 0.035:
+                    pitch_shift = opt_shift
+                    log(
+                        f"  🎼 Harmonic Chroma Lock ({stem_role}): refined shift {pitch_shift:+.0f}st "
+                        f"(chroma consonance {zero_score:.2f} → {opt_score:.2f} vs 01_main)"
+                    )
 
         # Apply high-quality phase-vocoder time-stretch & pitch-shift if needed
         if abs(stretch_factor - 1.0) > 0.012 or abs(pitch_shift) >= 0.5:
@@ -2071,6 +2240,24 @@ def align_stem_to_main(stem_path, stem_role, stem_analysis, main_bpm, main_key, 
                 log(f"  🔁 Seamlessly crossfade-looped {stem_role} to {main_duration:.1f}s ({xfade_sec:.1f}s equal-power xfade)")
             elif cur_frames > target_frames:
                 audio = audio[:, :target_frames]
+
+        # 4. Frame-Wise Harmonic Anti-Clash Cohesion Gate against 01_main.wav
+        if main_chroma_frames and stem_role in ("extra_instrument", "texture"):
+            aligned_stem_frames, _ = _extract_wav_chroma_frames(audio, sr=sr, frame_sec=0.5)
+            if aligned_stem_frames:
+                gain_curve, mean_sim = compute_harmonic_cohesion_gains(
+                    main_chroma_frames, aligned_stem_frames, stem_role=stem_role
+                )
+                if gain_curve:
+                    g_arr = np.array(gain_curve, dtype=np.float32)
+                    frame_x = np.linspace(0.0, float(audio.shape[1] - 1), num=g_arr.size, dtype=np.float32)
+                    sample_x = np.arange(audio.shape[1], dtype=np.float32)
+                    env = np.interp(sample_x, frame_x, g_arr).astype(np.float32)
+                    audio = audio * env[None, :]
+                    log(
+                        f"  🛡️ Harmonic Cohesion Gate ({stem_role}): mean_consonance={mean_sim:.2f}, "
+                        f"min_duck={float(np.min(g_arr)):.2f}x, mean_gain={float(np.mean(g_arr)):.2f}x"
+                    )
 
         base, _ = os.path.splitext(stem_path)
         aligned_path = f"{base}_aligned.wav"
@@ -2972,15 +3159,13 @@ def build_custom_sample_track(custom_sample_stem, grid, output_dir):
                 (grid["outro"], 0.92, 0.24),
                 (grid["outro"] + bar_sec * 2.0, 0.76, -0.20),
             ]
-        else:  # "turnarounds" (cohesive 4-bar transition pockets)
+        else:  # "turnarounds" (sparse structural transition pockets only — zero mid-drop clutter)
             spots = [
-                (bar_sec * 2.0, 0.80, -0.22),
-                (grid["intro_to_build"] - bar_sec * 0.5, 0.86, 0.22),
-                (grid["drop_1"] + bar_sec * 4.0, 0.78, -0.26),
-                (grid["breakdown"] + bar_sec * 1.0, 0.95, 0.26),
-                (grid["breakdown"] + bar_sec * 3.0, 0.90, -0.22),
-                (grid["drop_2"] - bar_sec * 0.5, 0.96, 0.0),
-                (grid["outro"] + bar_sec * 1.0, 0.78, 0.20),
+                (bar_sec * 2.0, 0.72, -0.22),
+                (grid["intro_to_build"] - bar_sec * 0.5, 0.82, 0.22),
+                (grid["breakdown"] + bar_sec * 1.0, 0.88, 0.26),
+                (grid["drop_2"] - bar_sec * 0.5, 0.90, 0.0),
+                (grid["outro"] + bar_sec * 1.0, 0.72, 0.20),
             ]
 
         placed_n = 0
@@ -4394,11 +4579,12 @@ def augment_existing_session(session_dir, role, layer_prompt, placement=None, bp
     if role == "extra_instrument":
         if _cr is not None:
             clean_prompt = _cr.scrub_vocal_terms_from_prompt(clean_prompt, allow_vocal_texture=False)
+            clean_prompt = _cr.sanitize_non_random_layer_prompt(clean_prompt, role="extra_instrument", key=key_val, bpm=bpm_val)
         full_prompt = (
-            f"Solo {clean_prompt}, dark melancholic counter-melody in {key_val} at {bpm_val} BPM, "
-            f"cavernous witch-house atmosphere, sparse expressive phrases leaving space, "
-            f"strictly solo instrument only, NO drums, NO 808 bass, NO percussion, NO vocals."
-        )
+            f"Solo {clean_prompt}, slow sustained dark melancholic root-fifth harmonic swells in {key_val} at {bpm_val} BPM, "
+            f"cavernous witch-house atmosphere, sparse long-tone phrases leaving generous space, "
+            f"static harmony, no rapid notes, no competing chord changes, strictly solo instrument only, NO drums, NO 808 bass, NO percussion, NO vocals."
+        )[:445]
         registry_role = "music.extra_instrument"
         default_chain = [_EXTRA_INSTRUMENT_MODEL, "sonilo-v1-1-music", "lyria-3-pro"]
         est_cost = 0.19
@@ -4480,7 +4666,7 @@ def augment_existing_session(session_dir, role, layer_prompt, placement=None, bp
 
     if role == "extra_instrument":
         stem_info = analyze_stem(raw_file) if os.path.isfile(raw_file) else {}
-        aligned = align_stem_to_main(raw_file, "extra_instrument", stem_info, bpm_val, key_val, main_dur)
+        aligned = align_stem_to_main(raw_file, "extra_instrument", stem_info, bpm_val, key_val, main_dur, main_path=main_wav)
         fx_out = os.path.join(aug_dir, f"aug_inst_{int(time.time())}_fx.wav")
         processed = process_stem_effects(aligned, "extra_instrument", output_path=fx_out) or aligned
         levels = measure_post_fx_stem_levels([
@@ -4488,7 +4674,10 @@ def augment_existing_session(session_dir, role, layer_prompt, placement=None, bp
             {"role": "extra_instrument", "file": processed, "analysis": {}},
         ])
         ov = compute_deterministic_mix_overrides(levels).get("extra_instrument", {})
-        base_vol = float(ov.get("volume", 0.42))
+        base_vol = float(ov.get("volume", 0.36))
+        # Gently tuck additional augmented layers when an extra_instrument already exists so melodies never fight
+        if os.path.basename(dest_wav) != "07_extra_instrument.wav":
+            base_vol = round(base_vol * 0.85, 4)
         vol_expr = build_arrangement_volume("extra_instrument", main_dur, base_vol_override=base_vol, placement=use_placement)
         af = f"highpass=f=210,volume='{vol_expr}':eval=frame,afade=t=in:ss=0:d=0.4,afade=t=out:st={max(0.0, main_dur - 12.0):.2f}:d=12.0:curve=hsin"
         cmd = [
@@ -5212,11 +5401,12 @@ def main():
             stem["file"] = processed_file
             stem["effects_applied"] = True
 
-        # Pillar 3: Time-stretch, pitch-match, and seamlessly crossfade-loop beds & extra instruments to exact main_dur_actual
+        # Pillar 3: Time-stretch, harmonic chroma pitch-lock, crossfade-loop & anti-clash gate against 01_main.wav
         if stem["role"] in ("texture", "atmosphere", "spatial", "b_section", "extra_instrument"):
             aligned_file = align_stem_to_main(
                 stem["file"], stem["role"], stem.get("analysis"),
-                main_bpm=master_bpm_ref, main_key=master_key_ref, main_duration=main_dur_actual
+                main_bpm=master_bpm_ref, main_key=master_key_ref, main_duration=main_dur_actual,
+                main_path=main_stem_obj["file"],
             )
             if aligned_file != stem["file"]:
                 stem["file"] = aligned_file

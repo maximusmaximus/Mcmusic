@@ -1,17 +1,17 @@
 ---
 name: cover-title-overlay
-description: Overlay clean geometric stacked song/album titles onto 3000×3000 cover art with album-locked cohesive neon palettes (--album / --album-anchor), WCAG relative luminance floor (Y >= 0.45), adaptive bottom readability scrim, and <= 8 MB JPEG export.
+description: Overlay clean geometric stacked song/album titles onto 3000×3000 cover art with cross-album rotating key colors, 3-gradient luminous neon fills (WCAG Y >= 0.45, <= 10% transparency), centered <= 5% warp, up to 5% edge allowance, adaptive readability scrim, and <= 8 MB JPEG export.
 tags: [cover-art, title-overlay, neon-text, album-art, cohesive-palette]
 ---
 
 # Cover Title Overlay
 
-Overlay clean geometric stacked uppercase titles (`Montserrat-Black` / `DejaVuSans-Bold`) onto cover art backgrounds (`3000×3000`, no text), locked to one cohesive album neon palette family (`--album` / `--album-anchor`) with guaranteed legibility (`WCAG relative_luminance >= 0.45`, interior glyph opacity floor `>= 0.54`, and adaptive dark bottom readability scrim).
+Overlay clean geometric stacked uppercase titles onto cover art backgrounds (`3000×3000`, no text), with **cross-album key color rotation**, **3-gradient neon fills**, **strictly `<= 10%` transparency** (`opacity >= 0.90`), **controlled centered warp (`<= 5%`)**, **up to 5% edge allowance** (`target_ratio = 0.94`, dead-centered around `w / 2`), and guaranteed legibility (`WCAG relative_luminance >= 0.45` + adaptive readability scrim).
 
-**Album-Cohesive Neon Palette (`--album` & `--album-anchor`)**:
-- When rendering the Phase 4 Album Cover (`--album`), `overlay-title.py` extracts the album's 3-hue cohesive neon family and records `_album_family` in `.cover_palettes.json`.
-- When rendering Phase 5 Track Covers (`--album-anchor /path/to/album_cover_bg.png`), all 5 track titles draw harmonious 2–3 stop gradients strictly from that album's neon family instead of scattering across an unrelated 6-color rainbow.
-- Every gradient stop is verified at `WCAG relative_luminance >= 0.45` (dark ultramarine/indigo `#192DFF` is automatically lifted into luminous electric ice-blue/orchid) so titles never sink into dark asphalt or shadows.
+**Cross-Album Rotating Key Color + Album-Cohesive 3-Gradient Family (`--album` & `--album-anchor`)**:
+- When rendering the Phase 4 Album Cover (`--album`), `overlay-title.py` consults `.album_key_color_history.json` so **every new album gets a genuinely distinct key color** (`>= 55°` from the previous album, avoiding repeating the last 4 albums) and locks its 3-stop luminous gradient family into `_album_family` in `.cover_palettes.json`.
+- When rendering Phase 5 Track Covers (`--album-anchor /path/to/album_cover_bg.png`), all 5 track titles stay strictly cohesive inside that album's 3-stop neon family instead of scattering across an unrelated 6-color rainbow.
+- Every gradient stop is verified at `WCAG relative_luminance >= 0.45`, glyph fill uses 3 layered neon gradients with **up to 10% transparency** (`opacity` clamped to `[0.90, 1.00]`, default `0.94`), and each word receives a symmetric **`<= 5%` warp** (`--warp 0.04`) reaching up to 5% on/near the edges while mathematically re-centering the warped bounding box at `w / 2`.
 
 ## Script Usage
 

@@ -68,8 +68,14 @@ def audit_and_heal():
         issues.append(f"master-producer.py invalid: {msg}")
     else:
         mp_txt = open(master_prod, "r", encoding="utf-8", errors="ignore").read()
-        if "compute_natural_fade_out_window" not in mp_txt or "STEM_TIER_OFFSET_DB" not in mp_txt or "allow_vocal_texture" not in mp_txt:
-            issues.append("master-producer.py missing fade-out, 4-tier STEM_TIER_OFFSET_DB, or allow_vocal_texture vocal guard")
+        if (
+            "compute_natural_fade_out_window" not in mp_txt
+            or "STEM_TIER_OFFSET_DB" not in mp_txt
+            or "allow_vocal_texture" not in mp_txt
+            or "compute_optimal_chroma_shift" not in mp_txt
+            or "compute_harmonic_cohesion_gains" not in mp_txt
+        ):
+            issues.append("master-producer.py missing fade-out, 4-tier STEM_TIER_OFFSET_DB, allow_vocal_texture, or Harmonic Chroma Lock")
 
     # 3a. Check auto_processor.py natural fade-out, LRA 11.0, and studio LV2 DAW stem chains
     auto_proc_script = "/opt/data/skills/dawagent/dawagent/scripts/auto_processor.py"
@@ -139,12 +145,18 @@ def audit_and_heal():
     else:
         issues.append("album_pipeline.py missing")
 
-    # 4b. Check overlay-title.py & gen_artwork.py cohesive 3000x3000 + WCAG luminance contracts
+    # 4b. Check overlay-title.py & gen_artwork.py cohesive 3000x3000 + rotating key color + warp/transparency contracts
     overlay_script = "/opt/data/skills/creative/cover-title-overlay/scripts/overlay-title.py"
     if os.path.exists(overlay_script):
         ov_txt = open(overlay_script, "r", encoding="utf-8", errors="ignore").read()
-        if "--album-anchor" not in ov_txt or "ensure_luminous_neon_rgb" not in ov_txt:
-            issues.append("overlay-title.py missing --album-anchor or WCAG luminance floor")
+        if (
+            "--album-anchor" not in ov_txt
+            or "ensure_luminous_neon_rgb" not in ov_txt
+            or "choose_distinct_album_family" not in ov_txt
+            or "_warp_word_masks" not in ov_txt
+            or "MAX_TEXT_TRANSPARENCY = 0.10" not in ov_txt
+        ):
+            issues.append("overlay-title.py missing rotating key-color history, <=10% transparency cap, <=5% centered warp, or WCAG floor")
     else:
         issues.append("overlay-title.py missing")
 
