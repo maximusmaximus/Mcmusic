@@ -655,6 +655,7 @@ def validate_proposal(p, forbidden_albums, forbidden_tracks, exhausted_visuals, 
             p["signature_samples"] = rec_pal["custom_samples"][:2]
         else:
             p["signature_samples"] = [str(x).strip() for x in p["signature_samples"][:3] if str(x).strip()]
+    ensure_plain_proposal_descriptions(p)
     return True, "ok"
 
 
@@ -787,9 +788,11 @@ Propose exactly 5 BRAND-NEW, 100% ORIGINAL COHESIVE VØIDRIDE WITCH-HOUSE BASS E
 4. Have a completely unique 2-word ALL CAPS album title and 5 ALL CAPS track titles (strictly 2 words each, so every album and song title stacks 1 word per line) that read as 5 chapters of that single nocturnal environment
 5. Include a tight cohesive BPM range (8 BPM span within 124-148 BPM, e.g. "132-140"), dark minor key signature (Cm, Dm, Fm, or Ebm), and unified Witch-House Bass subgenre hybrid (must explicitly include witch-house + bass/808 character)
 6. Include a 1-line visual concept for cover art (photorealistic, dark, cinematic, zero text)
-7. Include a 50-word production brief detailing the shared Witch-House Bass palette binding all 5 tracks: predatory gliding 808 + Reese sub-bass character, detuned analog Hoover/supersaw & tape-warped minor synth motifs, dragged half-time gated ritual snares, pure synth-and-bass instrumental focus (no choir/vocal leads), and natural nocturnal fade-outs
-8. Include `"signature_instruments"` (1-2 cohesive world-matched extra solo instruments like dark bowed cello, cold glass marimba, distorted industrial guitar harmonic, muted low brass horn, haunted harpsichord, or acid 303 arp — NO vocals/choirs) and `"signature_samples"` (1-2 world-matched acoustic/mechanical/ritual custom samples matching the album setting) to be selectively woven into the best track sections during production
-9. VARY the nocturnal physical world, BPM pocket, minor key, extra instrument/sample family, and Witch-House Bass subgenre hybrid across the 5 distinct album proposals
+7. Include `"theme_plain"`: ONE simple, plain-English sentence (10-16 words, <= 95 chars, zero audio jargon) explaining what the album's world, mood, and feel are to an everyday listener
+8. Include `"track_sounds"`: an array of EXACTLY 5 crisp, simple plain-English sentences (7-12 words each, <= 70 chars, matching `"tracks"` 1-to-1 in order) describing what each individual song will actually sound like (beat pace, energy, bass feel, mood, and standout sound — distinct across all 5 tracks, zero technical jargon)
+9. Include a 50-word `"brief"` detailing the shared Witch-House Bass palette binding all 5 tracks: predatory gliding 808 + Reese sub-bass character, detuned analog Hoover/supersaw & tape-warped minor synth motifs, dragged half-time gated ritual snares, pure synth-and-bass instrumental focus (no choir/vocal leads), and natural nocturnal fade-outs
+10. Include `"signature_instruments"` (1-2 cohesive world-matched sustained solo instruments like slow bowed cello, muted low brass pedal, dark Gothic pipe organ drone, cold glass harmonic swell — NO busy arps/sequences, NO vocals/choirs) and `"signature_samples"` (1-2 world-matched acoustic/mechanical/ritual custom samples matching the album setting) to be selectively woven into the best track sections during production
+11. VARY the nocturnal physical world, BPM pocket, minor key, extra instrument/sample family, and Witch-House Bass subgenre hybrid across the 5 distinct album proposals
 
 RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
 [
@@ -800,7 +803,15 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
     "key": "Fm",
     "subgenre": "witch-house bass / dark west coast 808",
     "visual": "Photorealistic 1-line visual scene in a brand-new nocturnal environment",
-    "signature_instruments": ["dark bowed solo cello", "cold resonant glass marimba"],
+    "theme_plain": "One simple plain-English sentence describing the album's setting, mood, and overall feel.",
+    "track_sounds": [
+      "Slow moody opening that drops into heavy sliding bass and echoing midnight drums.",
+      "Faster cruising bounce with punchy kicks, rolling hats, and sharp dark synths.",
+      "Deep cavernous groove with haunting bowed cello swells and booming low end.",
+      "Spacious late-night rhythm with eerie bell notes floating over thick rolling bass.",
+      "Big widescreen finale where layered synths build up and smoothly fade into the night."
+    ],
+    "signature_instruments": ["slow sustained dark bowed cello", "sparse resonant glass harmonic swell"],
     "signature_samples": ["wet rusted mooring chain strike", "distant sonar hull ping"],
     "brief": "Dark witch-house bass fused with predatory West Coast 808 pitch-portamento sub glides and coiling detuned Reese undertows. Detuned analog Hoover leads and tape-warped occult minor synth strings cut over dragged half-time ritual snares in cavernous gated plate reverb. Pure synth and bass instrumental architecture with natural nocturnal fade-outs. 136 BPM, F minor."
   }}
@@ -828,8 +839,8 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
         log(f"  Attempt {attempt + 1}/{MAX_RETRIES} (model: {model}, need {needed} more valid proposals to reach {REQUIRED_PROPOSAL_COUNT}, requesting {ask_count})")
 
         prompt = base_prompt.replace(
-            "Propose exactly 5 BRAND-NEW, 100% ORIGINAL COHESIVE VØIDRIDE NOCTURNAL EP concepts",
-            f"Propose {ask_count} BRAND-NEW, 100% ORIGINAL COHESIVE VØIDRIDE NOCTURNAL EP concepts (we will select {needed} distinct ones)"
+            "Propose exactly 5 BRAND-NEW, 100% ORIGINAL COHESIVE VØIDRIDE WITCH-HOUSE BASS EP concepts",
+            f"Propose {ask_count} BRAND-NEW, 100% ORIGINAL COHESIVE VØIDRIDE WITCH-HOUSE BASS EP concepts (we will select {needed} distinct ones)"
         )
         if seen_in_batch["albums"]:
             prompt += (
@@ -851,7 +862,7 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
             "model": model,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": 0.9,
-            "max_tokens": 4800,
+            "max_tokens": 6000,
             "venice_parameters": v_params,
         }
 
@@ -960,7 +971,15 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
     "key": "Fm",
     "subgenre": "witch-house bass / dark west coast 808",
     "visual": "Dark cinematic visual concept description",
-    "signature_instruments": ["dark bowed solo cello", "cold resonant glass marimba"],
+    "theme_plain": "One simple plain-English sentence explaining the album theme and mood with no jargon.",
+    "track_sounds": [
+      "Short plain-English sentence of what track 1 will sound like.",
+      "Short plain-English sentence of what track 2 will sound like.",
+      "Short plain-English sentence of what track 3 will sound like.",
+      "Short plain-English sentence of what track 4 will sound like.",
+      "Short plain-English sentence of what track 5 will sound like."
+    ],
+    "signature_instruments": ["slow sustained dark bowed cello", "sparse resonant glass harmonic swell"],
     "signature_samples": ["distant harbor mooring chain metallic strike", "cold submarine sonar ping"],
     "brief": "50-word production brief detailing Witch-House Bass synthesis, predatory West Coast 808 portamento sub glides, coiling Reese bass, detuned Hoover/supersaw leads, dragged gated ritual snares, world-matched signature instruments & samples, and pure synth-and-bass instrumental focus."
   }}
@@ -985,7 +1004,7 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
             "model": model,
             "messages": [{"role": "user", "content": cur_prompt}],
             "temperature": 0.85,
-            "max_tokens": 4500,
+            "max_tokens": 5600,
             "venice_parameters": v_params,
         }
         data = json.dumps(payload).encode()
@@ -1037,6 +1056,7 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
                                 p["signature_samples"] = rec_pal["custom_samples"][:2]
                             else:
                                 p["signature_samples"] = [str(x).strip() for x in p["signature_samples"][:3] if str(x).strip()]
+                        ensure_plain_proposal_descriptions(p)
                         accepted_refined.append(p)
                         seen_refined_albums.add(alb_u)
                     if len(accepted_refined) >= REQUIRED_PROPOSAL_COUNT:
@@ -1079,7 +1099,93 @@ def _shorten_palette_item(text, max_len=34):
     return (cut or s[: max_len - 1]).rstrip(".,;:& ") + "…"
 
 
-def _format_proposal_palette_line(proposal):
+def _shorten_plain_sentence(text, max_len=110):
+    """Trim a plain-English description cleanly at word boundaries without dangling punctuation."""
+    s = _sanitize_tg_md(text)
+    if not s:
+        return ""
+    if len(s) <= max_len:
+        return s if s.endswith((".", "!", "?")) else (s.rstrip(" ,;:-") + ".")
+    cut = s[: max_len - 1].rsplit(" ", 1)[0].strip(" ,;:-&")
+    return (cut or s[: max_len - 1]).rstrip(".,;:-& ") + "…"
+
+
+_DEFAULT_TRACK_SOUND_ARCS = [
+    "Slow eerie intro dropping into deep sliding bass and wide drums.",
+    "Faster highway bounce with punchy kicks and sharp dark synths.",
+    "Deep cavernous groove with moody {inst} swells and heavy bass.",
+    "Spacious midnight beat with eerie echoes floating over thick bass.",
+    "Widescreen closer with layered synths smoothly fading into silence.",
+]
+
+
+def _pick_short_instrument_noun(raw_inst):
+    clean = _sanitize_tg_md(raw_inst).lower()
+    skip = {"slow", "sustained", "dark", "sparse", "resonant", "solo", "pitched-down", "pitched", "down", "distant", "deep", "cold", "warm", "haunted", "subtle"}
+    words = [w for w in clean.split() if w not in skip]
+    picked = " ".join(words[:2]) if words else " ".join(clean.split()[:2])
+    return picked or "dark synth"
+
+
+def ensure_plain_proposal_descriptions(proposal):
+    """Ensure every proposal has a crisp plain-English 1-sentence `theme_plain` AND
+    1 plain-English sound description per song in `track_sounds` (aligned 1-to-1 with `tracks`).
+    Mutates and returns `proposal`.
+    """
+    if not isinstance(proposal, dict):
+        return proposal
+
+    tracks = [str(t).strip().upper() for t in (proposal.get("tracks") or [])[:5] if str(t).strip()]
+    visual = _sanitize_tg_md(proposal.get("visual", ""))
+    insts = proposal.get("signature_instruments") or []
+    lead_inst_short = _pick_short_instrument_noun(insts[0]) if insts else "dark synth"
+
+    # 1. Plain-English single sentence for the album theme
+    raw_theme = _sanitize_tg_md(proposal.get("theme_plain") or proposal.get("plain_theme") or "")
+    if len(raw_theme) < 16:
+        if visual:
+            scene_bit = visual.rstrip(". ").strip()
+            if scene_bit:
+                scene_bit = scene_bit[0].lower() + scene_bit[1:] if not scene_bit[:2].isupper() else scene_bit
+            raw_theme = f"Late-night mood set in {scene_bit}, built on heavy sliding bass and dark synths."
+        else:
+            raw_theme = "Dark late-night journey built around heavy gliding bass, crisp drums, and shadowy synths."
+    # Keep strictly 1 sentence
+    first_sent = re.split(r"(?<=[.!?])\s+", raw_theme, maxsplit=1)[0].strip()
+    proposal["theme_plain"] = _shorten_plain_sentence(first_sent or raw_theme, max_len=120)
+
+    # 2. Plain-English sound sentence for every song in `tracks`
+    raw_sounds = proposal.get("track_sounds") or proposal.get("track_descriptions")
+    parsed_sounds = []
+    if isinstance(raw_sounds, list):
+        for item in raw_sounds:
+            if isinstance(item, dict):
+                txt = item.get("sound") or item.get("description") or item.get("vibe") or ""
+                parsed_sounds.append(_sanitize_tg_md(txt))
+            else:
+                parsed_sounds.append(_sanitize_tg_md(item))
+    elif isinstance(raw_sounds, dict):
+        for idx, tr in enumerate(tracks):
+            val = raw_sounds.get(tr) or raw_sounds.get(tr.lower()) or raw_sounds.get(str(idx + 1)) or ""
+            parsed_sounds.append(_sanitize_tg_md(val))
+
+    final_sounds = []
+    for idx, tr in enumerate(tracks):
+        cand = parsed_sounds[idx] if idx < len(parsed_sounds) else ""
+        # Strip accidental leading track title prefix like "FOG TIDE: ..."
+        if cand:
+            cand = re.sub(r"^(?:" + re.escape(tr) + r")\s*[:\-—–]\s*", "", cand, flags=re.IGNORECASE).strip()
+        if len(cand) < 12:
+            tmpl = _DEFAULT_TRACK_SOUND_ARCS[idx % len(_DEFAULT_TRACK_SOUND_ARCS)]
+            cand = tmpl.format(inst=lead_inst_short)
+        first_s = re.split(r"(?<=[.!?])\s+", cand, maxsplit=1)[0].strip()
+        final_sounds.append(_shorten_plain_sentence(first_s or cand, max_len=105))
+
+    proposal["track_sounds"] = final_sounds
+    return proposal
+
+
+def _format_proposal_palette_line(proposal, max_item_len=32):
     """Return concise Markdown-safe line showing planned extra instruments & custom samples for a proposal."""
     insts = proposal.get("signature_instruments")
     samps = proposal.get("signature_samples")
@@ -1096,8 +1202,8 @@ def _format_proposal_palette_line(proposal):
                 samps = rec_pal.get("custom_samples", [])[:2]
         except Exception:
             pass
-    inst_clean = [_shorten_palette_item(x, 32) for x in (insts or [])[:2] if _sanitize_tg_md(x)]
-    samp_clean = [_shorten_palette_item(x, 32) for x in (samps or [])[:2] if _sanitize_tg_md(x)]
+    inst_clean = [_shorten_palette_item(x, max_item_len) for x in (insts or [])[:2] if _sanitize_tg_md(x)]
+    samp_clean = [_shorten_palette_item(x, max_item_len) for x in (samps or [])[:2] if _sanitize_tg_md(x)]
     parts = []
     if inst_clean:
         parts.append(f"🎻 {', '.join(inst_clean)}")
@@ -1105,7 +1211,7 @@ def _format_proposal_palette_line(proposal):
         parts.append(f"🪘 {', '.join(samp_clean)}")
     if not parts:
         return ""
-    return f"    {' · '.join(parts)}\n"
+    return f"  {' · '.join(parts)}\n"
 
 
 def check_venice_album_budget():
@@ -1205,52 +1311,77 @@ def check_venice_album_budget():
 
 
 def format_proposals_message(proposals, budget, theme=None, is_refined=False):
-    """Build the Telegram Markdown proposal card showing planned extra instruments, custom samples & buffered credits."""
+    """Build the Telegram Markdown proposal card showing a plain-English 1-sentence album theme,
+    a plain-English sound description for every song, planned instruments/samples, and buffered credits,
+    automatically staying safely under Telegram's 4096-character limit.
+    """
     low_credits = bool(budget.get("ok") and not budget.get("sufficient"))
     opt_buf = float(budget.get("optional_layers_buffer", OPTIONAL_EXTRA_LAYERS_BUFFER_USD))
     avg_buffered = float(budget.get("avg_album_cost_buffered", AVG_ALBUM_COST_BUFFERED_USD))
 
-    if is_refined:
-        lines = ["🎵 *VØIDRIDE — Refined Proposals*\n"]
-    elif theme:
-        lines = [f"🎵 *VØIDRIDE — Album Proposals*\n🎯 Theme: _{_sanitize_tg_md(theme)}_\n"]
-    else:
-        lines = ["🎵 *VØIDRIDE — Fresh Album Proposals*\n"]
+    prepared = []
+    for raw_p in proposals[:5]:
+        p_copy = dict(raw_p) if isinstance(raw_p, dict) else {}
+        ensure_plain_proposal_descriptions(p_copy)
+        prepared.append(p_copy)
 
-    if low_credits:
-        lines.append(
-            f"⚠️ *INSUFFICIENT VENICE CREDITS FOR FULL ALBUM*\n"
-            f"• *Available Credits:* ${budget['total_usd']:.2f} USD (${budget['usd']:.2f} USD / {budget['diem']:.2f} DIEM)\n"
-            f"• *Est. Full Album Cost:* ~${avg_buffered:.2f} USD (${budget['avg_tracks_total']:.2f} base tracks + ${opt_buf:.2f} extra instruments/samples + ${budget['avg_covers_cost']:.2f} artwork)\n"
-            f"• *Current Capacity:* Only *{budget['completable_tracks']}/5 tracks* can be completed (*${budget['shortfall']:.2f} USD needed*)\n"
-            f"👉 _Top up Venice credits and tap_ *💳 Credit Added* _below, or tap_ *⏸ Pause* _to hold._\n"
-            f"─────────────────────\n"
-        )
-    elif budget.get("ok"):
-        lines.append(
-            f"💳 *Venice Credits:* ${budget['total_usd']:.2f} USD _(Est. Album: ~${avg_buffered:.2f} incl. +${opt_buf:.2f} instruments/samples — ✅ 5/5 funded)_\n"
-        )
+    def _render_with_caps(theme_cap, sound_cap, pal_cap):
+        if is_refined:
+            lines = ["🎵 *VØIDRIDE — Refined Proposals*\n"]
+        elif theme:
+            lines = [f"🎵 *VØIDRIDE — Album Proposals*\n🎯 Theme: _{_sanitize_tg_md(theme)}_\n"]
+        else:
+            lines = ["🎵 *VØIDRIDE — Fresh Album Proposals*\n"]
 
-    for i, p in enumerate(proposals[:5], 1):
-        tracks = " · ".join(_sanitize_tg_md(t) for t in p.get("tracks", [])[:5])
-        palette_line = _format_proposal_palette_line(p)
-        lines.append(
-            f"*{i}️⃣  {_sanitize_tg_md(p['album'])}*\n"
-            f"    _{_sanitize_tg_md(p.get('subgenre', '?'))}_ · {p.get('bpm', '?')} BPM · {p.get('key', '?')}\n"
-            f"    🎨 {_sanitize_tg_md(p.get('visual', ''))}\n"
-            f"{palette_line}"
-            f"    🎶 {tracks}\n"
-        )
+        if low_credits:
+            lines.append(
+                f"⚠️ *INSUFFICIENT VENICE CREDITS FOR FULL ALBUM*\n"
+                f"• *Available Credits:* ${budget['total_usd']:.2f} USD (${budget['usd']:.2f} USD / {budget['diem']:.2f} DIEM)\n"
+                f"• *Est. Full Album Cost:* ~${avg_buffered:.2f} USD (${budget['avg_tracks_total']:.2f} base + ${opt_buf:.2f} extras + ${budget['avg_covers_cost']:.2f} art)\n"
+                f"• *Current Capacity:* Only *{budget['completable_tracks']}/5 tracks* (*${budget['shortfall']:.2f} USD needed*)\n"
+                f"👉 _Top up and tap_ *💳 Credit Added* _below, or_ *⏸ Pause*.\n"
+                f"─────────────────────\n"
+            )
+        elif budget.get("ok"):
+            lines.append(
+                f"💳 *Venice Credits:* ${budget['total_usd']:.2f} USD _(Est. Album: ~${avg_buffered:.2f} incl. +${opt_buf:.2f} instruments/samples — ✅ 5/5 funded)_\n"
+            )
 
-    if low_credits:
-        lines.append(
-            f"\n─────────────────────\n"
-            f"⚠️ *Low Credits:* Need *+${budget['shortfall']:.2f} USD* to reach ~${avg_buffered:.2f} buffered album cost (incl. +${opt_buf:.2f} instruments/samples).\n"
-            f"👆 *Tap 💳 Credit Added after topping up, ⏸ Pause, or select an album below*"
-        )
-    else:
-        lines.append("\n─────────────────────\n👆 *Tap to produce, ❤️/👎 to train taste*")
-    return "\n".join(lines)
+        for i, p in enumerate(prepared, 1):
+            theme_line = _shorten_plain_sentence(p.get("theme_plain", ""), max_len=theme_cap)
+            palette_line = _format_proposal_palette_line(p, max_item_len=pal_cap)
+            tracks_list = p.get("tracks", [])[:5]
+            sounds_list = p.get("track_sounds", [])[:5]
+            song_lines = []
+            for s_idx, tr_title in enumerate(tracks_list, 1):
+                s_desc = sounds_list[s_idx - 1] if (s_idx - 1) < len(sounds_list) else ""
+                s_clean = _shorten_plain_sentence(s_desc, max_len=sound_cap)
+                song_lines.append(f"  {s_idx}. *{_sanitize_tg_md(tr_title)}* — {s_clean}")
+            songs_block = "\n".join(song_lines)
+            lines.append(
+                f"*{i}️⃣  {_sanitize_tg_md(p['album'])}* · {p.get('bpm', '?')} BPM · {p.get('key', '?')}\n"
+                f"  💬 {theme_line}\n"
+                f"{palette_line}"
+                f"{songs_block}\n"
+            )
+
+        if low_credits:
+            lines.append(
+                f"─────────────────────\n"
+                f"⚠️ *Low Credits:* Need *+${budget['shortfall']:.2f} USD* to reach ~${avg_buffered:.2f} buffered album cost (incl. +${opt_buf:.2f} instruments/samples).\n"
+                f"👆 *Tap 💳 Credit Added after topping up, ⏸ Pause, or select an album below*"
+            )
+        else:
+            lines.append("─────────────────────\n👆 *Tap to produce, ❤️/👎 to train taste*")
+        return "\n".join(lines)
+
+    # Progressively tighten caps only if needed so message ALWAYS fits Telegram's 4096-char cap cleanly
+    msg = ""
+    for t_cap, s_cap, p_cap in ((112, 78, 28), (98, 70, 26), (88, 60, 22), (76, 50, 18), (64, 40, 16)):
+        msg = _render_with_caps(t_cap, s_cap, p_cap)
+        if len(msg) <= 4020:
+            break
+    return msg
 
 
 def send_proposals(proposals, dry_run=False, theme=None, is_refined=False):
@@ -1351,7 +1482,21 @@ def send_proposals(proposals, dry_run=False, theme=None, is_refined=False):
             log(f"Telegram error: {result}")
             return False
     except Exception as e:
-        log(f"Telegram send error: {e}")
+        log(f"Telegram send error (Markdown): {e} — retrying plain text")
+        try:
+            plain_payload = {
+                "chat_id": CHAT_ID,
+                "text": msg.replace("*", "").replace("_", ""),
+                "reply_markup": {"inline_keyboard": buttons},
+            }
+            req2 = urllib.request.Request(url, data=json.dumps(plain_payload).encode(), headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req2, timeout=15) as resp2:
+                res2 = json.loads(resp2.read())
+                if res2.get("ok"):
+                    log("✓ Proposals sent to Telegram (plain-text fallback)")
+                    return True
+        except Exception as e2:
+            log(f"Telegram send error (fallback): {e2}")
         return False
 
 

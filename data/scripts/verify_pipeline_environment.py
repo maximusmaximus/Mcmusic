@@ -120,6 +120,8 @@ def audit_and_heal():
             issues.append("propose_albums.py missing optional extra-layer credit buffer or Telegram palette line")
         if "REQUIRED_PROPOSAL_COUNT = 5" not in txt or "len(accepted_proposals) >= 3" in txt:
             issues.append("propose_albums.py missing strict REQUIRED_PROPOSAL_COUNT = 5 enforcement")
+        if "ensure_plain_proposal_descriptions" not in txt or "track_sounds" not in txt or "theme_plain" not in txt:
+            issues.append("propose_albums.py missing plain-English theme_plain and per-song track_sounds descriptions")
     else:
         issues.append("propose_albums.py missing")
 

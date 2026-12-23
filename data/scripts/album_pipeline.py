@@ -1939,6 +1939,18 @@ def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode
     prop_tracks = proposal.get("tracks", [])
     cover_visual = proposal.get("visual", "")
     album_theme = f"{subgenre}. {proposal.get('bpm', '134')} BPM, {proposal.get('key', 'Cm')}. {proposal.get('brief', '')}".strip()
+    theme_plain = str(proposal.get("theme_plain") or "").strip()
+    track_sounds = proposal.get("track_sounds") if isinstance(proposal.get("track_sounds"), list) else []
+    if theme_plain:
+        album_theme += f"\nPlain-English album theme: {theme_plain}"
+    if track_sounds:
+        per_track_notes = []
+        for idx_s, s_desc in enumerate(track_sounds[:len(prop_tracks) or 5]):
+            t_lbl = prop_tracks[idx_s] if idx_s < len(prop_tracks) else f"TRACK {idx_s + 1}"
+            if str(s_desc).strip():
+                per_track_notes.append(f"{idx_s + 1}. {t_lbl}: {str(s_desc).strip()}")
+        if per_track_notes:
+            album_theme += "\nPlanned per-song sound intent: " + " | ".join(per_track_notes)
     quality = profile.get("defaults", {}).get("quality", "hyperspatial")
     expected_count = len(prop_tracks) if prop_tracks else 5
     remaining_to_produce = max(0, expected_count - resume_count)

@@ -1108,6 +1108,95 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertEqual(ap1.read_bytes(), ap2.read_bytes(), "Both repo copies of auto_processor.py must match")
         self.assertIn("stereotools=mlev=0.82:slev=1.18", ap1.read_text(encoding="utf-8"))
 
+    def test_16_proposal_plain_english_theme_and_song_sound_descriptions(self):
+        """Verify every album proposal carries a plain-English theme sentence + 5 per-song sound descriptions under Telegram's 4096-char limit."""
+        propose_mod = _load_module_from_path("propose_albums_r16", SCRIPTS_DIR / "propose_albums.py")
+
+        # 1. Explicit + fallback normalization of theme_plain and 5 track_sounds
+        raw_explicit = {
+            "album": "IRON TIDE",
+            "subgenre": "witch-house bass / dark west coast 808",
+            "bpm": "134-140",
+            "key": "Fm",
+            "visual": "Wet dark coastal pier at midnight with fog lights",
+            "theme_plain": "Midnight drive along a foggy harbor pier with heavy sliding bass and moody synths. Extra second sentence should trim.",
+            "track_sounds": [
+                "IRON TIDE: Slow eerie intro dropping into booming sliding bass and echoing drums.",
+                "Faster late-night cruise with punchy kicks and sharp dark synth melodies.",
+                "Deep hypnotic groove with haunting bowed cello swells and booming low end.",
+                "Spacious midnight beat with cold echoing bell notes over rolling bass.",
+                "Widescreen finale where layered synths build up and fade smoothly into silence.",
+            ],
+            "tracks": ["IRON TIDE", "HARBOR GLIDE", "PIER SHADOW", "SALT ECHO", "OUTER WAKE"],
+            "signature_instruments": ["slow bowed cello", "muted low brass"],
+            "signature_samples": ["iron chain strike", "sonar ping"],
+        }
+        propose_mod.ensure_plain_proposal_descriptions(raw_explicit)
+        self.assertNotIn("Extra second sentence", raw_explicit["theme_plain"], "theme_plain must be strictly 1 crisp sentence")
+        self.assertEqual(len(raw_explicit["track_sounds"]), 5)
+        self.assertFalse(raw_explicit["track_sounds"][0].startswith("IRON TIDE:"), "Leading track title prefix must be stripped")
+
+        # Missing fields fallback cleanly
+        raw_missing = {
+            "album": "GLASS RIDGE",
+            "subgenre": "witch-house bass / dark west coast 808",
+            "bpm": "132-138",
+            "key": "Cm",
+            "visual": "Obsidian canyon overlook bathed in cold silver moonlight",
+            "tracks": ["RIDGE LINE", "COLD DROP", "HOLLOW PASS", "MIRROR DRIFT", "VALLEY FADE"],
+        }
+        propose_mod.ensure_plain_proposal_descriptions(raw_missing)
+        self.assertGreater(len(raw_missing["theme_plain"]), 20)
+        self.assertEqual(len(raw_missing["track_sounds"]), 5)
+        self.assertEqual(len(set(raw_missing["track_sounds"])), 5, "All 5 fallback song sound arcs must be distinct")
+
+        # 2. Full 5-album Telegram card (worst-case verbose + low-credits warning) stays strictly < 4096 chars
+        verbose_props = []
+        for idx in range(1, 6):
+            verbose_props.append({
+                "album": f"MIDNIGHT SECTOR {idx}",
+                "subgenre": "witch-house bass / dark west coast 808",
+                "bpm": "134-142",
+                "key": "Fm",
+                "visual": "Vast rain-slicked brutalist coastal breakwater glowing under misty sodium lamps",
+                "theme_plain": f"Moody late-night journey across storm-soaked coastal architecture {idx} with deep gliding bass and ghostly analog synths.",
+                "track_sounds": [
+                    f"Slow brooding opening on album {idx} that slams into heavy gliding bass and wide echoing drums.",
+                    f"Faster midnight highway bounce on album {idx} with snappy kicks and sharp detuned synth hooks.",
+                    f"Deep cavernous centerpiece on album {idx} with dark cello swells and heavy rumbling low end.",
+                    f"Spacious late-night groove on album {idx} with eerie echoing bells floating over thick rolling bass.",
+                    f"Widescreen finale on album {idx} where layered synths rise and smoothly fade into quiet mist.",
+                ],
+                "tracks": [f"OPENING {idx}", f"CRUISE {idx}", f"CAVERN {idx}", f"CORRIDOR {idx}", f"FINALE {idx}"],
+                "signature_instruments": ["slow sustained dark bowed cello", "sparse resonant glass harmonic swell"],
+                "signature_samples": ["wet rusted iron mooring chain strike", "distant submarine sonar hull ping"],
+            })
+        low_budget = {
+            "ok": True,
+            "usd": 6.0,
+            "diem": 0.0,
+            "total_usd": 6.0,
+            "avg_tracks_total": 15.80,
+            "avg_covers_cost": 0.52,
+            "optional_layers_buffer": 0.63,
+            "avg_album_cost": 16.32,
+            "avg_album_cost_buffered": 16.95,
+            "completable_tracks": 1,
+            "shortfall": 10.95,
+            "sufficient": False,
+        }
+        card = propose_mod.format_proposals_message(verbose_props, low_budget)
+        self.assertLess(len(card), 4096, f"Verbose 5-album card exceeded Telegram 4096 limit ({len(card)} chars)")
+        self.assertEqual(card.count("💬 "), 5, "Every album proposal must show 1 plain-English theme sentence (💬)")
+        for idx in range(1, 6):
+            self.assertIn(f"1. *OPENING {idx}* —", card)
+            self.assertIn(f"5. *FINALE {idx}* —", card)
+
+        # 3. album_pipeline.py passes theme_plain & track_sounds forward into production brief
+        ap_txt = (SCRIPTS_DIR / "album_pipeline.py").read_text(encoding="utf-8")
+        self.assertIn('proposal.get("theme_plain")', ap_txt)
+        self.assertIn('proposal.get("track_sounds")', ap_txt)
+
 
 if __name__ == "__main__":
     unittest.main()
