@@ -157,19 +157,19 @@
       }
     },
     "llm.proposals": {
-      "primary": "qwen-3-8-max",
+      "primary": "claude-sonnet-5-5",
       "fallbacks": [
-        "claude-sonnet-5-5",
         "grok-4-7",
         "deepseek-v4-pro",
         "z-ai-glm-5-3",
+        "qwen-3-8-max",
         "qwen-3-7-plus"
       ],
       "modality": "text",
       "description": "5-proposal cohesive V\u00d8IDRIDE nocturnal concept generator",
       "params": {
         "temperature": 0.85,
-        "max_tokens": 5200,
+        "max_tokens": 6000,
         "venice_parameters": {
           "include_venice_system_prompt": false,
           "strip_thinking_response": true,

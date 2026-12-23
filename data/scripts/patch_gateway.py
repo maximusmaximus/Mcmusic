@@ -1530,9 +1530,34 @@ PATCH_CODE = '''
                     ])
                 mode_buttons.append([{"text": "↩️ Cancel", "callback_data": "ap:prod:cancel"}])
 
+                def _clean_md_bit(_v):
+                    _s = str(_v or "").strip()
+                    for _ch in ("*", "_", "`", "[", "]"):
+                        _s = _s.replace(_ch, "")
+                    return " ".join(_s.split())
+
+                _summary_parts = []
+                _theme_plain = _clean_md_bit(chosen.get("theme_plain") or chosen.get("visual") or "")
+                if _theme_plain:
+                    _summary_parts.append(f"💬 {_theme_plain}")
+                _chosen_tracks = chosen.get("tracks") or []
+                _chosen_sounds = chosen.get("track_sounds") if isinstance(chosen.get("track_sounds"), list) else []
+                if _chosen_tracks:
+                    _tr_lines = []
+                    for _ti, _tname in enumerate(_chosen_tracks[:5], 1):
+                        _tclean = _clean_md_bit(_tname)
+                        _sdesc = _clean_md_bit(_chosen_sounds[_ti - 1]) if (_ti - 1) < len(_chosen_sounds) else ""
+                        if _sdesc:
+                            _tr_lines.append(f"{_ti}. *{_tclean}* — {_sdesc}")
+                        else:
+                            _tr_lines.append(f"{_ti}. *{_tclean}*")
+                    if _tr_lines:
+                        _summary_parts.append("\\n".join(_tr_lines))
+                _summary_note = ("\\n" + "\\n".join(_summary_parts)) if _summary_parts else ""
+
                 _pal_note = ""
-                _sig_inst = [str(x).replace("*", "").replace("_", "").replace("`", "").strip() for x in (chosen.get("signature_instruments") or [])[:2] if str(x).strip()]
-                _sig_samp = [str(x).replace("*", "").replace("_", "").replace("`", "").strip() for x in (chosen.get("signature_samples") or [])[:2] if str(x).strip()]
+                _sig_inst = [_clean_md_bit(x) for x in (chosen.get("signature_instruments") or [])[:2] if _clean_md_bit(x)]
+                _sig_samp = [_clean_md_bit(x) for x in (chosen.get("signature_samples") or [])[:2] if _clean_md_bit(x)]
                 _pal_bits = []
                 if _sig_inst:
                     _pal_bits.append(f"🎻 {', '.join(_sig_inst)}")
@@ -1560,7 +1585,7 @@ PATCH_CODE = '''
 
                 try:
                     await query.edit_message_text(
-                        text=f"📀 *{album_name}*{_pal_note}\\n\\nChoose production mode:\\n• *Full Cohesive Album:* 4 nocturnal chapters (~3m40s) + ~4m closer (~$16.95 buffered avg incl. optional instruments/samples)\\n• *Sample Previews:* Quick snippets (20s per track, ~$2.40 avg){_credit_note}",
+                        text=f"📀 *{album_name}*{_summary_note}{_pal_note}\\n\\nChoose production mode:\\n• *Full Cohesive Album:* 4 nocturnal chapters (~3m40s) + ~4m closer (~$16.95 buffered avg incl. optional instruments/samples)\\n• *Sample Previews:* Quick snippets (20s per track, ~$2.40 avg){_credit_note}",
                         parse_mode="Markdown",
                         reply_markup={"inline_keyboard": mode_buttons},
                     )

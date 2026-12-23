@@ -787,7 +787,7 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertEqual(reg["roles"]["llm.research"]["primary"], "claude-sonnet-5-5")
         self.assertEqual(reg["roles"]["llm.showrunner"]["primary"], "claude-sonnet-5-5")
         self.assertEqual(reg["roles"]["llm.creative_director"]["primary"], "claude-sonnet-5-5")
-        self.assertEqual(reg["roles"]["llm.proposals"]["primary"], "qwen-3-8-max")
+        self.assertEqual(reg["roles"]["llm.proposals"]["primary"], "claude-sonnet-5-5")
 
         # 2. master-producer.py: dead zai-org-glm-5-1 removed; augment_existing_session unpacks dict and supports reuse_existing
         mp_path = REPO_ROOT / "data" / "skills" / "master-producer" / "master-producer" / "scripts" / "master-producer.py"
@@ -1192,10 +1192,13 @@ class TestStaticAndContracts(unittest.TestCase):
             self.assertIn(f"1. *OPENING {idx}* —", card)
             self.assertIn(f"5. *FINALE {idx}* —", card)
 
-        # 3. album_pipeline.py passes theme_plain & track_sounds forward into production brief
+        # 3. album_pipeline.py passes theme_plain & track_sounds forward into production brief, and patch_gateway.py renders them on selection
         ap_txt = (SCRIPTS_DIR / "album_pipeline.py").read_text(encoding="utf-8")
         self.assertIn('proposal.get("theme_plain")', ap_txt)
         self.assertIn('proposal.get("track_sounds")', ap_txt)
+        gw_txt = (SCRIPTS_DIR / "patch_gateway.py").read_text(encoding="utf-8")
+        self.assertIn('chosen.get("theme_plain")', gw_txt)
+        self.assertIn('chosen.get("track_sounds")', gw_txt)
 
 
 if __name__ == "__main__":

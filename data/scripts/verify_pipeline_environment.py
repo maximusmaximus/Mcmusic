@@ -195,6 +195,7 @@ def audit_and_heal():
                 or "songs:album_menu" not in tg_txt
                 or "songs:multi_start" not in tg_txt
                 or "status:popup" not in tg_txt
+                or "theme_plain" not in tg_txt
                 or "CMD_PATCH_MARKER" not in open(os.path.join(SCRIPTS_DIR, "patch_gateway.py"), "r", encoding="utf-8", errors="ignore").read()
             ):
                 patch_gw = os.path.join(SCRIPTS_DIR, "patch_gateway.py")
