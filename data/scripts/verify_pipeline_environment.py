@@ -140,8 +140,8 @@ def audit_and_heal():
             or 'phase_left_plain = "<15s"' in txt
         ):
             issues.append("album_pipeline.py missing cohesive Album Visual Showrunner, --redo-cover CLI, 3000x3000 gate, --fix-reuse-existing, or escaped &lt;15s HTML")
-        if "--fix-songs" not in txt or "_archive_and_clear_album_tracks" not in txt or "parse_song_fix_flag" not in txt:
-            issues.append("album_pipeline.py missing unified --fix-songs CLI, safe take archival, or parse_song_fix_flag")
+        if "--fix-songs" not in txt or "_archive_and_clear_album_tracks" not in txt or "parse_song_fix_flag" not in txt or "upgrade_full" not in txt or "_build_sample_to_full_revision_note" not in txt:
+            issues.append("album_pipeline.py missing unified --fix-songs CLI, safe take archival, sample-to-full upgrade_full, or parse_song_fix_flag")
         if "render_live_status_popup" not in txt or "compute_live_eta_from_snapshot" not in txt or "--publish-status" not in txt:
             issues.append("album_pipeline.py missing live phase status card / ETA engine / --publish-status")
     else:
@@ -196,6 +196,8 @@ def audit_and_heal():
                 or "songs:multi_start" not in tg_txt
                 or "status:popup" not in tg_txt
                 or "theme_plain" not in tg_txt
+                or "songs:upgrade_full" not in tg_txt
+                or "songs:more_edits:" not in tg_txt
                 or "CMD_PATCH_MARKER" not in open(os.path.join(SCRIPTS_DIR, "patch_gateway.py"), "r", encoding="utf-8", errors="ignore").read()
             ):
                 patch_gw = os.path.join(SCRIPTS_DIR, "patch_gateway.py")

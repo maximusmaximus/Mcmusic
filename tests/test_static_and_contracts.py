@@ -1200,6 +1200,70 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertIn('chosen.get("theme_plain")', gw_txt)
         self.assertIn('chosen.get("track_sounds")', gw_txt)
 
+    def test_17_sample_review_more_edits_and_full_album_upgrade_contracts(self):
+        """Verify sample-aware Phase 3 buttons, More Edits menu, sample edit carryover, upgrade_full/remake_full, and gateway helper ordering."""
+        pipe_mod = _load_module_from_path("album_pipeline_r17", SCRIPTS_DIR / "album_pipeline.py")
+        tracks = [
+            {"track": i, "title": nm}
+            for i, nm in enumerate(["COIN GRAVE", "CRT CANDLES", "JOYSTICK RITE", "PIXEL WAKE", "GAME OVER"], 1)
+        ]
+
+        # 1. Sample mode keyboard leads with Produce Full Versions + More Edits + Reproduce Whole Album
+        kb_sample = pipe_mod.build_song_review_keyboard(tracks, mode="sample")
+        flat_sample = [b["callback_data"] for row in kb_sample for b in row]
+        self.assertEqual(kb_sample[0][0]["callback_data"], "ap:songs:upgrade_full")
+        self.assertIn("ap:songs:more_edits:all", flat_sample)
+        self.assertIn("ap:songs:album_menu", flat_sample)
+        self.assertIn("ap:songs:multi_start", flat_sample)
+        self.assertIn("ap:songs:reject", flat_sample)
+        self.assertNotIn("ap:songs:approve", flat_sample, "Sample mode must lead with upgrade_full, not raw approve")
+
+        # Full mode keyboard still leads with Approve All Songs AND includes More Edits + Reproduce Whole Album
+        kb_full = pipe_mod.build_song_review_keyboard(tracks, mode="full")
+        flat_full = [b["callback_data"] for row in kb_full for b in row]
+        self.assertEqual(kb_full[0][0]["callback_data"], "ap:songs:approve")
+        self.assertIn("ap:songs:more_edits:all", flat_full)
+        self.assertIn("ap:songs:reject", flat_full)
+
+        # 2. parse_song_fix_flag recognizes upgrade_full, remake_full, remake_samples & aliases
+        p_up = pipe_mod.parse_song_fix_flag("songs_fix", json.dumps({"mode": "upgrade_full", "targets": "all", "feedback": "harder 808 glides"}), total_tracks=5)
+        self.assertEqual(p_up["mode"], "upgrade_full")
+        self.assertEqual(p_up["targets"], [1, 2, 3, 4, 5])
+        p_rf = pipe_mod.parse_song_fix_flag("songs_fix", json.dumps({"mode": "remake_full", "targets": "all", "feedback": "darker witch-house"}), total_tracks=5)
+        self.assertEqual(p_rf["mode"], "remake_full")
+        self.assertEqual(p_rf["targets"], [1, 2, 3, 4, 5])
+        p_rs = pipe_mod.parse_song_fix_flag("songs_fix", json.dumps({"mode": "reproduce_samples", "targets": "all", "feedback": "slower groove"}), total_tracks=5)
+        self.assertEqual(p_rs["mode"], "remake_samples")
+
+        # 3. Sample adjustment tracking & consolidated full-album revision builder
+        prop = {"album": "ARCADE MAUSOLEUM", "brief": "Dark witch-house bass in Fm."}
+        pipe_mod._record_sample_adjustment(prop, "remaster", [1, 3], "Way more sub-bass")
+        pipe_mod._record_sample_adjustment(prop, "redo", [2], "Tighter less random instruments")
+        self.assertEqual(len(prop["sample_adjustments"]), 2)
+        rev = pipe_mod._build_sample_to_full_revision_note(prop, extra_feedback="Keep the heavy drop bounce", tracklist=tracks)
+        self.assertIn("COIN GRAVE", rev)
+        self.assertIn("CRT CANDLES", rev)
+        self.assertIn("Way more sub-bass", rev)
+        self.assertIn("Keep the heavy drop bounce", rev)
+
+        # 4. patch_gateway.py defines _write_song_fix_flag BEFORE songs:upgrade_full_now & wires all new callbacks
+        gw_txt = (SCRIPTS_DIR / "patch_gateway.py").read_text(encoding="utf-8")
+        for marker in (
+            "songs:upgrade_full",
+            "songs:upgrade_full_now",
+            "songs:more_edits:",
+            "more_edit_apply:",
+            "reject_mode:",
+            "reject_full_preset:",
+            "reject_sample_preset:",
+            "songs:approve_force",
+        ):
+            self.assertIn(marker, gw_txt, f"patch_gateway.py missing handler marker '{marker}'")
+        idx_def_wsf = gw_txt.find("def _write_song_fix_flag(")
+        idx_call_up = gw_txt.find('_write_song_fix_flag("upgrade_full"')
+        self.assertGreater(idx_def_wsf, 0)
+        self.assertGreater(idx_call_up, idx_def_wsf, "_write_song_fix_flag must be defined before songs:upgrade_full_now calls it")
+
 
 if __name__ == "__main__":
     unittest.main()
