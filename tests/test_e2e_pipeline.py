@@ -1197,6 +1197,125 @@ class TestHermeticE2EPipeline(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_10_sample_adjustments_and_upgrade_to_full_album_e2e(self):
+        """E2E: sample edits carry forward into upgrade_full, archive samples safely, switch state to mode='full'/220s, and patched gateway compiles."""
+        import py_compile
+
+        tmp = Path(tempfile.mkdtemp(prefix="e2e_sample_to_full_"))
+        try:
+            ap = _load_module("album_pipeline_e2e_s2f", SCRIPTS_DIR / "album_pipeline.py")
+            gw = _load_module("patch_gateway_e2e_s2f", SCRIPTS_DIR / "patch_gateway.py")
+
+            state_file = tmp / "pipeline_state.json"
+            lock_file = tmp / "album_pipeline.lock"
+            flags_dir = tmp / "flags"
+            exports_dir = tmp / "exports"
+            archive_root = tmp / "archive"
+            flags_dir.mkdir(parents=True)
+            (exports_dir / "arcade-mausoleum").mkdir(parents=True)
+            (exports_dir / "arcade-mausoleum" / "01_COIN_GRAVE_MASTER.flac").write_bytes(b"fLaC" + b"\x00" * 4096)
+
+            proposal = {
+                "album": "ARCADE MAUSOLEUM",
+                "tracks": ["COIN GRAVE", "CRT CANDLES", "JOYSTICK RITE", "PIXEL WAKE", "GAME OVER"],
+                "bpm": "140-148",
+                "key": "Fm",
+                "subgenre": "dark california bass / witch-house trap",
+                "brief": "Dark witch-house bass in Fm.",
+            }
+            ap._record_sample_adjustment(proposal, "remaster", [1, 2, 3, 4, 5], "Way heavier 808 sub-bass")
+            ap._record_sample_adjustment(proposal, "redo", [3], "Tighter less random instruments")
+
+            init_state = {
+                "proposal": proposal,
+                "mode": "sample",
+                "duration": 20,
+                "phase": 3,
+                "completed_tracks": [{"track": i, "title": t} for i, t in enumerate(proposal["tracks"], 1)],
+                "tracklist": [{"track": i, "title": t} for i, t in enumerate(proposal["tracks"], 1)],
+            }
+            state_file.write_text(json.dumps(init_state, indent=2), encoding="utf-8")
+
+            orig_state = ap.STATE_FILE
+            orig_lock = ap.LOCK_FILE
+            orig_flags = ap.FLAGS_DIR
+            orig_arch = ap._archive_and_clear_album_tracks
+            try:
+                ap.STATE_FILE = str(state_file)
+                ap.LOCK_FILE = str(lock_file)
+                ap.FLAGS_DIR = str(flags_dir)
+                ap._archive_and_clear_album_tracks = lambda slug, session_slugs=None, reason="album_remake": orig_arch(
+                    slug,
+                    session_slugs=session_slugs,
+                    reason=reason,
+                    daw_exports_base=str(tmp / "daw_exports"),
+                    daw_sessions_base=str(tmp / "daw_sessions"),
+                    music_exports_base=str(exports_dir),
+                    archive_base=str(archive_root),
+                    completed_tracks_file=str(tmp / "completed_tracks.json"),
+                )
+
+                # Execute CLI upgrade_full transition (simulating button/CLI sample -> full upgrade)
+                rc = ap.run_fix_songs_cli(
+                    None,
+                    "all",
+                    fix_mode="upgrade_full",
+                    feedback="Make Drop 2 hit even harder",
+                )
+                self.assertEqual(rc, 0)
+
+                updated = json.loads(state_file.read_text(encoding="utf-8"))
+                self.assertEqual(updated["mode"], "full")
+                self.assertEqual(int(updated["duration"]), 220)
+                self.assertTrue(updated.get("upgraded_from_samples"))
+                self.assertTrue(updated.get("force_fresh_phase1"))
+                self.assertEqual(updated["phase"], 1)
+                self.assertEqual(updated["tracklist"], [])
+                brief_after = updated["proposal"]["brief"]
+                self.assertIn("[USER REVISION]:", brief_after)
+                self.assertIn("Way heavier 808 sub-bass", brief_after)
+                self.assertIn("Tighter less random instruments", brief_after)
+                self.assertIn("Make Drop 2 hit even harder", brief_after)
+                # Sample exports archived safely
+                self.assertTrue(list(archive_root.rglob("*01_COIN_GRAVE_MASTER.flac")))
+            finally:
+                ap.STATE_FILE = orig_state
+                ap.LOCK_FILE = orig_lock
+                ap.FLAGS_DIR = orig_flags
+                ap._archive_and_clear_album_tracks = orig_arch
+
+            # Verify patched telegram.py compiles cleanly with all new More Edits & upgrade_full handlers
+            fake_tg = tmp / "telegram.py"
+            fake_tg.write_text(
+                "import os, logging\nlogger = logging.getLogger(__name__)\nclass Bot:\n"
+                "    async def _handle_callback(self, query):\n"
+                "        data = query.data\n"
+                "        # --- Update prompt callbacks ---\n"
+                "        return\n"
+                "    async def _handle_text_message(self, update):\n"
+                "        msg = update.message\n"
+                "        event = self._build_message_event(msg, MessageType.TEXT, update_id=update.update_id)\n"
+                "        return event\n"
+                "    async def _handle_command(self, update):\n"
+                "        msg = update.message\n"
+                "        event = self._build_message_event(msg, MessageType.COMMAND, update_id=update.update_id)\n"
+                "        return event\n",
+                encoding="utf-8",
+            )
+            orig_gw = gw.GATEWAY_FILE
+            try:
+                gw.GATEWAY_FILE = str(fake_tg)
+                self.assertTrue(gw.patch())
+                py_compile.compile(str(fake_tg), doraise=True)
+                patched_txt = fake_tg.read_text(encoding="utf-8")
+                self.assertIn("songs:upgrade_full", patched_txt)
+                self.assertIn("songs:more_edits:", patched_txt)
+                self.assertIn("reject_full_preset:", patched_txt)
+            finally:
+                gw.GATEWAY_FILE = orig_gw
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main()

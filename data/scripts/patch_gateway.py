@@ -448,8 +448,44 @@ PATCH_CODE = '''
                 _subprocess.Popen(_cmd, shell=True, env={**dict(os.environ)})
                 return
 
+            def _load_active_pipeline_meta():
+                import json as _j
+                try:
+                    with open('/opt/data/music/pipeline_state.json', 'r', encoding='utf-8') as _sf:
+                        _st = _j.load(_sf)
+                    _prop = _st.get('proposal') or {}
+                    return {
+                        "mode": str(_st.get('mode') or 'full').strip().lower(),
+                        "album": str(_prop.get('album') or 'Current Album').strip(),
+                        "adjustments": list(_prop.get('sample_adjustments') or []),
+                    }
+                except Exception:
+                    return {"mode": "full", "album": "Current Album", "adjustments": []}
+
             # ── Song Review Handlers ──
-            if choice == 'songs:approve':
+            if choice == 'songs:approve' or choice == 'songs:approve_force':
+                _pmeta = _load_active_pipeline_meta()
+                if choice == 'songs:approve' and _pmeta.get("mode") == "sample":
+                    from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+                    _guard_kb = [
+                        [InlineKeyboardButton("🚀 Produce Full Versions (Keep Edits)", callback_data="ap:songs:upgrade_full_now")],
+                        [InlineKeyboardButton("✨ More Edits on Samples First", callback_data="ap:songs:more_edits:all")],
+                        [
+                            InlineKeyboardButton("✅ Approve 20s Samples As-Is", callback_data="ap:songs:approve_force"),
+                            InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel"),
+                        ],
+                    ]
+                    await query.answer(text="⚡ Currently reviewing 20s samples!")
+                    try:
+                        await query.message.reply_text(
+                            f"⚡ <b>{_pmeta['album']}</b> is currently in <b>20s Sample Preview</b> mode.\\n"
+                            f"Tap <b>🚀 Produce Full Versions</b> to build the full ~3m40s/~4m album with your edits, or choose below:",
+                            parse_mode="HTML",
+                            reply_markup=InlineKeyboardMarkup(_guard_kb),
+                        )
+                    except Exception:
+                        pass
+                    return
                 os.makedirs('/tmp/pipeline_flags', exist_ok=True)
                 with open('/tmp/pipeline_flags/songs_approved', 'w') as f:
                     f.write('approved')
@@ -491,6 +527,66 @@ PATCH_CODE = '''
                 except Exception:
                     pass
 
+            if choice == 'songs:upgrade_full':
+                import json as _j
+                _pmeta = _load_active_pipeline_meta()
+                _adj_n = len(_pmeta.get("adjustments") or [])
+                _cred_line = ""
+                for _bp in ("/tmp/venice_balance_status.json", "/opt/data/music/venice_balance_status.json"):
+                    if os.path.exists(_bp):
+                        try:
+                            with open(_bp, "r", encoding="utf-8") as _bf:
+                                _b = _j.load(_bf)
+                            if isinstance(_b, dict) and _b.get("ok"):
+                                _cred_line = f"• Venice credits: <b>${float(_b.get('total_usd', 0)):.2f} USD</b> vs ~${float(_b.get('avg_album_cost_buffered', 16.95)):.2f} full album\\n"
+                                break
+                        except Exception:
+                            pass
+                _adj_line = f"• Saved sample edits to carry forward: <b>{_adj_n}</b>\\n" if _adj_n else "• Carries forward your approved sample vibe &amp; pacing\\n"
+                from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+                _up_kb = [
+                    [InlineKeyboardButton("🚀 Produce Full Versions Now (~$16.95)", callback_data="ap:songs:upgrade_full_now")],
+                    [InlineKeyboardButton("✏️ Add Final Note & Produce Full", callback_data="ap:songfix_custom:all:upgrade_full")],
+                    [
+                        InlineKeyboardButton("✨ More Edits First", callback_data="ap:songs:more_edits:all"),
+                        InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel"),
+                    ],
+                ]
+                await query.answer(text="🚀 Upgrade samples to full album")
+                try:
+                    await query.message.reply_text(
+                        f"🚀 <b>Produce Full Versions — {_pmeta['album']}</b>\\n"
+                        f"{_adj_line}{_cred_line}"
+                        f"<i>Archives the 20s sample previews safely and produces all 5 full-length tracks (~3m40s chapters + ~4m closer) with DAW mastering:</i>",
+                        parse_mode="HTML",
+                        reply_markup=InlineKeyboardMarkup(_up_kb),
+                    )
+                except Exception as _e:
+                    logger.error("[Telegram] upgrade_full menu error: %s", _e)
+                return
+
+            if choice == 'songs:upgrade_full_now':
+                _pmeta = _load_active_pipeline_meta()
+                _write_song_fix_flag("upgrade_full", "all", "")
+                await query.answer(text="🚀 Phase [1/6] Producing Full Album!\\nCarrying forward sample edits · Est: ~26m gen + ~4m 40s master", show_alert=True)
+                try:
+                    await query.edit_message_text(
+                        f"🚀 <b>Producing Full Versions — {_pmeta['album']}</b>\\n"
+                        f"<i>Archiving 20s sample previews safely and building full ~3m40s/~4m studio masters carrying forward your sample edits...</i>",
+                        parse_mode="HTML",
+                        reply_markup=None,
+                    )
+                except Exception:
+                    try:
+                        await query.message.reply_text(
+                            f"🚀 <b>Producing Full Versions — {_pmeta['album']}</b>\\n"
+                            f"<i>Building full ~3m40s/~4m studio masters carrying forward your sample edits...</i>",
+                            parse_mode="HTML",
+                        )
+                    except Exception:
+                        pass
+                return
+
             def _set_pending_song_action(_chat_id, _mode, _targets, _label, _placement=""):
                 import json as _j, time as _t
                 _data = {
@@ -522,9 +618,14 @@ PATCH_CODE = '''
 
             # ── Update All Songs Menu ──
             if choice == 'songs:album_menu':
+                _pmeta = _load_active_pipeline_meta()
+                _is_s = (_pmeta.get("mode") == "sample")
                 await query.answer(text='🎛️ Update all songs options')
                 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
                 _all_kb = [
+                    [
+                        InlineKeyboardButton("✨ More Edits (Vibe / Tempo / Style)", callback_data="ap:songs:more_edits:all"),
+                    ],
                     [
                         InlineKeyboardButton("🎻 Add Instrument to ALL (~$0.95)", callback_data="ap:songfix_menu:all:add_instrument"),
                     ],
@@ -537,20 +638,114 @@ PATCH_CODE = '''
                     [
                         InlineKeyboardButton("🔄 Redo ALL w/ Custom Note", callback_data="ap:songfix_custom:all:redo"),
                     ],
-                    [
-                        InlineKeyboardButton("🔁 Remake Entire Album (~$16.95)", callback_data="ap:songs:reject"),
-                        InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel"),
-                    ],
                 ]
+                if _is_s:
+                    _all_kb.append([
+                        InlineKeyboardButton("🚀 Produce Full Versions (Keep Edits)", callback_data="ap:songs:upgrade_full"),
+                    ])
+                _all_kb.append([
+                    InlineKeyboardButton("🔁 Reproduce Whole Album", callback_data="ap:songs:reject"),
+                    InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel"),
+                ])
                 try:
                     await query.message.reply_text(
-                        "🎛️ <b>Update All Songs on This Album</b>\\n"
-                        "Choose how to update all 5 tracks (prior masters are safely archived before any change):",
+                        f"🎛️ <b>{'Adjust All 5 Samples' if _is_s else 'Update All Songs on This Album'}</b>\\n"
+                        "Choose how to update all 5 tracks (prior takes are safely archived before any change):",
                         parse_mode="HTML",
                         reply_markup=InlineKeyboardMarkup(_all_kb),
                     )
                 except Exception as _e:
                     logger.error("[Telegram] Failed to send album_menu: %s", _e)
+                return
+
+            # ── Expanded More Edits Menu (works on 1 track, multi-track selection, or ALL 5) ──
+            if choice.startswith('songs:more_edits:'):
+                _tgt = choice.split(':', 2)[-1] or 'all'
+                if _tgt == 'none':
+                    await query.answer(text='⚠️ Tap at least 1 track first!', show_alert=True)
+                    return
+                _pmeta = _load_active_pipeline_meta()
+                _is_s = (_pmeta.get("mode") == "sample")
+                _tgt_label = "ALL 5 Samples" if (_tgt == "all" and _is_s) else ("ALL 5 Tracks" if _tgt == "all" else f"Track(s) {_tgt}")
+                await query.answer(text=f"✨ More edits for {_tgt_label}")
+                from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+                _me_kb = [
+                    [
+                        InlineKeyboardButton("🔊 Heavier 808 & Sub", callback_data=f"ap:more_edit_apply:{_tgt}:redo:heavy_808"),
+                        InlineKeyboardButton("🔥 Start/Stop Bounce", callback_data=f"ap:more_edit_apply:{_tgt}:redo:bounce"),
+                    ],
+                    [
+                        InlineKeyboardButton("🌑 Darker Witch-House", callback_data=f"ap:more_edit_apply:{_tgt}:redo:darker"),
+                        InlineKeyboardButton("🎯 Tighter / Less Random", callback_data=f"ap:more_edit_apply:{_tgt}:redo:tighter"),
+                    ],
+                    [
+                        InlineKeyboardButton("⚡ Faster (+8 BPM)", callback_data=f"ap:more_edit_apply:{_tgt}:redo:faster"),
+                        InlineKeyboardButton("🌙 Slower (-8 BPM)", callback_data=f"ap:more_edit_apply:{_tgt}:redo:slower"),
+                    ],
+                    [
+                        InlineKeyboardButton("🌌 More Melodic / Wide", callback_data=f"ap:more_edit_apply:{_tgt}:redo:melodic"),
+                        InlineKeyboardButton("🚫 Pure Instrumental", callback_data=f"ap:more_edit_apply:{_tgt}:redo:clean"),
+                    ],
+                    [
+                        InlineKeyboardButton("🎛️ Mix/DSP ($0)", callback_data=f"ap:songfix_menu:{_tgt}:remaster"),
+                        InlineKeyboardButton("🎻 Add Inst.", callback_data=f"ap:songfix_menu:{_tgt}:add_instrument"),
+                        InlineKeyboardButton("🪘 Add Sample", callback_data=f"ap:songfix_menu:{_tgt}:add_sample"),
+                    ],
+                    [
+                        InlineKeyboardButton("✏️ Custom Edit Note", callback_data=f"ap:songfix_custom:{_tgt}:redo"),
+                        InlineKeyboardButton("🔁 Reproduce Whole Album", callback_data="ap:songs:reject"),
+                    ],
+                ]
+                if _is_s:
+                    _me_kb.append([
+                        InlineKeyboardButton("🚀 Produce Full Versions (Keep Edits)", callback_data="ap:songs:upgrade_full"),
+                        InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel"),
+                    ])
+                else:
+                    _me_kb.append([InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel")])
+                _cost_hint = "~$0.48/sample" if _is_s else "~$3.29/track"
+                _hdr = (
+                    f"✨ <b>More Edits — {_tgt_label}</b>\\n"
+                    f"<i>Pick a 1-tap musical adjustment ({_cost_hint} for creative redo, $0 for Mix/DSP), or jump to Reproduce Whole Album:</i>"
+                )
+                try:
+                    await query.message.reply_text(_hdr, parse_mode="HTML", reply_markup=InlineKeyboardMarkup(_me_kb))
+                except Exception as _e:
+                    logger.error("[Telegram] more_edits menu error: %s", _e)
+                return
+
+            if choice.startswith('more_edit_apply:'):
+                _sp = choice.split(':')
+                _tgt = _sp[1] if len(_sp) > 1 else 'all'
+                _fmode = _sp[2] if len(_sp) > 2 else 'redo'
+                _code = _sp[3] if len(_sp) > 3 else 'heavy_808'
+                _me_map = {
+                    "heavy_808": "Way heavier dominant California 808 sub-bass glides with deeper chest-rattling low-end weight and cohesive Reese undertow",
+                    "bounce": "Catchy start/stop trap bounce with crisp 1-2 beat drum pocket pauses over lingering dark reverb tails slamming back into heavy gliding 808s",
+                    "darker": "Darker, heavier occult witch-house mood with ominous detuned analog Hoover leads and cavernous gated ritual snares",
+                    "tighter": "Tighter, cleaner, less random composition — lock strictly to 2-3 cohesive core instruments over one repeating 4-bar minor groove with zero cluttered overlays",
+                    "faster": "Faster tempo (+8 BPM), harder relentless driving midnight momentum, sharp gated snares and tight syncopated hi-hats",
+                    "slower": "Slower, deeper hypnotic tempo (-8 BPM), heavy lowrider 808 portamento slides and spacious cavernous nocturnal atmosphere",
+                    "melodic": "Richer haunting minor synth lead melodies and widescreen cinematic dark pads floating over dominant gliding 808 bass",
+                    "clean": "100% pure synth and bass instrumental — strictly zero vocals, zero choir pads, zero vocal chops, crisp structured groove",
+                }
+                _fb = _me_map.get(_code, "Tighter cohesive VØIDRIDE Witch-House Bass energy and deeper 808 glides")
+                _pmeta = _load_active_pipeline_meta()
+                _is_s = (_pmeta.get("mode") == "sample")
+                _write_song_fix_flag(_fmode, _tgt, _fb)
+                _tgt_label = "ALL 5 Samples" if (_tgt == "all" and _is_s) else ("ALL 5 Tracks" if _tgt == "all" else f"Track(s) {_tgt}")
+                _est = "~1m 20s/sample" if _is_s else "~5m/track"
+                await query.answer(text=f"✨ Applying '{_code}' on {_tgt_label}\\nEst: {_est}", show_alert=True)
+                try:
+                    await query.edit_message_text(
+                        f"✨ <b>Applying Edit ({_code}) on {_tgt_label}</b>\\n"
+                        f"• Direction: <i>{_fb}</i>\\n"
+                        f"<i>{'Saved to sample edit history so Full Album upgrade will keep this adjustment.' if _is_s else 'Prior master(s) archived safely before replacing.'}</i>",
+                        parse_mode="HTML",
+                        reply_markup=None,
+                    )
+                except Exception:
+                    pass
                 return
 
             # ── Multi-Track Toggle Picker ──
@@ -592,14 +787,17 @@ PATCH_CODE = '''
                     _mkb.append(_row)
                 _sel_spec = ",".join(str(x) for x in sorted(_picked)) if _picked else "none"
                 _mkb.append([
+                    InlineKeyboardButton("✨ More Edits", callback_data=f"ap:songs:more_edits:{_sel_spec}"),
                     InlineKeyboardButton("🎛️ Mix/DSP ($0)", callback_data=f"ap:songfix_menu:{_sel_spec}:remaster"),
-                    InlineKeyboardButton("🎻 Add Instrument", callback_data=f"ap:songfix_menu:{_sel_spec}:add_instrument"),
                 ])
                 _mkb.append([
+                    InlineKeyboardButton("🎻 Add Instrument", callback_data=f"ap:songfix_menu:{_sel_spec}:add_instrument"),
                     InlineKeyboardButton("🪘 Add Sample", callback_data=f"ap:songfix_menu:{_sel_spec}:add_sample"),
-                    InlineKeyboardButton("🔄 Full Redo", callback_data=f"ap:songfix_custom:{_sel_spec}:redo"),
                 ])
-                _mkb.append([InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel")])
+                _mkb.append([
+                    InlineKeyboardButton("🔄 Full Redo", callback_data=f"ap:songfix_custom:{_sel_spec}:redo"),
+                    InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel"),
+                ])
                 _sel_txt = (", ".join(f"#{x}" for x in sorted(_picked))) if _picked else "<i>none selected yet</i>"
                 _body = f"🎯 <b>Pick Tracks to Update Together</b>\\nSelected: {_sel_txt}\\n<i>Tap tracks to check/uncheck, then pick an action below:</i>"
                 await query.answer(text=f"Selected: {len(_picked)} track(s)")
@@ -621,23 +819,22 @@ PATCH_CODE = '''
                 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
                 _redo_buttons = [
                     [
+                        InlineKeyboardButton("✨ More Edits (Vibe/Tempo)", callback_data=f"ap:songs:more_edits:{track_num}"),
                         InlineKeyboardButton("🎛️ Quick Mix/DSP ($0)", callback_data=f"ap:songfix_menu:{track_num}:remaster"),
-                        InlineKeyboardButton("🎻 Add Instrument (+$0.19)", callback_data=f"ap:songfix_menu:{track_num}:add_instrument"),
                     ],
                     [
+                        InlineKeyboardButton("🎻 Add Instrument (+$0.19)", callback_data=f"ap:songfix_menu:{track_num}:add_instrument"),
                         InlineKeyboardButton("🪘 Add Sample (+$0.02)", callback_data=f"ap:songfix_menu:{track_num}:add_sample"),
-                        InlineKeyboardButton("✏️ Custom Full Redo", callback_data=f"ap:songfix_custom:{track_num}:redo"),
                     ],
                     [
                         InlineKeyboardButton("🔥 Start/Stop + Heavy 808", callback_data=f"ap:redo_preset:{track_num}:bounce"),
                         InlineKeyboardButton("🔊 Way More Sub-Bass", callback_data=f"ap:redo_preset:{track_num}:bass"),
                     ],
                     [
-                        InlineKeyboardButton("🌫️ Darker Witch-House", callback_data=f"ap:redo_preset:{track_num}:darker"),
-                        InlineKeyboardButton("⚡ Faster Nightride", callback_data=f"ap:redo_preset:{track_num}:faster"),
+                        InlineKeyboardButton("🎯 Tighter / Less Random", callback_data=f"ap:more_edit_apply:{track_num}:redo:tighter"),
+                        InlineKeyboardButton("✏️ Custom Redo Note", callback_data=f"ap:songfix_custom:{track_num}:redo"),
                     ],
                     [
-                        InlineKeyboardButton("🚫 Pure Instrumental", callback_data=f"ap:redo_preset:{track_num}:clean"),
                         InlineKeyboardButton("↩️ Cancel", callback_data="ap:redo_cancel"),
                     ],
                 ]
@@ -783,9 +980,12 @@ PATCH_CODE = '''
                     _tgt_disp = 'ALL 5 Tracks' if _tgt == 'all' else f'Track(s) {_tgt}'
                     _mode_names = {
                         'remaster': ('Quick Mix/DSP Fix ($0)', 'e.g. "Way more bass, darker top end, cleaner reverb, harder sidechain pump"'),
-                        'add_instrument': ('Add Extra Instrument (~$0.19/track)', 'e.g. "Dark bowed solo cello in breakdowns" or "haunted acid 303 counter-arp"'),
+                        'add_instrument': ('Add Extra Instrument (~$0.19/track)', 'e.g. "Slow dark bowed solo cello swells in breakdowns" or "low Gothic pipe organ pedal"'),
                         'add_sample': ('Add Custom Sample (~$0.02/track)', 'e.g. "Distant metallic train brake screech" or "cold cathedral bell toll"'),
-                        'redo': ('Full Track Redo (~$3.29/track)', 'e.g. "Heavier West Coast 808 slides, tighter start/stop trap drops, darker atmosphere"'),
+                        'redo': ('Track Redo', 'e.g. "Heavier West Coast 808 slides, tighter start/stop trap drops, less random instruments"'),
+                        'upgrade_full': ('Produce Full Album (Keep Sample Edits)', 'e.g. "Keep the darker bass from the samples and make the drops hit harder on full versions"'),
+                        'remake_full': ('Reproduce Whole Album as FULL Tracks (~$16.95)', 'e.g. "Heavier 808 glides, tighter cohesive instruments, darker witch-house nightride energy"'),
+                        'remake_samples': ('Reproduce Whole Album as Fresh 20s Samples (~$2.40)', 'e.g. "Slower tempo, heavier sub-bass, cleaner melody hooks"'),
                     }
                     _mn, _hint = _mode_names.get(_fmode, ('Song Update', 'Describe what you want changed'))
                     _label = f'{_mn} — {_tgt_disp}'
@@ -848,49 +1048,94 @@ PATCH_CODE = '''
                     except Exception: pass
                 return
 
-            # Interactive Remake Entire Album: authentic VØIDRIDE preset directions (archives Take 1 safely!)
-            if choice == 'songs:reject':
-                await query.answer(text='🔁 Select direction for album remake')
+            # Interactive Reproduce Whole Album: supports Full Album upgrade/remake OR Fresh 20s Samples!
+            if choice == 'songs:reject' or choice.startswith('reject_mode:'):
+                _pmeta = _load_active_pipeline_meta()
+                _is_s = (_pmeta.get("mode") == "sample")
                 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+
+                if choice == 'songs:reject' and _is_s:
+                    await query.answer(text='🔁 Choose how to reproduce the whole album')
+                    _choice_kb = [
+                        [InlineKeyboardButton("🚀 Produce Full Versions (Keep Sample Edits)", callback_data="ap:songs:upgrade_full_now")],
+                        [InlineKeyboardButton("🔁 Reproduce FULL Album (New Direction)…", callback_data="ap:reject_mode:full")],
+                        [InlineKeyboardButton("⚡ Reproduce Fresh 20s Samples (New Direction)…", callback_data="ap:reject_mode:sample")],
+                        [
+                            InlineKeyboardButton("✨ More Edits First", callback_data="ap:songs:more_edits:all"),
+                            InlineKeyboardButton("↩️ Cancel", callback_data="ap:reject_cancel"),
+                        ],
+                    ]
+                    try:
+                        await query.message.reply_text(
+                            f"🔁 <b>Reproduce Whole Album — {_pmeta['album']}</b>\\n"
+                            f"<i>You are reviewing 20s Sample Previews. Choose whether to produce the FULL ~3m40s/~4m album or fresh 20s samples:</i>",
+                            parse_mode="HTML",
+                            reply_markup=InlineKeyboardMarkup(_choice_kb),
+                        )
+                    except Exception as _e:
+                        logger.error("[Telegram] Failed to send sample reproduce picker: %s", _e)
+                    return
+
+                _target_len = choice.split(':')[-1] if choice.startswith('reject_mode:') else ('sample' if _is_s else 'full')
+                _preset_prefix = "ap:reject_full_preset:" if _target_len == "full" else "ap:reject_sample_preset:"
+                _custom_cb = "ap:songfix_custom:all:remake_full" if _target_len == "full" else "ap:songfix_custom:all:remake_samples"
+                await query.answer(text='🔁 Select direction for whole album reproduction')
                 _reject_buttons = [
                     [
-                        InlineKeyboardButton("🔥 Start/Stop Trap + Heavy 808", callback_data="ap:reject_preset:bounce"),
+                        InlineKeyboardButton("🔥 Start/Stop Trap + Heavy 808", callback_data=f"{_preset_prefix}bounce"),
+                        InlineKeyboardButton("🎯 Tighter / Less Random Inst.", callback_data=f"{_preset_prefix}tighter"),
                     ],
                     [
-                        InlineKeyboardButton("🌑 Darker / Slower Witch-House", callback_data="ap:reject_preset:dark"),
-                        InlineKeyboardButton("⚡ Faster Nightride", callback_data="ap:reject_preset:faster"),
+                        InlineKeyboardButton("🌑 Darker / Slower Witch-House", callback_data=f"{_preset_prefix}dark"),
+                        InlineKeyboardButton("⚡ Faster Nightride", callback_data=f"{_preset_prefix}faster"),
                     ],
                     [
-                        InlineKeyboardButton("🏭 Heavy Industrial Bass", callback_data="ap:reject_preset:industrial"),
-                        InlineKeyboardButton("✏️ Custom Direction", callback_data="ap:reject_custom"),
+                        InlineKeyboardButton("🏭 Heavy Industrial Bass", callback_data=f"{_preset_prefix}industrial"),
+                        InlineKeyboardButton("✏️ Custom Direction", callback_data=_custom_cb),
                     ],
                     [InlineKeyboardButton("↩️ Cancel", callback_data="ap:reject_cancel")],
                 ]
+                _len_hdr = "Full Album (~$16.95 buffered · ~3m40s + ~4m closer)" if _target_len == "full" else "Fresh 20s Samples (~$2.40)"
                 try:
-                    await query.message.reply_text(
-                        "🔁 <b>Remake Entire Album</b> <i>(~$16.95 buffered · archives current 5 masters safely first)</i>\\n"
-                        "Choose a new cohesive sonic direction, or tap <b>✏️ Custom Direction</b> to type your own:",
-                        parse_mode="HTML",
-                        reply_markup=InlineKeyboardMarkup(_reject_buttons),
+                    _txt_r = (
+                        f"🔁 <b>Reproduce Whole Album — {_len_hdr}</b>\\n"
+                        f"<i>Prior take is safely archived first. Pick a cohesive direction or tap <b>✏️ Custom Direction</b>:</i>"
                     )
+                    if choice.startswith('reject_mode:'):
+                        await query.edit_message_text(_txt_r, parse_mode="HTML", reply_markup=InlineKeyboardMarkup(_reject_buttons))
+                    else:
+                        await query.message.reply_text(_txt_r, parse_mode="HTML", reply_markup=InlineKeyboardMarkup(_reject_buttons))
                 except Exception as _e:
                     logger.error("[Telegram] Failed to send reject buttons: %s", _e)
                 return
 
-            if choice.startswith('reject_preset:'):
+            if choice.startswith('reject_preset:') or choice.startswith('reject_full_preset:') or choice.startswith('reject_sample_preset:'):
                 preset_type = choice.split(':')[-1]
                 reject_map = {
                     "bounce": "Way more bass (deeper, dominant West Coast 808 sub-bass), catchy start/stop trap vibes with dynamic rhythmic pauses & tension/release, solid nightride feel throughout, every track a structured intentional cohesive composition — NOT too trippy or weird",
+                    "tighter": "Tighter, cleaner, less random cohesive instrumentation locked to a disciplined 3-voice ensemble over repeating 4-bar minor motifs, dominant gliding West Coast 808 sub-bass, zero cluttered random overlays",
                     "dark": "Darker, heavier 808 sub-bass, slower hypnotic witch-house tempo, coiling Reese bass, and ominous detuned analog pads (pure instrumental, cohesive compositions)",
                     "faster": "Faster relentless nightride momentum, heavy gliding West Coast 808 sub-bass, sharp gated ritual snares, crisp rolling hi-hats, and cohesive dark synth leads (strictly instrumental)",
                     "industrial": "Heavy industrial witch-house bass with distorted metallic textures, massive sub-bass pressure, cavernous gated snares, and structured driving nightride energy",
                 }
                 directive = reject_map.get(preset_type, "Fresh cohesive VØIDRIDE Witch-House Bass take with heavier 808 sub-bass")
-                _write_song_fix_flag("remake_album", "all", directive)
-                await query.answer(text=f'⏳ Phase [1/6] Full Album Remake ({preset_type})\\nPrior take archived safely · Est: ~26m gen + ~4m 40s master', show_alert=True)
+                if choice.startswith('reject_full_preset:'):
+                    _rmode = "remake_full"
+                    _rlbl = "Full Album Reproduction"
+                    _rest = "~26m gen + ~4m 40s master"
+                elif choice.startswith('reject_sample_preset:'):
+                    _rmode = "remake_samples"
+                    _rlbl = "Fresh 20s Samples Reproduction"
+                    _rest = "~5m sample generation"
+                else:
+                    _rmode = "remake_album"
+                    _rlbl = "Full Album Remake"
+                    _rest = "~26m gen + ~4m 40s master"
+                _write_song_fix_flag(_rmode, "all", directive)
+                await query.answer(text=f'⏳ Phase [1/6] {_rlbl} ({preset_type})\\nPrior take archived safely · Est: {_rest}', show_alert=True)
                 try:
                     await query.edit_message_text(
-                        f"🔁 <b>Full Album Remake Started</b>\\n• New Direction: <i>{directive}</i>\\n<i>Current 5 masters are being archived safely before Phase 1 regenerates fresh tracks.</i>",
+                        f"🔁 <b>{_rlbl} Started</b>\\n• New Direction: <i>{directive}</i>\\n<i>Current 5 tracks are being archived safely before Phase 1 regenerates fresh tracks.</i>",
                         parse_mode="HTML",
                         reply_markup=None,
                     )

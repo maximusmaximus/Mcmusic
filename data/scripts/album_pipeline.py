@@ -2604,6 +2604,61 @@ def _apply_revision_to_proposal_brief(proposal, feedback):
     return updated
 
 
+def _record_sample_adjustment(proposal, fix_mode, targets, feedback, placement=""):
+    """Record adjustments dialed in during sample review so upgrading to Full Album preserves every edit."""
+    if not isinstance(proposal, dict):
+        return []
+    fb = str(feedback or "").strip()
+    if not fb:
+        return proposal.get("sample_adjustments") or []
+    adj_list = proposal.get("sample_adjustments")
+    if not isinstance(adj_list, list):
+        adj_list = []
+    entry = {
+        "mode": str(fix_mode or "redo"),
+        "targets": list(targets) if isinstance(targets, (list, tuple)) else targets,
+        "feedback": fb,
+        "placement": str(placement or "").strip(),
+    }
+    if not adj_list or adj_list[-1] != entry:
+        adj_list.append(entry)
+    proposal["sample_adjustments"] = adj_list[-15:]
+    return proposal["sample_adjustments"]
+
+
+def _build_sample_to_full_revision_note(proposal, extra_feedback="", tracklist=None):
+    """Synthesize all accumulated sample-preview adjustments + any final note into one clear
+    cohesive directive for upgrading samples into full-length album tracks.
+    """
+    parts = []
+    adjs = (proposal or {}).get("sample_adjustments") if isinstance(proposal, dict) else []
+    if isinstance(adjs, list) and adjs:
+        titles_by_num = {}
+        for t in (tracklist or []):
+            if isinstance(t, dict) and t.get("track"):
+                titles_by_num[int(t["track"])] = str(t.get("title") or f"Track {t['track']}").upper()
+        for adj in adjs[-8:]:
+            if not isinstance(adj, dict):
+                continue
+            m = str(adj.get("mode") or "edit")
+            fb = str(adj.get("feedback") or "").strip()
+            if not fb:
+                continue
+            tgts = adj.get("targets")
+            if isinstance(tgts, list) and 0 < len(tgts) < 5:
+                lbls = [f"Track {n} ({titles_by_num.get(n, f'T{n}')})" for n in tgts]
+                scope = ", ".join(lbls)
+            else:
+                scope = "All tracks"
+            parts.append(f"{scope} [{m}]: {fb}")
+    extra = str(extra_feedback or "").strip()
+    if extra:
+        parts.append(f"Final direction for full album: {extra}")
+    if not parts:
+        return "Expand the approved sample preview vibe, groove, and sonic balance into full cohesive ~3m40s album chapters + ~4m closer with progressive evolution and natural 8-bar fade-outs."
+    return "Carry forward all approved sample adjustments into full-length tracks — " + "; ".join(parts)
+
+
 def _parse_mix_tweaks_local(feedback):
     """Translate plain-English DSP/mix tweak feedback into bounded auto_processor mix_tweaks dict."""
     try:
@@ -2651,7 +2706,7 @@ def _parse_target_track_nums(spec, total_tracks=5):
 
 def parse_song_fix_flag(flag, content, total_tracks=5):
     """Normalize legacy & structured Phase 3 review flags into a unified song-fix action dict.
-    Returns dict with keys: mode ('redo'|'remake_album'|'add_instrument'|'add_sample'|'remaster'),
+    Returns dict with keys: mode ('redo'|'remake_album'|'remake_full'|'remake_samples'|'upgrade_full'|'add_instrument'|'add_sample'|'remaster'),
     targets (list[int]), feedback (str), placement (str). Returns None if not a fix/redo flag.
     """
     f = str(flag or "").strip()
@@ -2667,6 +2722,15 @@ def parse_song_fix_flag(flag, content, total_tracks=5):
             "reject": "remake_album",
             "remake": "remake_album",
             "album": "remake_album",
+            "reproduce_album": "remake_album",
+            "remake_album_full": "remake_full",
+            "reproduce_full": "remake_full",
+            "remake_album_samples": "remake_samples",
+            "reproduce_samples": "remake_samples",
+            "produce_full": "upgrade_full",
+            "full_versions": "upgrade_full",
+            "upgrade_to_full": "upgrade_full",
+            "samples_to_full": "upgrade_full",
             "instrument": "add_instrument",
             "add_inst": "add_instrument",
             "sample": "add_sample",
@@ -2679,11 +2743,16 @@ def parse_song_fix_flag(flag, content, total_tracks=5):
             "redo_all": "redo",
         }
         mode = alias_map.get(mode, mode)
-        if mode not in ("redo", "remake_album", "add_instrument", "add_sample", "remaster"):
+        valid_modes = (
+            "redo", "remake_album", "remake_full", "remake_samples",
+            "upgrade_full", "add_instrument", "add_sample", "remaster",
+        )
+        if mode not in valid_modes:
             mode = "redo"
+        album_wide_modes = ("remake_album", "remake_full", "remake_samples", "upgrade_full")
         targets = (
             list(range(1, max(1, int(total_tracks or 5)) + 1))
-            if mode == "remake_album"
+            if mode in album_wide_modes
             else _parse_target_track_nums(data.get("targets", "all"), total_tracks=total_tracks)
         )
         return {
@@ -2692,6 +2761,22 @@ def parse_song_fix_flag(flag, content, total_tracks=5):
             "feedback": str(data.get("feedback") or "").strip(),
             "placement": str(data.get("placement") or "").strip().lower(),
             "reuse_existing": bool(data.get("reuse_existing", False)),
+        }
+
+    if f == "songs_upgrade_full":
+        return {
+            "mode": "upgrade_full",
+            "targets": list(range(1, max(1, int(total_tracks or 5)) + 1)),
+            "feedback": raw,
+            "placement": "",
+        }
+
+    if f == "songs_remake_full":
+        return {
+            "mode": "remake_full",
+            "targets": list(range(1, max(1, int(total_tracks or 5)) + 1)),
+            "feedback": raw,
+            "placement": "",
         }
 
     if f == "songs_rejected" or f == "songs_remake_album":
@@ -3414,17 +3499,30 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
 
 
 # ── Phase 3: Song Review ────────────────────────────────────────────────
-def build_song_review_keyboard(tracklist):
+def build_song_review_keyboard(tracklist, mode="full"):
     """Build compact interactive Telegram review keyboard supporting single-track, multi-track,
-    album-wide updates (add instrument/sample/mix tweak), and full album remake.
+    album-wide updates, expanded 'More Edits', sample-to-full album upgrade (when mode == 'sample'),
+    and full-album reproduction.
     """
-    buttons = [
-        [{"text": "✅ Approve All Songs", "callback_data": "ap:songs:approve"}],
-        [
-            {"text": "🎛️ Update All Songs", "callback_data": "ap:songs:album_menu"},
-            {"text": "🎯 Pick Multiple Tracks", "callback_data": "ap:songs:multi_start"},
-        ],
-    ]
+    is_sample = str(mode or "full").strip().lower() == "sample"
+    if is_sample:
+        buttons = [
+            [{"text": "🚀 Produce Full Versions (Keep Edits)", "callback_data": "ap:songs:upgrade_full"}],
+            [
+                {"text": "🎛️ Adjust All Samples", "callback_data": "ap:songs:album_menu"},
+                {"text": "🎯 Pick Multiple Tracks", "callback_data": "ap:songs:multi_start"},
+            ],
+            [{"text": "✨ More Edits (Vibe / Tempo / Style)", "callback_data": "ap:songs:more_edits:all"}],
+        ]
+    else:
+        buttons = [
+            [{"text": "✅ Approve All Songs", "callback_data": "ap:songs:approve"}],
+            [
+                {"text": "🎛️ Update All Songs", "callback_data": "ap:songs:album_menu"},
+                {"text": "🎯 Pick Multiple Tracks", "callback_data": "ap:songs:multi_start"},
+            ],
+            [{"text": "✨ More Edits (Vibe / Tempo / Style)", "callback_data": "ap:songs:more_edits:all"}],
+        ]
     row = []
     for t in tracklist:
         n = t.get("track")
@@ -3436,18 +3534,29 @@ def build_song_review_keyboard(tracklist):
             row = []
     if row:
         buttons.append(row)
-    buttons.append([
-        {"text": "📥 Re-package FLACs", "callback_data": "ap:songs:flac"},
-        {"text": "🔁 Remake Entire Album", "callback_data": "ap:songs:reject"},
-    ])
+    if is_sample:
+        buttons.append([
+            {"text": "🔁 Reproduce Whole Album", "callback_data": "ap:songs:reject"},
+            {"text": "📥 Package Samples", "callback_data": "ap:songs:flac"},
+        ])
+    else:
+        buttons.append([
+            {"text": "📥 Re-package FLACs", "callback_data": "ap:songs:flac"},
+            {"text": "🔁 Reproduce Whole Album", "callback_data": "ap:songs:reject"},
+        ])
     return buttons
 
 
-def phase_3_song_review(tracklist, proposal=None, dashboard=None, updated_tracks=None):
+def phase_3_song_review(tracklist, proposal=None, dashboard=None, updated_tracks=None, mode="full"):
+    is_sample = str(mode or "full").strip().lower() == "sample"
     if dashboard:
         dashboard.set_phase(
             3,
-            detail="Masters ready — waiting for your approval or revisions below",
+            detail=(
+                "Sample previews ready — adjust samples or produce full versions below"
+                if is_sample
+                else "Masters ready — waiting for your approval or revisions below"
+            ),
             items_total=0,
             waiting_review=True,
             notify_popup=True,
@@ -3456,14 +3565,23 @@ def phase_3_song_review(tracklist, proposal=None, dashboard=None, updated_tracks
     album_name = proposal.get("album", "Release") if proposal else "Album"
     total_tracks = len(tracklist)
     upd_set = {int(x) for x in (updated_tracks or []) if str(x).isdigit()}
+    adj_count = len((proposal or {}).get("sample_adjustments") or [])
 
-    # 1. Send clear, structured master preview announcement
+    # 1. Send clear, structured preview announcement
     if upd_set and len(upd_set) < total_tracks:
         upd_label = ", ".join(str(x) for x in sorted(upd_set))
+        kind_lbl = "Sample Preview(s)" if is_sample else "Track(s)"
         send_message(
-            f"✨ <b>{html.escape(album_name)} — Track(s) {upd_label} Updated & Mastered</b>\n"
+            f"✨ <b>{html.escape(album_name)} — {kind_lbl} {upd_label} Updated</b>\n"
             f"━━━━━━━━━━━━━━━━━━━━━━\n"
-            f"🎧 Listen to the refreshed 320kbps MP3 preview(s) below (full album archive updated too):"
+            f"🎧 Listen to the refreshed 320kbps MP3 preview(s) below:"
+        )
+    elif is_sample:
+        adj_badge = f"\n📝 <i>{adj_count} edit(s) logged — will automatically carry into Full Album production.</i>" if adj_count else ""
+        send_message(
+            f"⚡ <b>{html.escape(album_name)} — All {total_tracks} Sample Previews Ready (20s)</b>\n"
+            f"━━━━━━━━━━━━━━━━━━━━━━\n"
+            f"🎧 Listen below, adjust any track(s) with buttons, or upgrade straight into full-length songs:{adj_badge}"
         )
     else:
         send_message(
@@ -3502,23 +3620,34 @@ def phase_3_song_review(tracklist, proposal=None, dashboard=None, updated_tracks
 
         if mp3 and os.path.exists(mp3):
             badge = "✨ UPDATED · " if (upd_set and int(track_num or 0) in upd_set) else ""
-            send_audio(mp3, caption=f"🎵 {badge}[{track_num}/{total_tracks}] {title} (Mastered · {bpm} BPM · {key})")
+            tag_lbl = "20s Sample" if is_sample else "Mastered"
+            send_audio(mp3, caption=f"🎵 {badge}[{track_num}/{total_tracks}] {title} ({tag_lbl} · {bpm} BPM · {key})")
 
     # 3. Always package and deliver BOTH external and internal download links
     _package_and_share_flacs(tracklist, proposal)
 
-    # 4. Upgraded interactive review buttons (Approve / Update All / Pick Multiple / Fix Track / Remake Album)
-    buttons = build_song_review_keyboard(tracklist)
+    # 4. Mode-aware interactive review buttons
+    buttons = build_song_review_keyboard(tracklist, mode=mode)
 
-    send_message(
-        "👆 <b>Review your tracks — tap a button below or reply in chat:</b>\n"
-        "• <b>🎛️ Update All Songs</b> — add an instrument/sample or tweak bass/mix on every track\n"
-        "• <b>🎯 Pick Multiple Tracks</b> — check specific tracks to tweak, layer, or redo together\n"
-        "• <b>🔧 1–5 Track Buttons</b> — quick DSP fix ($0), add layer (+$0.02–$0.19), or full redo\n"
-        "• <b>🔁 Remake Entire Album</b> — archives current take safely & regenerates all 5 tracks\n"
-        "<i>💬 Or just tell the bot naturally (e.g. \"add bowed cello to all tracks\", \"boost bass on 2 and 4\", or \"remake album darker\").</i>",
-        reply_markup={"inline_keyboard": buttons}
-    )
+    if is_sample:
+        guide_txt = (
+            "👆 <b>Review your 20s sample previews — dial them in, then produce the full album:</b>\n"
+            "• <b>🚀 Produce Full Versions (Keep Edits)</b> — builds full ~3m40s chapters + ~4m closer carrying forward your edits\n"
+            "• <b>✨ More Edits</b> — 1-tap bass, tempo, bounce, tighter instruments, darker vibe, or custom notes\n"
+            "• <b>🎛️ Adjust All Samples / 🎯 Pick Multiple / 🔧 1–5</b> — tweak, layer, or redo any sample(s) cheaply first\n"
+            "• <b>🔁 Reproduce Whole Album</b> — fresh direction for either full tracks or new samples"
+        )
+    else:
+        guide_txt = (
+            "👆 <b>Review your tracks — tap a button below or reply in chat:</b>\n"
+            "• <b>✨ More Edits</b> — 1-tap bass, tempo, bounce, tighter instruments, darker vibe, or custom notes\n"
+            "• <b>🎛️ Update All Songs</b> — add an instrument/sample or tweak bass/mix on every track\n"
+            "• <b>🎯 Pick Multiple Tracks</b> — check specific tracks to tweak, layer, or redo together\n"
+            "• <b>🔧 1–5 Track Buttons</b> — quick DSP fix ($0), add layer (+$0.02–$0.19), or full redo\n"
+            "• <b>🔁 Reproduce Whole Album</b> — archives current take safely & regenerates all 5 tracks"
+        )
+
+    send_message(guide_txt, reply_markup={"inline_keyboard": buttons})
 
     while True:
         flag, content = poll_flags()
@@ -3548,12 +3677,22 @@ def phase_3_song_review(tracklist, proposal=None, dashboard=None, updated_tracks
             f_fb = fix_action["feedback"]
             if _cr is not None:
                 try:
-                    if f_mode == "remake_album":
+                    if f_mode in ("remake_album", "remake_full", "remake_samples"):
                         _cr.record_hitl_feedback(
                             "album_rejected",
                             album=album_name,
                             subgenre=(proposal or {}).get("subgenre", ""),
                             directive=f_fb,
+                        )
+                    elif f_mode == "upgrade_full":
+                        _cr.record_hitl_feedback(
+                            "songs_approved",
+                            album=album_name,
+                            subgenre=(proposal or {}).get("subgenre", ""),
+                            bpm=(proposal or {}).get("bpm", ""),
+                            key=(proposal or {}).get("key", ""),
+                            directive=f_fb,
+                            tracks=[str(t.get("title", "")) for t in tracklist if isinstance(t, dict)],
                         )
                     else:
                         for tn in f_targets:
@@ -3570,8 +3709,8 @@ def phase_3_song_review(tracklist, proposal=None, dashboard=None, updated_tracks
                             )
                 except Exception as _he:
                     logger.warning(f"HITL record {f_mode} warning: {_he}")
-            if f_mode == "remake_album":
-                return "remake_album", f_fb
+            if f_mode in ("remake_album", "remake_full", "remake_samples", "upgrade_full"):
+                return f_mode, f_fb
             return f_mode, fix_action
 
 
@@ -5725,6 +5864,14 @@ def run_fix_songs_cli(proposal_index, target_spec, fix_mode="redo", feedback="",
     alias_map = {
         "reject": "remake_album",
         "remake": "remake_album",
+        "reproduce_album": "remake_album",
+        "remake_album_full": "remake_full",
+        "reproduce_full": "remake_full",
+        "remake_album_samples": "remake_samples",
+        "reproduce_samples": "remake_samples",
+        "produce_full": "upgrade_full",
+        "full_versions": "upgrade_full",
+        "upgrade_to_full": "upgrade_full",
         "instrument": "add_instrument",
         "sample": "add_sample",
         "mix": "remaster",
@@ -5734,13 +5881,18 @@ def run_fix_songs_cli(proposal_index, target_spec, fix_mode="redo", feedback="",
     mode_norm = alias_map.get(mode_norm, mode_norm)
     if spec == "album" and mode_norm == "redo":
         mode_norm = "remake_album"
-    if mode_norm not in ("redo", "remake_album", "add_instrument", "add_sample", "remaster"):
+    valid_cli_modes = (
+        "redo", "remake_album", "remake_full", "remake_samples",
+        "upgrade_full", "add_instrument", "add_sample", "remaster",
+    )
+    if mode_norm not in valid_cli_modes:
         logger.error(f"Invalid --fix-mode '{fix_mode}'")
         return 1
 
+    album_wide_cli = ("remake_album", "remake_full", "remake_samples", "upgrade_full")
     payload = {
         "mode": mode_norm,
-        "targets": "all" if (spec in ("all", "album") or mode_norm == "remake_album") else spec,
+        "targets": "all" if (spec in ("all", "album") or mode_norm in album_wide_cli) else spec,
         "feedback": str(feedback or "").strip(),
         "placement": str(placement or "").strip().lower(),
         "reuse_existing": bool(reuse_existing),
@@ -5788,17 +5940,38 @@ def run_fix_songs_cli(proposal_index, target_spec, fix_mode="redo", feedback="",
         if disc_tracks:
             tracklist = disc_tracks
 
-    if mode_norm == "remake_album":
-        if payload["feedback"]:
+    if mode_norm in ("remake_album", "remake_full", "remake_samples", "upgrade_full"):
+        if mode_norm == "upgrade_full":
+            rev_note = _build_sample_to_full_revision_note(proposal, extra_feedback=payload["feedback"], tracklist=tracklist)
+            _apply_revision_to_proposal_brief(proposal, rev_note)
+        elif payload["feedback"]:
             _apply_revision_to_proposal_brief(proposal, payload["feedback"])
-        arch = _archive_and_clear_album_tracks(album_slug, session_slugs=None, reason="album_remake")
+        target_mode = (
+            "full" if mode_norm in ("upgrade_full", "remake_full")
+            else ("sample" if mode_norm == "remake_samples" else state.get("mode", "full"))
+        )
+        target_dur = 220 if target_mode == "full" else 20
+        arch_reason = "sample_to_full" if mode_norm == "upgrade_full" else "album_remake"
+        arch = _archive_and_clear_album_tracks(album_slug, session_slugs=None, reason=arch_reason)
         state["proposal"] = proposal
+        state["mode"] = target_mode
+        state["duration"] = target_dur
+        if mode_norm == "upgrade_full":
+            state["upgraded_from_samples"] = True
         state["tracklist"] = []
         state["completed_tracks"] = []
         state["phase"] = 1
         state["force_fresh_phase1"] = True
         save_state(state)
-        print(json.dumps({"status": "ok", "mode": "remake_album", "album": album_name, "archived": arch.get("archived_count", 0), "archive_dir": arch.get("archive_dir", "")}))
+        print(json.dumps({
+            "status": "ok",
+            "mode": mode_norm,
+            "target_mode": target_mode,
+            "duration": target_dur,
+            "album": album_name,
+            "archived": arch.get("archived_count", 0),
+            "archive_dir": arch.get("archive_dir", ""),
+        }))
         return 0
 
     if not tracklist:
@@ -5864,7 +6037,12 @@ def main():
     parser.add_argument("--redo-tracks", default=None, help="Comma-separated 1-based track numbers to redo immediately (e.g. '1,5')")
     parser.add_argument("--redo-feedback", default=None, help="Feedback direction to apply when redoing tracks")
     parser.add_argument("--fix-songs", default=None, help="Unified safe song update target ('album', 'all', '2', or '1,3,5') without killing an active pipeline")
-    parser.add_argument("--fix-mode", default="redo", choices=["redo", "remake_album", "add_instrument", "add_sample", "remaster"], help="Action mode for --fix-songs")
+    parser.add_argument(
+        "--fix-mode",
+        default="redo",
+        choices=["redo", "remake_album", "remake_full", "remake_samples", "upgrade_full", "add_instrument", "add_sample", "remaster"],
+        help="Action mode for --fix-songs (supports sample-to-full upgrade_full & remake_full)",
+    )
     parser.add_argument("--fix-feedback", default="", help="Musical direction, mix tweak, or instrument/sample description for --fix-songs")
     parser.add_argument("--fix-placement", default="", help="Optional section placement for add_instrument/add_sample (e.g. breakdown_drop2, turnarounds)")
     parser.add_argument("--fix-reuse-existing", action="store_true", help="Reuse already-generated augmented stems on disk instead of regenerating on Venice")
@@ -6070,6 +6248,7 @@ def main():
             save_state(state)
 
     force_fresh_phase1 = bool(state.get("force_fresh_phase1"))
+    force_daw_remaster = False
     last_updated_tracks = None
 
     try:
@@ -6092,13 +6271,14 @@ def main():
                     current_phase = 2
                     last_updated_tracks = None
 
-                # Phase 2: DAW Mastering (bypassed if mode == sample)
+                # Phase 2: DAW Mastering (bypassed on initial sample preview pass, but ALWAYS runs on explicit remaster/layer tweaks!)
                 if current_phase == 2:
-                    if mode == "sample":
-                        logger.info("Sample preview mode: bypassing DAW mastering.")
+                    if mode == "sample" and not force_daw_remaster:
+                        logger.info("Sample preview mode: bypassing initial DAW mastering.")
                         current_phase = 3
                     else:
                         phase_2_daw_handoff(proposal, tracklist, mode=mode, dashboard=dashboard)
+                        force_daw_remaster = False
                         state["tracklist"] = tracklist
                         state["phase"] = 3
                         save_state(state)
@@ -6107,47 +6287,78 @@ def main():
                 # Phase 3: Song Review
                 if current_phase == 3:
                     decision, payload = phase_3_song_review(
-                        tracklist, proposal=proposal, dashboard=dashboard, updated_tracks=last_updated_tracks
+                        tracklist, proposal=proposal, dashboard=dashboard, updated_tracks=last_updated_tracks, mode=mode
                     )
                     last_updated_tracks = None
-                    if decision in ("reject", "remake_album"):
+                    if decision in ("reject", "remake_album", "remake_full", "remake_samples", "upgrade_full"):
                         fb_text = str(payload or "").strip()
+                        target_mode = (
+                            "full" if decision in ("upgrade_full", "remake_full")
+                            else ("sample" if decision == "remake_samples" else mode)
+                        )
+                        target_duration = 220 if target_mode == "full" else 20
+
                         # Check live buffered Venice credits BEFORE clearing old masters!
                         b_remake = evaluate_venice_budget(
                             remaining_tracks=len(proposal.get("tracks") or tracklist or [1, 2, 3, 4, 5]),
-                            mode=mode,
-                            include_covers=True,
+                            mode=target_mode,
+                            include_covers=(target_mode == "full"),
                             album_name=proposal.get("album", album_name),
                         )
                         if b_remake.get("ok") and not b_remake.get("can_complete_tracks"):
+                            action_lbl = "Full Album Production" if target_mode == "full" else "Sample Album Remake"
                             send_message(
-                                f"⚠️ <b>Insufficient Venice Credits for Full Album Remake</b>\n"
+                                f"⚠️ <b>Insufficient Venice Credits for {action_lbl}</b>\n"
                                 f"• Available: <b>${b_remake['total_usd']:.2f} USD</b> vs ~<b>${b_remake['total_needed_cost']:.2f} USD</b> "
                                 f"(incl. +${b_remake.get('optional_layers_buffer', 0.63):.2f} optional layers + covers; shortfall <b>${b_remake['shortfall_total']:.2f} USD</b>).\n"
                                 f"Current tracks were <b>NOT</b> cleared. Top up credits or use <b>🎛️ Update All Songs</b> (mix tweak $0 / add layer +$0.10–$0.95)."
                             )
                             continue
 
-                        if fb_text:
-                            _apply_revision_to_proposal_brief(proposal, fb_text)
-                        arch = _archive_and_clear_album_tracks(album_slug, session_slugs=None, reason="album_remake")
+                        if decision == "upgrade_full":
+                            consolidated_rev = _build_sample_to_full_revision_note(
+                                proposal, extra_feedback=fb_text, tracklist=tracklist
+                            )
+                            _apply_revision_to_proposal_brief(proposal, consolidated_rev)
+                            arch_reason = "sample_to_full"
+                            banner_hdr = f"🚀 <b>Producing Full Versions: {html.escape(proposal.get('album', album_name))}</b>"
+                            dir_preview = consolidated_rev[:400]
+                        else:
+                            if fb_text:
+                                _apply_revision_to_proposal_brief(proposal, fb_text)
+                            arch_reason = "album_remake"
+                            length_tag = "Full Album (~3m40s + ~4m closer)" if target_mode == "full" else "Fresh 20s Samples"
+                            banner_hdr = f"🔁 <b>Reproducing Whole Album ({length_tag}): {html.escape(proposal.get('album', album_name))}</b>"
+                            dir_preview = fb_text[:400] or "Fresh cohesive VØIDRIDE take"
+
+                        arch = _archive_and_clear_album_tracks(album_slug, session_slugs=None, reason=arch_reason)
                         arch_note = (
                             f"\n📦 Prior take safely archived ({arch['archived_count']} files → <code>{html.escape(arch['archive_dir'])}</code>)."
                             if arch.get("archive_dir") else ""
                         )
                         send_message(
-                            f"🔁 <b>Remaking Entire Album: {html.escape(proposal.get('album', album_name))}</b>\n"
-                            f"• New Direction: <i>{html.escape(fb_text[:400] or 'Fresh cohesive VØIDRIDE take')}</i>"
+                            f"{banner_hdr}\n"
+                            f"• Direction: <i>{html.escape(dir_preview)}</i>"
                             f"{arch_note}\n"
-                            f"🚀 Starting fresh cohesive Phase 1 generation for all 5 tracks now..."
+                            f"🚀 Starting fresh cohesive Phase 1 generation for all 5 tracks ({target_mode} mode) now..."
                         )
+                        mode = target_mode
+                        duration = target_duration
+                        if dashboard:
+                            dashboard.mode = target_mode
+                            dashboard.duration = target_duration
                         tracklist = []
                         state["proposal"] = proposal
+                        state["mode"] = target_mode
+                        state["duration"] = target_duration
+                        if decision == "upgrade_full":
+                            state["upgraded_from_samples"] = True
                         state["completed_tracks"] = []
                         state["tracklist"] = []
                         state["phase"] = 1
                         state["force_fresh_phase1"] = True
                         force_fresh_phase1 = True
+                        force_daw_remaster = False
                         save_state(state)
                         current_phase = 1
                         continue
@@ -6158,6 +6369,8 @@ def main():
                         else:
                             t_num, fb = payload
                             targets = [t_num]
+                        if mode == "sample":
+                            _record_sample_adjustment(proposal, "redo", targets, fb)
                         if targets:
                             dashboard.set_phase(
                                 1,
@@ -6175,6 +6388,7 @@ def main():
                             )
                             state["tracklist"] = tracklist
                             state["completed_tracks"] = tracklist
+                            state["proposal"] = proposal
                             save_state(state)
                         last_updated_tracks = list(targets)
                         current_phase = 2 if mode != "sample" else 3
@@ -6184,6 +6398,8 @@ def main():
                         fb = payload.get("feedback", "")
                         pl = payload.get("placement", "")
                         reuse_ex = bool(payload.get("reuse_existing", False))
+                        if mode == "sample":
+                            _record_sample_adjustment(proposal, decision, targets, fb, placement=pl)
                         role = "extra_instrument" if decision == "add_instrument" else "custom_sample"
                         tracklist, upd = phase_1_augment_tracks(
                             proposal, tracklist, targets, role, fb,
@@ -6192,18 +6408,24 @@ def main():
                         )
                         state["tracklist"] = tracklist
                         state["completed_tracks"] = tracklist
+                        state["proposal"] = proposal
                         save_state(state)
                         if upd:
                             last_updated_tracks = upd
-                            current_phase = 2 if mode != "sample" else 3
+                            force_daw_remaster = True
+                            current_phase = 2
                         continue
                     elif decision == "remaster":
                         targets = payload.get("targets") or list(range(1, len(tracklist) + 1))
                         fb = payload.get("feedback", "")
+                        if mode == "sample":
+                            _record_sample_adjustment(proposal, "remaster", targets, fb)
                         tracklist, upd = phase_2_prepare_remaster_tracks(
                             proposal, tracklist, targets, feedback=fb, state=state
                         )
                         if upd:
+                            state["proposal"] = proposal
+                            save_state(state)
                             dashboard.set_phase(
                                 2,
                                 detail=f"Quick Re-Master ($0) on Track(s) {', '.join(str(x) for x in upd)}...",
@@ -6214,6 +6436,7 @@ def main():
                                 force_new_card=True,
                             )
                             last_updated_tracks = upd
+                            force_daw_remaster = True
                             current_phase = 2
                         continue
                     elif decision == "approved":
