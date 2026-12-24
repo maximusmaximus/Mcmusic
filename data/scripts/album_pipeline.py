@@ -1869,6 +1869,204 @@ def send_pipeline_error_card(album_name, phase_num, phase_name, diag, track_num=
     return send_message("\n".join(msg_lines), reply_markup=reply_markup)
 
 
+# ── Phase 1 / Phase 2 Audio Freshness & Production-Dir Binding Helpers ──
+def _probe_audio_duration(audio_path):
+    """Return audio duration in seconds via ffprobe, or None if unavailable/unparseable."""
+    if not audio_path or not os.path.isfile(audio_path):
+        return None
+    try:
+        out = subprocess.check_output(
+            [
+                "ffprobe", "-v", "error",
+                "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1",
+                audio_path,
+            ],
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=10,
+        ).strip()
+        val = float(out)
+        return val if val > 0 else None
+    except Exception:
+        return None
+
+
+def _dir_newest_audio_mtime(folder):
+    """Return newest mtime across non-empty mp3/flac/daw_stems files in a production directory."""
+    best = 0.0
+    if not folder or not os.path.isdir(folder):
+        return best
+    for pat in ("*.mp3", "*.flac", os.path.join("daw_stems", "*.wav")):
+        for f in glob.glob(os.path.join(folder, pat)):
+            try:
+                if os.path.isfile(f) and os.path.getsize(f) > 1000:
+                    best = max(best, os.path.getmtime(f))
+            except Exception:
+                pass
+    if best == 0.0:
+        try:
+            best = os.path.getmtime(folder)
+        except Exception:
+            pass
+    return best
+
+
+def _is_daw_master_usable(master_flac, track_obj=None, mode="full", min_full_sec=60.0):
+    """Verify an existing DAWAGENT *_MASTER.flac is non-empty, newer than current production stems,
+    and not a stale 20s sample when running in full mode."""
+    if not master_flac or not os.path.isfile(master_flac):
+        return False
+    try:
+        if os.path.getsize(master_flac) <= 10000:
+            return False
+        master_mtime = os.path.getmtime(master_flac)
+    except Exception:
+        return False
+
+    prod_dir = str((track_obj or {}).get("production_dir") or "").strip()
+    if prod_dir and os.path.isdir(prod_dir):
+        prod_mtime = _dir_newest_audio_mtime(prod_dir)
+        if prod_mtime > master_mtime + 2.0:
+            return False
+
+    if str(mode or "full").strip().lower() == "full":
+        dur = _probe_audio_duration(master_flac)
+        if dur is not None and dur < float(min_full_sec):
+            return False
+
+    return True
+
+
+def bind_phase1_production_dirs(
+    tracklist,
+    album_slug,
+    produced_batch_tracklist=None,
+    productions_base="/opt/data/music/productions",
+    min_mtime=None,
+    expected_mode="full",
+    force_fresh=False,
+    min_full_sec=60.0,
+):
+    """Bind each track in Phase 1 `tracklist` to its exact newly produced `production_dir`, `mp3_path`, and `flac_path`.
+
+    Resolution priority (never falls back to oldest-first sample directories!):
+      1. Authoritative `produced_batch_tracklist` parsed from `produce-album.py`'s final JSON stdout summary.
+      2. Existing valid `track['production_dir']` (kept during granular resume when `force_fresh=False` and mode matches).
+      3. Fresh directories created/updated during this run (`mtime >= min_mtime - 5.0`), ordered chronologically.
+      4. Mode-filtered newest-slice fallback (`candidates[-len(tracklist):]`, NEVER oldest `candidates[:len(tracklist)]`).
+    """
+    if not tracklist:
+        return tracklist
+
+    def _non_empty_audio(folder, pattern):
+        return [
+            f for f in sorted(glob.glob(os.path.join(folder, pattern)))
+            if os.path.isfile(f) and os.path.getsize(f) > 1000
+        ]
+
+    def _has_valid_audio(folder):
+        return bool(
+            folder and os.path.isdir(folder)
+            and (_non_empty_audio(folder, "*.mp3") or _non_empty_audio(folder, "*.flac"))
+        )
+
+    is_full = str(expected_mode or "full").strip().lower() == "full"
+
+    def _matches_expected_mode(folder):
+        if not is_full:
+            return True
+        probe_cands = [os.path.join(folder, "daw_stems", "01_main.wav")]
+        probe_cands.extend(_non_empty_audio(folder, "*.flac")[-1:])
+        probe_cands.extend(_non_empty_audio(folder, "*.mp3")[-1:])
+        for cand in probe_cands:
+            if cand and os.path.isfile(cand):
+                dur = _probe_audio_duration(cand)
+                if dur is not None:
+                    return dur >= float(min_full_sec)
+        return True
+
+    # Index authoritative produce-album.py batch summary entries by track number and normalized title
+    batch_by_num = {}
+    batch_by_title = {}
+    if isinstance(produced_batch_tracklist, list):
+        for b_idx, b_item in enumerate(produced_batch_tracklist, 1):
+            if not isinstance(b_item, dict):
+                continue
+            b_num = int(b_item.get("number") or b_item.get("track") or b_idx)
+            batch_by_num[b_num] = b_item
+            b_title = str(b_item.get("title") or "").strip().upper()
+            if b_title and b_title not in batch_by_title:
+                batch_by_title[b_title] = b_item
+
+    raw_prod_dirs = sorted(glob.glob(os.path.join(productions_base, f"*{album_slug}*"))) if album_slug else []
+    prod_dirs = [d for d in raw_prod_dirs if _has_valid_audio(d)]
+    mode_dirs = [d for d in prod_dirs if _matches_expected_mode(d)]
+    if not mode_dirs:
+        mode_dirs = list(prod_dirs)
+
+    fresh_dirs = []
+    if min_mtime is not None:
+        cutoff = float(min_mtime) - 5.0
+        fresh_dirs = [d for d in mode_dirs if _dir_newest_audio_mtime(d) >= cutoff]
+
+    claimed = set()
+    assigned = {}
+
+    # Pass 1: Authoritative batch JSON summary + preserved resumed tracks
+    for i, t in enumerate(tracklist):
+        t_num = int(t.get("track") or (i + 1))
+        t_title = str(t.get("title") or "").strip().upper()
+        b_match = batch_by_num.get(t_num) or batch_by_title.get(t_title)
+        if b_match:
+            b_dir = str(b_match.get("production_dir") or "").strip()
+            if _has_valid_audio(b_dir) and _matches_expected_mode(b_dir):
+                assigned[i] = b_dir
+                claimed.add(os.path.normpath(b_dir))
+                if b_match.get("key") and not t.get("key"):
+                    t["key"] = str(b_match["key"])
+                if b_match.get("bpm") and str(t.get("bpm") or "") in ("", "None", "?", "Unknown"):
+                    t["bpm"] = str(b_match["bpm"])
+                continue
+
+        if not force_fresh:
+            existing_d = str(t.get("production_dir") or "").strip()
+            if _has_valid_audio(existing_d) and _matches_expected_mode(existing_d):
+                assigned[i] = existing_d
+                claimed.add(os.path.normpath(existing_d))
+
+    # Pass 2: Unbound tracks bind strictly from fresh dirs or the NEWEST slice (never oldest-first!)
+    unbound_indices = [i for i in range(len(tracklist)) if i not in assigned]
+    if unbound_indices:
+        unclaimed_fresh = [d for d in fresh_dirs if os.path.normpath(d) not in claimed]
+        if len(unclaimed_fresh) >= len(unbound_indices):
+            fallback_pool = unclaimed_fresh[-len(unbound_indices):]
+        else:
+            unclaimed_mode = [d for d in mode_dirs if os.path.normpath(d) not in claimed]
+            fallback_pool = unclaimed_mode[-len(unbound_indices):] if unclaimed_mode else []
+
+        for idx_pos, t_idx in enumerate(unbound_indices):
+            if idx_pos < len(fallback_pool):
+                d = fallback_pool[idx_pos]
+                assigned[t_idx] = d
+                claimed.add(os.path.normpath(d))
+
+    # Apply final resolved paths onto tracklist entries
+    for i, t in enumerate(tracklist):
+        d = assigned.get(i)
+        if not d:
+            continue
+        mp3s = _non_empty_audio(d, "*.mp3")
+        flacs = _non_empty_audio(d, "*.flac")
+        if mp3s:
+            t["mp3_path"] = mp3s[-1]
+        if flacs:
+            t["flac_path"] = flacs[-1]
+        t["production_dir"] = d
+
+    return tracklist
+
+
 # ── Phase 1: Music Production (Granular Checkpoint & Resuming) ─────────
 def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode="full", duration=260, dashboard=None, state=None, force_fresh=False):
     album_name = proposal.get('album', 'Unknown Album')
@@ -1877,12 +2075,16 @@ def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode
     if logger_hub:
         logger_hub.log_event("PHASE_START", {"mode": mode, "duration": duration, "force_fresh": bool(force_fresh)}, album=album_name, phase=1)
 
-    # Auto-discover existing completed masters on disk (SKIP when force_fresh=True for album remake!)
+    # Auto-discover existing completed masters on disk (SKIP when force_fresh=True or stale short samples in full mode!)
     if not force_fresh:
         disc_tracks, disc_phase, _ = discover_existing_album_production(proposal)
-        if len(disc_tracks) >= 5:
+        usable_disc = [
+            dt for dt in disc_tracks
+            if _is_daw_master_usable(dt.get("master_path"), dt, mode=mode)
+        ]
+        if len(usable_disc) >= 5:
             logger.info(f"All 5 tracks already completed on disk as DAW masters for {album_name}. Skipping Phase 1 production.")
-            return disc_tracks
+            return usable_disc
     else:
         logger.info(f"force_fresh=True: bypassing cached DAW master discovery to regenerate {album_name} from scratch.")
 
@@ -1892,6 +2094,11 @@ def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode
         for ct in state.get("completed_tracks"):
             mp3 = ct.get("mp3_path")
             if mp3 and os.path.exists(mp3) and os.path.getsize(mp3) > 10000:
+                if str(mode or "full").strip().lower() == "full":
+                    _c_dur = _probe_audio_duration(mp3)
+                    if _c_dur is not None and _c_dur < 60.0:
+                        logger.warning(f"Ignoring stale short sample checkpoint ({_c_dur:.1f}s) in full mode: {mp3}")
+                        continue
                 completed_tracks.append(ct)
 
     # Save to completed_tracks.json so produce-album.py can resume
@@ -2068,6 +2275,8 @@ def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode
             items_total=expected_count,
             items_done=resume_count,
         )
+    phase1_started_ts = time.time()
+    produced_batch_tracklist = None
     process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
     # Background poller keeps pinned live status card & countdown ETA ticking even while stdout blocks on Venice inference!
@@ -2141,10 +2350,14 @@ def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode
             clean_err = re.sub(r'^\[produce-album\]\s*', '', line).strip()
             stdout_error_lines.append(clean_err)
 
-        # Try JSON track output
+        # Try JSON track output OR final produce-album.py batch_data summary JSON
         try:
             data = json.loads(line)
-            if "track" in data and "title" in data:
+            if isinstance(data, dict) and isinstance(data.get("tracklist"), list) and "album" in data:
+                produced_batch_tracklist = data.get("tracklist")
+                logger.info(f"Captured produce-album batch summary JSON ({len(produced_batch_tracklist)} track(s)).")
+                continue
+            if isinstance(data, dict) and "track" in data and "title" in data:
                 t_num = data.get("track")
                 t_title = str(data.get("title", "")).strip()
                 if prop_tracks and (t_num - 1) < len(prop_tracks):
@@ -2249,31 +2462,16 @@ def phase_1_produce(proposal, profile, redo_track=None, redo_feedback=None, mode
                 logger.info(f"User aborted pipeline for {album_name} at error gate.")
                 sys.exit(0)
 
-    # Locate actual non-empty MP3 and FLAC files (>1KB)
+    # Bind each track to its exact newly produced production_dir (never stale oldest-first samples!)
     album_slug = proposal.get('album', '').lower().replace(' ', '-').replace('_', '-')
-    raw_prod_dirs = sorted(glob.glob(f"/opt/data/music/productions/*{album_slug}*"))
-    def _non_empty_audio(folder, pattern):
-        return [f for f in sorted(glob.glob(os.path.join(folder, pattern))) if os.path.isfile(f) and os.path.getsize(f) > 1000]
-
-    prod_dirs = [
-        d for d in raw_prod_dirs
-        if _non_empty_audio(d, "*.mp3") or _non_empty_audio(d, "*.flac")
-    ]
-    for i, t in enumerate(tracklist):
-        existing_d = t.get("production_dir")
-        if existing_d and os.path.isdir(existing_d) and (_non_empty_audio(existing_d, "*.mp3") or _non_empty_audio(existing_d, "*.flac")):
-            d = existing_d
-        elif i < len(prod_dirs):
-            d = prod_dirs[i]
-        else:
-            continue
-        mp3s = _non_empty_audio(d, "*.mp3")
-        flacs = _non_empty_audio(d, "*.flac")
-        if mp3s:
-            t["mp3_path"] = mp3s[-1]
-        if flacs:
-            t["flac_path"] = flacs[-1]
-        t["production_dir"] = d
+    bind_phase1_production_dirs(
+        tracklist,
+        album_slug,
+        produced_batch_tracklist=produced_batch_tracklist,
+        min_mtime=phase1_started_ts,
+        expected_mode=mode,
+        force_fresh=force_fresh,
+    )
 
     if state:
         state["completed_tracks"] = tracklist
@@ -3305,7 +3503,7 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
     album_slug = album_name.lower().replace(' ', '-').replace('_', '-')
     subgenre = proposal.get('subgenre', proposal.get('genre', 'Electronic'))
     all_mastered = all(
-        t.get('master_path') and os.path.exists(t.get('master_path')) and os.path.getsize(t.get('master_path')) > 10000
+        _is_daw_master_usable(t.get('master_path'), t, mode=mode)
         for t in tracklist
     ) if tracklist else False
     if len(tracklist) >= 5 and all_mastered:
@@ -3315,9 +3513,10 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
     exports_base = "/opt/data/dawagent/exports"
     pending_daw_count = sum(
         1 for idx_c, tc in enumerate(tracklist, 1)
-        if not (
-            os.path.exists(os.path.join(exports_base, _track_session_slug(album_slug, tc, idx_c)[0], f"{_track_session_slug(album_slug, tc, idx_c)[0]}_MASTER.flac"))
-            and os.path.getsize(os.path.join(exports_base, _track_session_slug(album_slug, tc, idx_c)[0], f"{_track_session_slug(album_slug, tc, idx_c)[0]}_MASTER.flac")) > 10000
+        if not _is_daw_master_usable(
+            os.path.join(exports_base, _track_session_slug(album_slug, tc, idx_c)[0], f"{_track_session_slug(album_slug, tc, idx_c)[0]}_MASTER.flac"),
+            tc,
+            mode=mode,
         )
     )
     if dashboard:
@@ -3353,13 +3552,21 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
         master_flac = os.path.join(export_dir, f"{session_slug}_MASTER.flac")
         master_mp3 = os.path.join(export_dir, f"{session_slug}_MASTER.mp3")
 
-        # 1. Reuse existing export if already completed
-        if os.path.exists(master_flac) and os.path.getsize(master_flac) > 10000:
+        # 1. Reuse existing export ONLY if it is fresh and matches full-length duration (never reuse stale 20s sample exports!)
+        if _is_daw_master_usable(master_flac, t, mode=mode):
             logger.info(f"[{i}/{len(tracklist)}] Reusing existing DAW master: {master_flac}")
             t['master_path'] = master_flac
             t['master_mp3'] = master_mp3
             t['dawagent_mastered'] = True
             continue
+        elif os.path.exists(master_flac):
+            logger.warning(f"[{i}/{len(tracklist)}] Existing DAW master is stale or too short for mode={mode}; clearing before re-mastering: {master_flac}")
+            for _stale_f in (master_flac, master_mp3):
+                if os.path.exists(_stale_f):
+                    try:
+                        os.remove(_stale_f)
+                    except Exception:
+                        pass
 
         # 2. Collect stems or mix file for this track (recovering production_dir after --resume if needed)
         prod_dir = _resolve_track_production_dir(t, album_slug)
@@ -3455,10 +3662,10 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
             t['master_mp3'] = t.get('mp3_path')
             continue
 
-        # 5. Wait for DAWAGENT auto_processor to finish this track (up to 90s)
+        # 5. Wait for DAWAGENT auto_processor to finish this track (up to 240s for full 7-stem studio masters)
         logger.info(f"Waiting for DAWAGENT auto_processor on {session_slug}...")
         poll_start = time.time()
-        max_poll = 90
+        max_poll = 240
         daw_ok = False
 
         while time.time() - poll_start < max_poll:
@@ -3621,7 +3828,9 @@ def phase_3_song_review(tracklist, proposal=None, dashboard=None, updated_tracks
         if mp3 and os.path.exists(mp3):
             badge = "✨ UPDATED · " if (upd_set and int(track_num or 0) in upd_set) else ""
             tag_lbl = "20s Sample" if is_sample else "Mastered"
-            send_audio(mp3, caption=f"🎵 {badge}[{track_num}/{total_tracks}] {title} ({tag_lbl} · {bpm} BPM · {key})")
+            dur_s = _probe_audio_duration(mp3)
+            dur_lbl = f" · {int(dur_s // 60)}:{int(dur_s % 60):02d}" if dur_s else ""
+            send_audio(mp3, caption=f"🎵 {badge}[{track_num}/{total_tracks}] {title} ({tag_lbl}{dur_lbl} · {bpm} BPM · {key})")
 
     # 3. Always package and deliver BOTH external and internal download links
     _package_and_share_flacs(tracklist, proposal)

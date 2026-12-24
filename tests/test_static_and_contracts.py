@@ -13,6 +13,8 @@ import py_compile
 import re
 import subprocess
 import sys
+import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -1263,6 +1265,116 @@ class TestStaticAndContracts(unittest.TestCase):
         idx_call_up = gw_txt.find('_write_song_fix_flag("upgrade_full"')
         self.assertGreater(idx_def_wsf, 0)
         self.assertGreater(idx_call_up, idx_def_wsf, "_write_song_fix_flag must be defined before songs:upgrade_full_now calls it")
+
+    def test_18_phase1_binds_newest_full_production_dirs_not_stale_samples(self):
+        """Regression test: Phase 1 binds authoritative/newest full production dirs (never oldest 20s samples) & Phase 2 rejects stale/short masters."""
+        pipe_mod = _load_module_from_path("album_pipeline_r18", SCRIPTS_DIR / "album_pipeline.py")
+        titles = ["COIN GRAVE", "CRT CANDLES", "JOYSTICK RITE", "PIXEL WAKE", "GAME OVER"]
+        old_stamps = ["20261224_192844", "20261224_193029", "20261224_193219", "20261224_193406", "20261224_193552"]
+        new_stamps = ["20261224_220038", "20261224_220538", "20261224_220946", "20261224_221707", "20261224_222211"]
+
+        with tempfile.TemporaryDirectory() as td:
+            prod_root = Path(td) / "productions"
+            prod_root.mkdir()
+            old_dirs, new_dirs = [], []
+            now_ts = time.time()
+
+            for idx, ts in enumerate(old_stamps):
+                d = prod_root / f"{ts}_arcade-mausoleum-dark"
+                (d / "daw_stems").mkdir(parents=True)
+                mp3 = d / f"master_{ts}.mp3"
+                flac = d / f"master_{ts}.flac"
+                wav = d / "daw_stems" / "01_main.wav"
+                for p in (mp3, flac, wav):
+                    p.write_bytes(b"OLD_SAMPLE_" * 200)
+                    os.utime(str(p), (now_ts - 7200 + idx, now_ts - 7200 + idx))
+                old_dirs.append(str(d))
+
+            for idx, ts in enumerate(new_stamps):
+                d = prod_root / f"{ts}_arcade-mausoleum-dark"
+                (d / "daw_stems").mkdir(parents=True)
+                mp3 = d / f"master_{ts}.mp3"
+                flac = d / f"master_{ts}.flac"
+                wav = d / "daw_stems" / "01_main.wav"
+                for p in (mp3, flac, wav):
+                    p.write_bytes(b"NEW_FULL_TRACK_" * 200)
+                    os.utime(str(p), (now_ts - 10 + idx, now_ts - 10 + idx))
+                new_dirs.append(str(d))
+
+            # Case A: Authoritative batch_data JSON from produce-album.py binds exact 22:00 full dirs + keys
+            batch_json_tl = [
+                {"number": i + 1, "title": titles[i], "bpm": 140 + i, "key": "Fm" if i != 3 else "Cm", "production_dir": new_dirs[i]}
+                for i in range(5)
+            ]
+            tl_a = [{"track": i + 1, "title": titles[i], "bpm": str(140 + i), "cost": "3.20"} for i in range(5)]
+            pipe_mod.bind_phase1_production_dirs(
+                tl_a,
+                "arcade-mausoleum",
+                produced_batch_tracklist=batch_json_tl,
+                productions_base=str(prod_root),
+                min_mtime=now_ts - 60,
+                expected_mode="full",
+                force_fresh=True,
+            )
+            self.assertEqual([t["production_dir"] for t in tl_a], new_dirs)
+            self.assertEqual(tl_a[3]["key"], "Cm")
+
+            # Case B: Fallback without batch JSON still selects fresh dirs (min_mtime) — never old samples
+            tl_b = [{"track": i + 1, "title": titles[i], "bpm": str(140 + i), "cost": "3.20"} for i in range(5)]
+            pipe_mod.bind_phase1_production_dirs(
+                tl_b,
+                "arcade-mausoleum",
+                produced_batch_tracklist=None,
+                productions_base=str(prod_root),
+                min_mtime=now_ts - 60,
+                expected_mode="full",
+                force_fresh=True,
+            )
+            self.assertEqual([t["production_dir"] for t in tl_b], new_dirs)
+
+            # Case C: Pure disk fallback (min_mtime=None, batch=None) takes NEWEST slice [-5:], never oldest [:5]
+            tl_c = [{"track": i + 1, "title": titles[i], "bpm": str(140 + i), "cost": "3.20"} for i in range(5)]
+            pipe_mod.bind_phase1_production_dirs(
+                tl_c,
+                "arcade-mausoleum",
+                produced_batch_tracklist=None,
+                productions_base=str(prod_root),
+                min_mtime=None,
+                expected_mode="full",
+                force_fresh=True,
+            )
+            self.assertEqual([t["production_dir"] for t in tl_c], new_dirs)
+
+            # Case D: _is_daw_master_usable rejects stale master (older than prod_dir) AND short (<60s) master in full mode
+            stale_master = Path(td) / "coin_grave_MASTER.flac"
+            stale_master.write_bytes(b"FLAC_DATA_" * 2000)
+            os.utime(str(stale_master), (now_ts - 3600, now_ts - 3600))
+            self.assertFalse(
+                pipe_mod._is_daw_master_usable(str(stale_master), {"production_dir": new_dirs[0]}, mode="full"),
+                "Master older than current production_dir must be rejected",
+            )
+
+            fresh_short_master = Path(td) / "short_MASTER.flac"
+            fresh_short_master.write_bytes(b"FLAC_DATA_" * 2000)
+            os.utime(str(fresh_short_master), (now_ts + 30, now_ts + 30))
+            orig_probe = pipe_mod._probe_audio_duration
+            try:
+                pipe_mod._probe_audio_duration = lambda p: 20.04
+                self.assertFalse(
+                    pipe_mod._is_daw_master_usable(str(fresh_short_master), {"production_dir": new_dirs[0]}, mode="full"),
+                    "20s sample master must be rejected in full mode",
+                )
+                self.assertTrue(
+                    pipe_mod._is_daw_master_usable(str(fresh_short_master), {"production_dir": new_dirs[0]}, mode="sample"),
+                    "20s sample master is acceptable in sample mode",
+                )
+                pipe_mod._probe_audio_duration = lambda p: 220.05
+                self.assertTrue(
+                    pipe_mod._is_daw_master_usable(str(fresh_short_master), {"production_dir": new_dirs[0]}, mode="full"),
+                    "Fresh 220s full master must be accepted in full mode",
+                )
+            finally:
+                pipe_mod._probe_audio_duration = orig_probe
 
 
 if __name__ == "__main__":
