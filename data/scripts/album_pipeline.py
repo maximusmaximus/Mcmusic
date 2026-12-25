@@ -163,6 +163,7 @@ def init_cost_tracker(state):
         state["costs"] = {
             "track_production": 0.0,
             "track_redos": 0.0,
+            "sample_preview_spend": 0.0,
             "llm_passes": 0.0,
             "prompt_upsampling": 0.0,
             "cover_generation": 0.0,
@@ -175,6 +176,8 @@ def init_cost_tracker(state):
             "cover_regen_count": 0,
             "cover_edit_count": 0,
         }
+    else:
+        state["costs"].setdefault("sample_preview_spend", 0.0)
     return state["costs"]
 
 
@@ -184,6 +187,46 @@ def add_cost(state, category, amount):
     costs = init_cost_tracker(state)
     costs[category] = costs.get(category, 0) + amount
     save_state(state)
+
+
+def compute_live_cost_breakdown(state):
+    """Return separated current-run spend (`full_cost`) vs. archived sample preview spend (`sample_cost`)
+    so upgrading from 20s samples to a full album never double-counts or muddles live spend totals."""
+    costs = (state or {}).get("costs") or {}
+    sample_cost = round(float(costs.get("sample_preview_spend") or 0.0), 2)
+    full_cost = round(
+        sum(
+            float(v)
+            for k, v in costs.items()
+            if isinstance(v, (int, float))
+            and k not in ("redo_count", "cover_regen_count", "cover_edit_count", "sample_preview_spend")
+        ),
+        2,
+    )
+    return {
+        "full_cost": full_cost,
+        "sample_cost": sample_cost,
+        "total_cost": round(full_cost + sample_cost, 2),
+    }
+
+
+def archive_sample_costs_for_full_upgrade(state):
+    """Move accumulated 20s sample-stage spend into `costs['sample_preview_spend']` when upgrading
+    from samples to full-length production so the full-album spend counter starts cleanly at $0.00."""
+    if not isinstance(state, dict):
+        return 0.0
+    costs = init_cost_tracker(state)
+    sample_cats = ("track_production", "track_redos", "llm_passes", "prompt_upsampling")
+    moved = 0.0
+    for cat in sample_cats:
+        val = float(costs.get(cat) or 0.0)
+        if val > 0:
+            moved += val
+            costs[cat] = 0.0
+    if moved > 0:
+        costs["sample_preview_spend"] = round(float(costs.get("sample_preview_spend") or 0.0) + moved, 4)
+        costs["redo_count"] = 0
+    return round(float(costs.get("sample_preview_spend") or 0.0), 2)
 
 
 def get_total_cost(state):
@@ -1159,8 +1202,16 @@ def render_live_status_card(snap, now=None):
         lines.append(f"▶️ <b>Now:</b> {html.escape(detail[:160])}")
 
     live_cost = float(snap.get("live_cost") or 0.0)
-    if live_cost > 0:
-        lines.append(f"💳 <b>Spend so far:</b> ${live_cost:.2f} USD")
+    sample_cost = float(snap.get("sample_cost") or 0.0)
+    if sample_cost > 0 and mode == "full":
+        total_all = live_cost + sample_cost
+        lines.append(
+            f"💳 <b>Full Album Spend:</b> ${live_cost:.2f} USD  "
+            f"<i>(prior samples: ${sample_cost:.2f} · total: ${total_all:.2f})</i>"
+        )
+    elif live_cost > 0:
+        spend_lbl = "Sample Spend" if mode == "sample" else "Spend so far"
+        lines.append(f"💳 <b>{spend_lbl}:</b> ${live_cost:.2f} USD")
 
     # Compact 6-phase timeline with actual durations / estimated remaining times
     done_map = snap.get("completed_phases") or {}
@@ -1279,6 +1330,7 @@ class LiveStatusDashboard:
         self.completed_phases = dict((state or {}).get("completed_phases") or {})
         self.track_statuses = {}
         self.live_cost = 0.0
+        self.sample_cost = round(float(((state or {}).get("costs") or {}).get("sample_preview_spend") or 0.0), 2)
         self.error_state = None
         self.last_render_text = ""
         self.last_update_time = 0.0
@@ -1308,6 +1360,7 @@ class LiveStatusDashboard:
             "completed_phases": dict(self.completed_phases),
             "track_statuses": dict(self.track_statuses),
             "live_cost": round(float(self.live_cost or 0.0), 2),
+            "sample_cost": round(float(self.sample_cost or 0.0), 2),
             "message_id": self.message_id,
             "error_state": self.error_state,
         }
@@ -1910,6 +1963,42 @@ def _dir_newest_audio_mtime(folder):
         except Exception:
             pass
     return best
+
+
+def _is_daw_export_complete(export_dir, master_flac, master_mp3=None, min_mtime=None):
+    """Return True only when DAWAGENT auto_processor has finished writing FLAC, MP3, and valid
+    production_receipt.json — closing the mid-write race where *_MASTER.flac crosses 10KB while
+    ffmpeg is still flushing FLAC/MP3 bytes."""
+    if not master_flac or not os.path.isfile(master_flac):
+        return False
+    try:
+        if os.path.getsize(master_flac) <= 10000:
+            return False
+    except Exception:
+        return False
+
+    receipt_path = os.path.join(export_dir, "production_receipt.json")
+    if not os.path.isfile(receipt_path):
+        return False
+    try:
+        if os.path.getsize(receipt_path) < 20:
+            return False
+        rcpt_mtime = os.path.getmtime(receipt_path)
+        if min_mtime is not None and rcpt_mtime < float(min_mtime) - 2.0:
+            return False
+        with open(receipt_path, "r", encoding="utf-8") as rf:
+            json.load(rf)
+    except Exception:
+        return False
+
+    if master_mp3 and os.path.isfile(master_mp3):
+        try:
+            if os.path.getsize(master_mp3) <= 1000:
+                return False
+        except Exception:
+            return False
+
+    return True
 
 
 def _is_daw_master_usable(master_flac, track_obj=None, mode="full", min_full_sec=60.0):
@@ -3561,7 +3650,12 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
             continue
         elif os.path.exists(master_flac):
             logger.warning(f"[{i}/{len(tracklist)}] Existing DAW master is stale or too short for mode={mode}; clearing before re-mastering: {master_flac}")
-            for _stale_f in (master_flac, master_mp3):
+            for _stale_f in (
+                master_flac,
+                master_mp3,
+                os.path.join(export_dir, "production_receipt.json"),
+                os.path.join(export_dir, "notification.json"),
+            ):
                 if os.path.exists(_stale_f):
                     try:
                         os.remove(_stale_f)
@@ -3655,6 +3749,17 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
             handoff_cmd.extend(["--production-dir", prod_dir])
         if isinstance(t.get("mix_tweaks"), dict) and t["mix_tweaks"]:
             handoff_cmd.extend(["--mix-tweaks", json.dumps(t["mix_tweaks"])])
+        # Clear any leftover completion sentinel from an earlier take before dispatching handoff
+        for _old_sentinel in (
+            os.path.join(export_dir, "production_receipt.json"),
+            os.path.join(export_dir, "notification.json"),
+        ):
+            if os.path.exists(_old_sentinel):
+                try:
+                    os.remove(_old_sentinel)
+                except Exception:
+                    pass
+        submit_ts = time.time()
         h_res = subprocess.run(handoff_cmd, capture_output=True, text=True)
         if h_res.returncode != 0:
             logger.error(f"Handoff write failed for {title_plain}: {h_res.stderr[-200:]}")
@@ -3662,17 +3767,36 @@ def phase_2_daw_handoff(proposal, tracklist, mode="full", dashboard=None):
             t['master_mp3'] = t.get('mp3_path')
             continue
 
-        # 5. Wait for DAWAGENT auto_processor to finish this track (up to 240s for full 7-stem studio masters)
+        # 5. Wait for DAWAGENT auto_processor to finish FLAC + MP3 + production_receipt.json (up to 240s)
         logger.info(f"Waiting for DAWAGENT auto_processor on {session_slug}...")
         poll_start = time.time()
         max_poll = 240
         daw_ok = False
+        _last_flac_sz = -1
+        _stable_since = None
 
         while time.time() - poll_start < max_poll:
             time.sleep(3)
-            if os.path.exists(master_flac) and os.path.getsize(master_flac) > 10000:
+            if _is_daw_export_complete(export_dir, master_flac, master_mp3, min_mtime=submit_ts):
                 daw_ok = True
                 break
+            # Fallback only near timeout if a custom processor wrote a complete FLAC without a receipt
+            if os.path.isfile(master_flac):
+                try:
+                    cur_sz = os.path.getsize(master_flac)
+                    if cur_sz > 10000:
+                        if cur_sz == _last_flac_sz:
+                            if _stable_since is None:
+                                _stable_since = time.time()
+                            elif (time.time() - _stable_since) >= 15.0 and (time.time() - poll_start) >= (max_poll - 20):
+                                logger.warning(f"DAWAGENT receipt missing near timeout for {session_slug}, accepting stable FLAC ({cur_sz} bytes).")
+                                daw_ok = True
+                                break
+                        else:
+                            _last_flac_sz = cur_sz
+                            _stable_since = None
+                except Exception:
+                    pass
 
         if daw_ok:
             logger.info(f"✓ DAWAGENT mastering complete for {title_plain}: {master_flac}")
@@ -6162,6 +6286,8 @@ def run_fix_songs_cli(proposal_index, target_spec, fix_mode="redo", feedback="",
         target_dur = 220 if target_mode == "full" else 20
         arch_reason = "sample_to_full" if mode_norm == "upgrade_full" else "album_remake"
         arch = _archive_and_clear_album_tracks(album_slug, session_slugs=None, reason=arch_reason)
+        if mode_norm == "upgrade_full" or (mode_norm == "remake_full" and str(state.get("mode") or "").lower() == "sample"):
+            archive_sample_costs_for_full_upgrade(state)
         state["proposal"] = proposal
         state["mode"] = target_mode
         state["duration"] = target_dur
@@ -6278,8 +6404,9 @@ def main():
             total_tracks=max(1, len(prop.get("tracks") or tl or [1, 2, 3, 4, 5])),
             state=st,
         )
-        costs_d = st.get("costs") or {}
-        dash.live_cost = round(sum(float(v) for k, v in costs_d.items() if isinstance(v, (int, float)) and k not in ("redo_count", "cover_regen_count", "cover_edit_count")), 2)
+        _pub_brk = compute_live_cost_breakdown(st)
+        dash.live_cost = _pub_brk["full_cost"]
+        dash.sample_cost = _pub_brk["sample_cost"]
         dash.set_phase(ph, waiting_review=is_wait, items_done=len(tl) if ph in (1, 2) else 0, force_new_card=True)
         print(json.dumps({"status": "ok", "album": dash.album_name, "phase": ph, "message_id": dash.message_id}))
         sys.exit(0)
@@ -6434,11 +6561,9 @@ def main():
         total_tracks=max(1, len(proposal.get("tracks") or tracklist or [1, 2, 3, 4, 5])),
         state=state,
     )
-    _existing_costs = state.get("costs") or {}
-    dashboard.live_cost = round(
-        sum(float(v) for k, v in _existing_costs.items() if isinstance(v, (int, float)) and k not in ("redo_count", "cover_regen_count", "cover_edit_count")),
-        2,
-    )
+    _cost_brk = compute_live_cost_breakdown(state)
+    dashboard.live_cost = _cost_brk["full_cost"]
+    dashboard.sample_cost = _cost_brk["sample_cost"]
 
     # Immediate CLI multi-track redo before entering main loop
     if args.redo_tracks and tracklist:
@@ -6551,6 +6676,12 @@ def main():
                             f"{arch_note}\n"
                             f"🚀 Starting fresh cohesive Phase 1 generation for all 5 tracks ({target_mode} mode) now..."
                         )
+                        prior_mode = str(state.get("mode") or mode or "").lower()
+                        if decision == "upgrade_full" or (decision == "remake_full" and prior_mode == "sample"):
+                            archived_sample_spend = archive_sample_costs_for_full_upgrade(state)
+                            if dashboard:
+                                dashboard.sample_cost = archived_sample_spend
+                                dashboard.live_cost = 0.0
                         mode = target_mode
                         duration = target_duration
                         if dashboard:

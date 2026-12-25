@@ -1376,6 +1376,93 @@ class TestStaticAndContracts(unittest.TestCase):
             finally:
                 pipe_mod._probe_audio_duration = orig_probe
 
+    def test_19_daw_receipt_completion_wait_and_sample_cost_separation(self):
+        """Verify Phase 2 waits for valid fresh production_receipt.json (closing mid-write race) and live status card cleanly separates sample vs. full spend."""
+        pipe_mod = _load_module_from_path("album_pipeline_r19", SCRIPTS_DIR / "album_pipeline.py")
+
+        # 1. DAWAGENT export completion sentinel checks
+        with tempfile.TemporaryDirectory() as td:
+            exp_dir = Path(td) / "arcade-mausoleum-game_over"
+            exp_dir.mkdir()
+            flac = exp_dir / "arcade-mausoleum-game_over_MASTER.flac"
+            mp3 = exp_dir / "arcade-mausoleum-game_over_MASTER.mp3"
+            rcpt = exp_dir / "production_receipt.json"
+            submit_ts = time.time()
+
+            # FLAC exists (>10KB) while ffmpeg is still flushing — NO receipt yet => MUST return False!
+            flac.write_bytes(b"FLAC_STREAM_" * 2000)
+            self.assertFalse(
+                pipe_mod._is_daw_export_complete(str(exp_dir), str(flac), str(mp3), min_mtime=submit_ts),
+                "Must NOT declare export complete before production_receipt.json exists",
+            )
+
+            # Stale receipt from an older take (mtime < submit_ts - 2) => MUST return False!
+            rcpt.write_text(json.dumps({"status": "processed"}), encoding="utf-8")
+            os.utime(str(rcpt), (submit_ts - 600, submit_ts - 600))
+            self.assertFalse(
+                pipe_mod._is_daw_export_complete(str(exp_dir), str(flac), str(mp3), min_mtime=submit_ts),
+                "Must reject stale production_receipt.json older than handoff submit timestamp",
+            )
+
+            # Partially written / corrupt receipt JSON => MUST return False!
+            rcpt.write_text('{"status": "proc', encoding="utf-8")
+            os.utime(str(rcpt), (submit_ts + 5, submit_ts + 5))
+            self.assertFalse(
+                pipe_mod._is_daw_export_complete(str(exp_dir), str(flac), str(mp3), min_mtime=submit_ts),
+                "Must reject partially flushed invalid JSON receipt",
+            )
+
+            # Fresh valid JSON receipt + full non-empty MP3 => MUST return True!
+            mp3.write_bytes(b"MP3_STREAM_" * 500)
+            rcpt.write_text(json.dumps({"status": "processed", "session": "arcade-mausoleum-game_over"}), encoding="utf-8")
+            os.utime(str(rcpt), (submit_ts + 10, submit_ts + 10))
+            self.assertTrue(
+                pipe_mod._is_daw_export_complete(str(exp_dir), str(flac), str(mp3), min_mtime=submit_ts),
+                "Valid fresh FLAC + MP3 + production_receipt.json must pass completion check",
+            )
+
+        # 2. Sample vs. Full-Album cost separation & Telegram status card rendering
+        st = {
+            "mode": "sample",
+            "costs": {
+                "track_production": 6.40,
+                "track_redos": 8.30,
+                "llm_passes": 0.0,
+                "redo_count": 5,
+            },
+        }
+        archived = pipe_mod.archive_sample_costs_for_full_upgrade(st)
+        self.assertAlmostEqual(archived, 14.70, places=2)
+        self.assertEqual(st["costs"]["track_production"], 0.0)
+        self.assertEqual(st["costs"]["track_redos"], 0.0)
+        self.assertEqual(st["costs"]["redo_count"], 0)
+        self.assertAlmostEqual(st["costs"]["sample_preview_spend"], 14.70, places=2)
+
+        # Now accumulate full-album production spend ($16.22 + $0.08 LLM = $16.30)
+        st["costs"]["track_production"] = 16.22
+        st["costs"]["llm_passes"] = 0.08
+        brk = pipe_mod.compute_live_cost_breakdown(st)
+        self.assertAlmostEqual(brk["full_cost"], 16.30, places=2)
+        self.assertAlmostEqual(brk["sample_cost"], 14.70, places=2)
+        self.assertAlmostEqual(brk["total_cost"], 31.00, places=2)
+        self.assertAlmostEqual(pipe_mod.get_total_cost(st), 31.00, places=2)
+
+        card = pipe_mod.render_live_status_card({
+            "album": "ARCADE MAUSOLEUM",
+            "mode": "full",
+            "phase": 3,
+            "status": "waiting_review",
+            "total_tracks": 5,
+            "started_at": time.time() - 600,
+            "phase_started_at": time.time() - 10,
+            "live_cost": brk["full_cost"],
+            "sample_cost": brk["sample_cost"],
+            "completed_phases": {"1": 1800, "2": 320},
+        })
+        self.assertIn("Full Album Spend:</b> $16.30 USD", card)
+        self.assertIn("prior samples: $14.70", card)
+        self.assertIn("total: $31.00", card)
+
 
 if __name__ == "__main__":
     unittest.main()
