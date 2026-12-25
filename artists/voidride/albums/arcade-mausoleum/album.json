@@ -1,0 +1,128 @@
+{
+  "slug": "arcade-mausoleum",
+  "title": "ARCADE MAUSOLEUM",
+  "artist": "VØIDRIDE",
+  "artist_slug": "voidride",
+  "genre": "dark california bass / witch-house trap",
+  "status": "release-ready",
+  "date": "2026-12-25",
+  "soundcloud_playlist_url": "",
+  "track_count": 5,
+  "album_cover": {
+    "filename": "album_cover.jpg",
+    "r2_key": "artists/voidride/albums/arcade-mausoleum/artwork/album_cover.jpg",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/arcade-mausoleum/artwork/album_cover.jpg",
+    "size": 1820539,
+    "size_human": "1.7 MB"
+  },
+  "tracks": [
+    {
+      "track_number": 1,
+      "title": "COIN GRAVE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "01_COIN_GRAVE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/arcade-mausoleum/audio/01_COIN_GRAVE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/arcade-mausoleum/audio/01_COIN_GRAVE_MASTER.flac",
+        "size": 42774477,
+        "size_human": "40.8 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "01_COIN_GRAVE.jpg",
+        "r2_key": "artists/voidride/albums/arcade-mausoleum/artwork/01_COIN_GRAVE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/arcade-mausoleum/artwork/01_COIN_GRAVE.jpg",
+        "size": 2017935,
+        "size_human": "1.9 MB"
+      }
+    },
+    {
+      "track_number": 2,
+      "title": "CRT CANDLES",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "02_CRT_CANDLES_MASTER.flac",
+        "r2_key": "artists/voidride/albums/arcade-mausoleum/audio/02_CRT_CANDLES_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/arcade-mausoleum/audio/02_CRT_CANDLES_MASTER.flac",
+        "size": 44704105,
+        "size_human": "42.6 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "02_CRT_CANDLES.jpg",
+        "r2_key": "artists/voidride/albums/arcade-mausoleum/artwork/02_CRT_CANDLES.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/arcade-mausoleum/artwork/02_CRT_CANDLES.jpg",
+        "size": 1769158,
+        "size_human": "1.7 MB"
+      }
+    },
+    {
+      "track_number": 3,
+      "title": "JOYSTICK RITE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "03_JOYSTICK_RITE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/arcade-mausoleum/audio/03_JOYSTICK_RITE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/arcade-mausoleum/audio/03_JOYSTICK_RITE_MASTER.flac",
+        "size": 42670990,
+        "size_human": "40.7 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "03_JOYSTICK_RITE.jpg",
+        "r2_key": "artists/voidride/albums/arcade-mausoleum/artwork/03_JOYSTICK_RITE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/arcade-mausoleum/artwork/03_JOYSTICK_RITE.jpg",
+        "size": 1485341,
+        "size_human": "1.4 MB"
+      }
+    },
+    {
+      "track_number": 4,
+      "title": "PIXEL WAKE",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "04_PIXEL_WAKE_MASTER.flac",
+        "r2_key": "artists/voidride/albums/arcade-mausoleum/audio/04_PIXEL_WAKE_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/arcade-mausoleum/audio/04_PIXEL_WAKE_MASTER.flac",
+        "size": 40788345,
+        "size_human": "38.9 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "04_PIXEL_WAKE.jpg",
+        "r2_key": "artists/voidride/albums/arcade-mausoleum/artwork/04_PIXEL_WAKE.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/arcade-mausoleum/artwork/04_PIXEL_WAKE.jpg",
+        "size": 2116282,
+        "size_human": "2.0 MB"
+      }
+    },
+    {
+      "track_number": 5,
+      "title": "GAME OVER",
+      "soundcloud_url": "",
+      "flac": {
+        "filename": "05_GAME_OVER_MASTER.flac",
+        "r2_key": "artists/voidride/albums/arcade-mausoleum/audio/05_GAME_OVER_MASTER.flac",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/arcade-mausoleum/audio/05_GAME_OVER_MASTER.flac",
+        "size": 49490665,
+        "size_human": "47.2 MB"
+      },
+      "mp3": null,
+      "artwork": {
+        "filename": "05_GAME_OVER.jpg",
+        "r2_key": "artists/voidride/albums/arcade-mausoleum/artwork/05_GAME_OVER.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/arcade-mausoleum/artwork/05_GAME_OVER.jpg",
+        "size": 1557279,
+        "size_human": "1.5 MB"
+      }
+    }
+  ],
+  "extra_artwork": [],
+  "release_json": {
+    "filename": "release.json",
+    "r2_key": "artists/voidride/albums/arcade-mausoleum/release.json",
+    "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/arcade-mausoleum/release.json",
+    "size": 452,
+    "size_human": "452 B"
+  }
+}
