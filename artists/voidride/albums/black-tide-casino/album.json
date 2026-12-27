@@ -4,9 +4,9 @@
   "artist": "VØIDRIDE",
   "artist_slug": "voidride",
   "genre": "witch-house bass / heavy california 808 bass / nocturnal trap noir",
-  "status": "release-ready",
+  "status": "published",
   "date": "2026-12-27",
-  "soundcloud_playlist_url": "",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/black-tide-casino",
   "track_count": 5,
   "album_cover": {
     "filename": "album_cover.jpg",
@@ -19,12 +19,12 @@
     {
       "track_number": 1,
       "title": "DEAD CHIP LOUNGE",
-      "soundcloud_url": "",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/dead-chip-lounge",
       "flac": {
         "filename": "01_DEAD_CHIP_LOUNGE_MASTER.flac",
         "r2_key": "artists/voidride/albums/black-tide-casino/audio/01_DEAD_CHIP_LOUNGE_MASTER.flac",
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/audio/01_DEAD_CHIP_LOUNGE_MASTER.flac",
-        "size": 43731874,
+        "size": 43731876,
         "size_human": "41.7 MB"
       },
       "mp3": null,
@@ -39,12 +39,12 @@
     {
       "track_number": 2,
       "title": "HIGH ROLLER WRAITH",
-      "soundcloud_url": "",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/high-roller-wraith",
       "flac": {
         "filename": "02_HIGH_ROLLER_WRAITH_MASTER.flac",
         "r2_key": "artists/voidride/albums/black-tide-casino/audio/02_HIGH_ROLLER_WRAITH_MASTER.flac",
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/audio/02_HIGH_ROLLER_WRAITH_MASTER.flac",
-        "size": 45794934,
+        "size": 45794936,
         "size_human": "43.7 MB"
       },
       "mp3": null,
@@ -59,12 +59,12 @@
     {
       "track_number": 3,
       "title": "VELVET ROPE HEX",
-      "soundcloud_url": "",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/velvet-rope-hex",
       "flac": {
         "filename": "03_VELVET_ROPE_HEX_MASTER.flac",
         "r2_key": "artists/voidride/albums/black-tide-casino/audio/03_VELVET_ROPE_HEX_MASTER.flac",
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/audio/03_VELVET_ROPE_HEX_MASTER.flac",
-        "size": 41564474,
+        "size": 41564476,
         "size_human": "39.6 MB"
       },
       "mp3": null,
@@ -79,12 +79,12 @@
     {
       "track_number": 4,
       "title": "HOUSE ALWAYS WINS",
-      "soundcloud_url": "",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/house-always-wins",
       "flac": {
         "filename": "04_HOUSE_ALWAYS_WINS_MASTER.flac",
         "r2_key": "artists/voidride/albums/black-tide-casino/audio/04_HOUSE_ALWAYS_WINS_MASTER.flac",
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/audio/04_HOUSE_ALWAYS_WINS_MASTER.flac",
-        "size": 40784331,
+        "size": 40784333,
         "size_human": "38.9 MB"
       },
       "mp3": null,
@@ -99,12 +99,12 @@
     {
       "track_number": 5,
       "title": "LAST CALL SUBWOOFER",
-      "soundcloud_url": "",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/last-call-subwoofer",
       "flac": {
         "filename": "05_LAST_CALL_SUBWOOFER_MASTER.flac",
         "r2_key": "artists/voidride/albums/black-tide-casino/audio/05_LAST_CALL_SUBWOOFER_MASTER.flac",
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/audio/05_LAST_CALL_SUBWOOFER_MASTER.flac",
-        "size": 44542528,
+        "size": 44542530,
         "size_human": "42.5 MB"
       },
       "mp3": null,
@@ -122,7 +122,7 @@
     "filename": "release.json",
     "r2_key": "artists/voidride/albums/black-tide-casino/release.json",
     "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/release.json",
-    "size": 514,
-    "size_human": "514 B"
+    "size": 1997,
+    "size_human": "2.0 KB"
   }
 }
