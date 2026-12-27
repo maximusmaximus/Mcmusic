@@ -134,6 +134,7 @@ if (
     or "Harmonic Chroma Lock" not in content
     or "plain-English theme & per-song sound summaries" not in content
     or "Sample Preview Adjustments, More Edits & Full Album Upgrade" not in content
+    or "Opposite-of-Smallest-Colors 3-Gradient, Multiply Blend" not in content
 ):
     if "7. **NEVER rename file extensions" in content:
         start_r = content.find("7. **NEVER rename file extensions")

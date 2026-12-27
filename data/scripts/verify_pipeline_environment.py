@@ -155,10 +155,13 @@ def audit_and_heal():
             "--album-anchor" not in ov_txt
             or "ensure_luminous_neon_rgb" not in ov_txt
             or "choose_distinct_album_family" not in ov_txt
+            or "extract_smallest_color_opposite_hues" not in ov_txt
+            or "_apply_multiply_blend_with_bg" not in ov_txt
             or "_warp_word_masks" not in ov_txt
-            or "MAX_TEXT_TRANSPARENCY = 0.10" not in ov_txt
+            or "MIN_FADE_TRANSPARENCY = 0.10" not in ov_txt
+            or "MAX_FADE_TRANSPARENCY = 0.35" not in ov_txt
         ):
-            issues.append("overlay-title.py missing rotating key-color history, <=10% transparency cap, <=5% centered warp, or WCAG floor")
+            issues.append("overlay-title.py missing opposite-of-smallest-colors gradient, multiply blend, 10%-35% fade, <=5% centered warp, or WCAG floor")
     else:
         issues.append("overlay-title.py missing")
 
