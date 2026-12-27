@@ -4920,16 +4920,30 @@ def _save_bounded_cover_jpg(src_img_path, jpg_path, max_bytes=8_000_000):
     return jpg_path
 
 
-def _run_overlay_title(bg_path, title, out_path, is_album=False, album_anchor=None, opacity=None):
+def _run_overlay_title(
+    bg_path,
+    title,
+    out_path,
+    is_album=False,
+    album_anchor=None,
+    opacity=None,
+    fade_min=0.10,
+    fade_max=0.35,
+    multiply_strength=0.84,
+):
     """
-    Run `overlay-title.py` with cross-album rotating key color + album-cohesive 3-stop gradient
-    (`--album` or `--album-anchor`), <= 10% transparency (opacity >= 0.90), <= 5% centered warp,
-    and up to 5% edge allowance, producing both `out_path` and a `< 8 MB` companion `.jpg`.
+    Run `overlay-title.py` with opposite-of-smallest-colors 3-stop gradient + cross-album rotating
+    key color (`--album` or `--album-anchor`), underlying-image Multiply blend on text color,
+    smooth 10% to 35% gradient fade (`opacity` in `[0.65, 0.90]`), <= 5% centered warp, and up to
+    5% edge allowance, producing both `out_path` and a `< 8 MB` companion `.jpg`.
     """
     if not os.path.exists(bg_path):
         return False
     python_bin, overlay_script = _resolve_overlay_script_and_python()
-    eff_opacity = max(0.90, min(1.0, float(opacity))) if opacity is not None else 0.94
+    eff_fade_min = max(0.10, min(0.30, float(fade_min if fade_min is not None else 0.10)))
+    eff_fade_max = max(eff_fade_min + 0.05, min(0.35, float(fade_max if fade_max is not None else 0.35)))
+    eff_opacity = max(0.65, min(0.90, float(opacity))) if opacity is not None else 0.78
+    eff_mult = max(0.0, min(1.0, float(multiply_strength if multiply_strength is not None else 0.84)))
     if overlay_script:
         styled = stylize_title(title)
         cmd = [
@@ -4941,6 +4955,9 @@ def _run_overlay_title(bg_path, title, out_path, is_album=False, album_anchor=No
             "--bottom",
             "--auto-color",
             "--opacity", f"{eff_opacity:.2f}",
+            "--fade-min", f"{eff_fade_min:.2f}",
+            "--fade-max", f"{eff_fade_max:.2f}",
+            "--multiply-strength", f"{eff_mult:.2f}",
             "--warp", "0.04",
             "--output", out_path,
         ]
@@ -5147,7 +5164,7 @@ def phase_4_album_cover(proposal, tracklist, state=None, dashboard=None):
             except Exception:
                 pass
 
-    _run_overlay_title(cover_bg, album_name, cover_path, is_album=True, opacity=0.62)
+    _run_overlay_title(cover_bg, album_name, cover_path, is_album=True)
 
     def _send_album_review_card():
         buttons = [
@@ -5196,7 +5213,7 @@ def phase_4_album_cover(proposal, tracklist, state=None, dashboard=None):
                 upscale_artwork_venice(cover_bg, target_size=3000, allow_local_fallback=True)
                 if state:
                     add_cost(state, "cover_upscale", VENICE_UPSCALE_COST)
-                _run_overlay_title(cover_bg, album_name, cover_path, is_album=True, opacity=0.62)
+                _run_overlay_title(cover_bg, album_name, cover_path, is_album=True)
             alb_bg = cover_bg if os.path.exists(cover_bg) else cover_path
             album_slug = album_name.lower().replace(' ', '-').replace('_', '-')
             wave_res = generate_waveform_banner(alb_bg, album_name, [art_dir, "/opt/data/music/artwork/waveforms"], track_num=None, album_slug=album_slug, force=True)
@@ -5226,7 +5243,7 @@ def phase_4_album_cover(proposal, tracklist, state=None, dashboard=None):
                     os.remove(bp_cache)
                 except Exception:
                     pass
-            _run_overlay_title(cover_bg, album_name, cover_path, is_album=True, opacity=0.62)
+            _run_overlay_title(cover_bg, album_name, cover_path, is_album=True)
             _send_album_review_card()
 
 
@@ -5312,7 +5329,7 @@ def phase_5_track_covers(proposal, tracklist, state=None, dashboard=None):
             if os.path.abspath(raw_path) != os.path.abspath(bg_backup):
                 shutil.copy2(raw_path, bg_backup)
 
-        _run_overlay_title(bg_backup, title, cover_path, is_album=False, album_anchor=album_anchor, opacity=0.68)
+        _run_overlay_title(bg_backup, title, cover_path, is_album=False, album_anchor=album_anchor)
 
         track_btn = [
             [
@@ -5361,7 +5378,7 @@ def phase_5_track_covers(proposal, tracklist, state=None, dashboard=None):
                     was_already_3k = _is_cover_3k_ready(bg_path)
                     upscale_artwork_venice(bg_path, target_size=3000, allow_local_fallback=True)
                     wave_res = generate_waveform_banner(bg_path, track_title, [track_art_dir, "/opt/data/music/artwork/waveforms"], track_num=idx_num, album_slug=album_slug, force=True)
-                    _run_overlay_title(bg_path, track_title, cp, is_album=False, album_anchor=album_anchor, opacity=0.68)
+                    _run_overlay_title(bg_path, track_title, cp, is_album=False, album_anchor=album_anchor)
                     if state and not was_already_3k:
                         add_cost(state, "cover_upscale", VENICE_UPSCALE_COST)
                 if dashboard:
@@ -5405,7 +5422,7 @@ def phase_5_track_covers(proposal, tracklist, state=None, dashboard=None):
                     if raw and os.path.exists(raw):
                         if os.path.abspath(raw) != os.path.abspath(bg_path):
                             shutil.copy2(raw, bg_path)
-                        _run_overlay_title(bg_path, title, cover_path, is_album=False, album_anchor=album_anchor, opacity=0.68)
+                        _run_overlay_title(bg_path, title, cover_path, is_album=False, album_anchor=album_anchor)
                         track_btn = [
                             [
                                 {"text": f"🔄 Regen {title}", "callback_data": f"ap:art:redo:{track_num}"},
@@ -5439,7 +5456,7 @@ def phase_5_track_covers(proposal, tracklist, state=None, dashboard=None):
 
                     if os.path.exists(bg_path):
                         edit_artwork_venice(bg_path, edit_directive, bg_path, state=state)
-                        _run_overlay_title(bg_path, title, cover_path, is_album=False, album_anchor=album_anchor, opacity=0.68)
+                        _run_overlay_title(bg_path, title, cover_path, is_album=False, album_anchor=album_anchor)
                         track_btn = [
                             [
                                 {"text": f"🔄 Regen {title}", "callback_data": f"ap:art:redo:{track_num}"},
@@ -6117,7 +6134,7 @@ def run_redo_cover_cli(proposal_index, target_spec, feedback=""):
                 pass
         upscale_artwork_venice(cover_bg, target_size=3000, allow_local_fallback=True)
         generate_waveform_banner(cover_bg, album_name, [art_dir, "/opt/data/music/artwork/waveforms"], track_num=None, album_slug=album_slug, force=True)
-        _run_overlay_title(cover_bg, album_name, cover_path, is_album=True, opacity=0.62)
+        _run_overlay_title(cover_bg, album_name, cover_path, is_album=True)
         send_photo(jpg_path if os.path.exists(jpg_path) else cover_path, caption=f"🎨 <b>Album Cover Regenerated: {html.escape(album_name)}</b> (3000×3000)")
         print(json.dumps({"status": "ok", "target": "album", "cover": cover_path}))
         return 0
@@ -6160,7 +6177,7 @@ def run_redo_cover_cli(proposal_index, target_spec, feedback=""):
             shutil.copy2(raw, bg_path)
         upscale_artwork_venice(bg_path, target_size=3000, allow_local_fallback=True)
         generate_waveform_banner(bg_path, title, [art_dir, "/opt/data/music/artwork/waveforms"], track_num=t_num, album_slug=album_slug, force=True)
-        _run_overlay_title(bg_path, title, cover_path, is_album=False, album_anchor=album_anchor, opacity=0.68)
+        _run_overlay_title(bg_path, title, cover_path, is_album=False, album_anchor=album_anchor)
         send_photo(jpg_cov if os.path.exists(jpg_cov) else cover_path, caption=f"🎨 Track {t_num}: <b>{html.escape(title)}</b> (Regenerated · 3000×3000)")
         regenerated.append({"track": t_num, "title": title, "cover": cover_path})
 

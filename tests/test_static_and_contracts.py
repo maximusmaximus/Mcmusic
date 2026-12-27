@@ -957,10 +957,13 @@ class TestStaticAndContracts(unittest.TestCase):
             "Both repo copies of overlay-title.py must remain byte-identical",
         )
         ov_mod = _load_module_from_path("overlay_title_r15", ov_path)
-        self.assertAlmostEqual(ov_mod.MAX_TEXT_TRANSPARENCY, 0.10, places=3)
+        self.assertAlmostEqual(ov_mod.MIN_FADE_TRANSPARENCY, 0.10, places=3)
+        self.assertAlmostEqual(ov_mod.MAX_FADE_TRANSPARENCY, 0.35, places=3)
+        self.assertAlmostEqual(ov_mod.MAX_TEXT_TRANSPARENCY, 0.35, places=3)
         self.assertAlmostEqual(ov_mod.MAX_WARP_RATIO, 0.05, places=3)
         self.assertAlmostEqual(ov_mod.MAX_EDGE_ALLOW_RATIO, 0.05, places=3)
-        self.assertGreaterEqual(ov_mod.DEFAULT_BASE_OPACITY, 0.90)
+        self.assertGreaterEqual(ov_mod.DEFAULT_BASE_OPACITY, 0.65)
+        self.assertLessEqual(ov_mod.DEFAULT_BASE_OPACITY, 0.90)
 
         tmp = Path(tempfile.mkdtemp(prefix="test_overlay_r15_"))
         try:
@@ -976,7 +979,7 @@ class TestStaticAndContracts(unittest.TestCase):
                 im.save(bg, "PNG")
 
                 out = adir / "album_cover.png"
-                # Intentionally test over-budget opacity (0.50 -> must clamp to >=0.90) and warp (0.18 -> must clamp to <=0.05)
+                # Intentionally test out-of-range opacity (0.50 -> must clamp into 10%-35% fade) and warp (0.18 -> must clamp to <=0.05)
                 ov_mod.overlay_title(
                     str(bg),
                     alb_title,
@@ -994,10 +997,16 @@ class TestStaticAndContracts(unittest.TestCase):
                 entry = pal["album"]
                 self.assertEqual(len(entry["stops_hex"]), 3, "Title must render a 3-stop gradient")
                 self.assertGreaterEqual(len(set(entry["stops_hex"])), 3, "All 3 gradient stops must be visually distinct")
-                self.assertLessEqual(
+                self.assertTrue(entry.get("multiply_blend"), "Colored text fill must apply Multiply blend with underlying image")
+                self.assertGreaterEqual(
                     entry["mean_transparency"],
                     0.10,
-                    f"Transparency exceeded 10% cap on {alb_title}: {entry['mean_transparency']}",
+                    f"Gradient fade must be at least 10% transparent on {alb_title}: {entry['mean_transparency']}",
+                )
+                self.assertLessEqual(
+                    entry["mean_transparency"],
+                    0.35,
+                    f"Gradient fade exceeded 35% cap on {alb_title}: {entry['mean_transparency']}",
                 )
                 self.assertLessEqual(entry["warp_ratio"], 0.05, f"Warp exceeded 5% cap on {alb_title}")
                 self.assertLessEqual(
@@ -1028,10 +1037,12 @@ class TestStaticAndContracts(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
-        # album_pipeline.py must not override opacity below 0.90
+        # album_pipeline.py must pass 10%-35% gradient fade and multiply-strength flags cleanly
         ap_txt = (SCRIPTS_DIR / "album_pipeline.py").read_text(encoding="utf-8")
         self.assertNotIn("0.62 if is_album else 0.68", ap_txt)
-        self.assertIn("max(0.90", ap_txt)
+        self.assertIn("--fade-min", ap_txt)
+        self.assertIn("--fade-max", ap_txt)
+        self.assertIn("--multiply-strength", ap_txt)
 
         # 2. Anti-randomness instrument cohesion in catalog_research.py
         cr_mod = _load_module_from_path("catalog_research_r15", SCRIPTS_DIR / "catalog_research.py")
@@ -1462,6 +1473,91 @@ class TestStaticAndContracts(unittest.TestCase):
         self.assertIn("Full Album Spend:</b> $16.30 USD", card)
         self.assertIn("prior samples: $14.70", card)
         self.assertIn("total: $31.00", card)
+
+    def test_20_cover_title_multiply_fade_and_opposite_smallest_colors(self):
+        """Verify text Multiply blend reacts to underlying image pixels, gradient fades 10%-35%, and gradient range uses opposite (+180°) of smallest represented colors."""
+        from PIL import Image, ImageDraw
+        ov_path_1 = REPO_ROOT / "data" / "skills" / "creative" / "cover-title-overlay" / "scripts" / "overlay-title.py"
+        ov_path_2 = REPO_ROOT / "skills" / "creative" / "cover-title-overlay" / "scripts" / "overlay-title.py"
+        self.assertEqual(ov_path_1.read_bytes(), ov_path_2.read_bytes(), "Both repo copies of overlay-title.py must stay byte-identical")
+        ov_mod = _load_module_from_path("overlay_title_r20", ov_path_1)
+
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            # 1. Construct cover with dominant warm amber (~35°), medium cyan (~190°),
+            #    and tiny minority green (~125°) + tiny teal (~165°) accents.
+            bg = tdir / "album_cover_bg.png"
+            im = Image.new("RGB", (640, 640), (220, 145, 30))  # Dominant warm amber (~37°)
+            dr = ImageDraw.Draw(im)
+            # Dark bottom-right half vs bright warm bottom-left half so Multiply modulation is measurable
+            dr.rectangle([320, 320, 640, 640], fill=(14, 18, 28))
+            dr.rectangle([0, 0, 640, 200], fill=(10, 180, 220))  # Secondary cyan (~190°)
+            # Smallest represented accent patches: emerald green (~125°) & mint-teal (~165°)
+            dr.rectangle([20, 220, 72, 272], fill=(20, 210, 45))   # ~127° -> opposite ~307° (magenta)
+            dr.rectangle([90, 220, 152, 276], fill=(15, 220, 170)) # ~165° -> opposite ~345° (crimson-rose)
+            im.save(bg, "PNG")
+
+            opp_info = ov_mod.extract_smallest_color_opposite_hues(str(bg))
+            small_hues = opp_info["smallest_source_hues"]
+            opp_hues = opp_info["opposite_hues"]
+            self.assertGreaterEqual(len(small_hues), 2)
+            # Smallest represented color must be one of the tiny green/teal patches (~120°-170°), NOT dominant amber (~35°)
+            self.assertTrue(
+                any(110.0 <= h <= 175.0 for h in small_hues[:2]),
+                f"Expected smallest represented hues in 110°-175° minority patches, got {small_hues}",
+            )
+            # Opposite of that smallest hue must be exact +180° (within 1°)
+            self.assertLessEqual(ov_mod._hue_dist(opp_hues[0], (small_hues[0] + 180.0) % 360.0), 1.0)
+
+            # 2. Render with Multiply ON vs OFF and verify pixel-level underlying-image modulation + 10%-35% fade
+            hist = tdir / "hist.json"
+            out_mult = tdir / "album_cover.png"
+            out_flat = tdir / "album_cover_nomult.png"
+            ov_mod.overlay_title(
+                str(bg),
+                "BLACK TIDE CASINO",
+                output_path=str(out_mult),
+                bottom=True,
+                auto_color=True,
+                stacked=True,
+                is_album=True,
+                history_path=str(hist),
+                multiply_blend=True,
+            )
+            ov_mod.overlay_title(
+                str(bg),
+                "BLACK TIDE CASINO",
+                output_path=str(out_flat),
+                bottom=True,
+                auto_color=True,
+                stacked=True,
+                is_album=True,
+                history_path=str(hist),
+                multiply_blend=False,
+            )
+
+            pal = json.loads((tdir / ".cover_palettes.json").read_text(encoding="utf-8"))
+            entry = pal["album"]
+            self.assertTrue(entry["multiply_blend"])
+            self.assertGreaterEqual(entry["fade_min_transparency"], 0.095, f"Fade min below 10%: {entry}")
+            self.assertLessEqual(entry["fade_min_transparency"], 0.14, f"Fade min drifted too high: {entry}")
+            self.assertGreaterEqual(entry["fade_max_transparency"], 0.30, f"Fade max did not reach ~35%: {entry}")
+            self.assertLessEqual(entry["fade_max_transparency"], 0.36, f"Fade max exceeded 35%: {entry}")
+            self.assertTrue(
+                any(ov_mod._hue_dist(entry["primary_hue"], oh) <= 22.0 for oh in opp_hues[:3]),
+                f"Primary gradient hue {entry['primary_hue']} not anchored to opposite of smallest hues {opp_hues[:3]}",
+            )
+
+            # Verify Multiply output differs measurably from non-Multiply over the dark bottom-right text half
+            im_m = Image.open(out_mult).convert("RGB").crop((340, 420, 610, 610))
+            im_f = Image.open(out_flat).convert("RGB").crop((340, 420, 610, 610))
+            mean_m = sum(sum(im_m.getpixel((x, y))) for y in range(0, im_m.height, 4) for x in range(0, im_m.width, 4))
+            mean_f = sum(sum(im_f.getpixel((x, y))) for y in range(0, im_f.height, 4) for x in range(0, im_f.width, 4))
+            self.assertLess(
+                mean_m,
+                mean_f * 0.92,
+                f"Multiply blend over dark half should visibly darken/fit text into dark background (mult={mean_m} vs flat={mean_f})",
+            )
 
 
 if __name__ == "__main__":
