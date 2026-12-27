@@ -1,17 +1,17 @@
 ---
 name: cover-title-overlay
-description: Overlay clean geometric stacked song/album titles onto 3000×3000 cover art with cross-album rotating key colors, 3-gradient luminous neon fills (WCAG Y >= 0.45, <= 10% transparency), centered <= 5% warp, up to 5% edge allowance, adaptive readability scrim, and <= 8 MB JPEG export.
-tags: [cover-art, title-overlay, neon-text, album-art, cohesive-palette]
+description: Overlay clean geometric stacked song/album titles onto 3000×3000 cover art with opposite-of-smallest-colors 3-stop gradients, underlying-image Multiply text blend, 10%–35% gradient fade, cross-album rotating key colors (WCAG Y >= 0.45), centered <= 5% warp, up to 5% edge allowance, and <= 8 MB JPEG export.
+tags: [cover-art, title-overlay, neon-text, album-art, cohesive-palette, multiply-blend]
 ---
 
 # Cover Title Overlay
 
-Overlay clean geometric stacked uppercase titles onto cover art backgrounds (`3000×3000`, no text), with **cross-album key color rotation**, **3-gradient neon fills**, **strictly `<= 10%` transparency** (`opacity >= 0.90`), **controlled centered warp (`<= 5%`)**, **up to 5% edge allowance** (`target_ratio = 0.94`, dead-centered around `w / 2`), and guaranteed legibility (`WCAG relative_luminance >= 0.45` + adaptive readability scrim).
+Overlay clean geometric stacked uppercase titles onto cover art backgrounds (`3000×3000`, no text), with **3-stop gradients derived from the opposite (`+180°`) of the smallest colors represented in the image**, a **scene-integrated Multiply blend on the colored text fill based on the image below it**, a **smooth `10%` to `35%` gradient fade** (`opacity` in `[0.65, 0.90]`), **cross-album key color rotation (`>= 55°`)**, **controlled centered warp (`<= 5%`)**, **up to 5% edge allowance** (`target_ratio = 0.94`, dead-centered around `w / 2`), and guaranteed legibility (`WCAG relative_luminance >= 0.45`).
 
-**Cross-Album Rotating Key Color + Album-Cohesive 3-Gradient Family (`--album` & `--album-anchor`)**:
-- When rendering the Phase 4 Album Cover (`--album`), `overlay-title.py` consults `.album_key_color_history.json` so **every new album gets a genuinely distinct key color** (`>= 55°` from the previous album, avoiding repeating the last 4 albums) and locks its 3-stop luminous gradient family into `_album_family` in `.cover_palettes.json`.
-- When rendering Phase 5 Track Covers (`--album-anchor /path/to/album_cover_bg.png`), all 5 track titles stay strictly cohesive inside that album's 3-stop neon family instead of scattering across an unrelated 6-color rainbow.
-- Every gradient stop is verified at `WCAG relative_luminance >= 0.45`, glyph fill uses 3 layered neon gradients with **up to 10% transparency** (`opacity` clamped to `[0.90, 1.00]`, default `0.94`), and each word receives a symmetric **`<= 5%` warp** (`--warp 0.04`) reaching up to 5% on/near the edges while mathematically re-centering the warped bounding box at `w / 2`.
+**Opposite-of-Smallest-Colors Gradient + Multiply Blend + 10%–35% Fade (`--album` & `--album-anchor`)**:
+- `overlay-title.py` analyzes the chromatic hue histogram of the cover image (`extract_smallest_color_opposite_hues`) to locate the **smallest represented colors** in the scene and inverts them by **`+180°`** to construct the 3-stop gradient range, while consulting `.album_key_color_history.json` on `--album` so consecutive albums rotate key colors by `>= 55°`.
+- When rendering Phase 5 Track Covers (`--album-anchor /path/to/album_cover_bg.png`), each track pulls gently toward its own smallest-color opposites while staying strictly cohesive inside the album's 3-stop opposite family (`<= 38°`).
+- The colored text fill is **Multiply-blended** pixel-by-pixel with the underlying artwork directly beneath each word (`--multiply-strength 0.84`) and sweeps smoothly across a **`10%` to `35%` gradient fade** (`--fade-min 0.10 --fade-max 0.35`) so the typography sits organically fitted into the scene, with symmetric **`<= 5%` warp** (`--warp 0.04`) mathematically centered at `w / 2`.
 
 ## Script Usage
 

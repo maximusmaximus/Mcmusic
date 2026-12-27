@@ -3,20 +3,23 @@
 Overlay a Unicode-styled song or album title onto a cover art image with:
   1. Stacked 1-word-per-line layout where EACH word is independently scaled up to fill
      ~94% of canvas width (allowing up to 5% into/on the edges while staying dead-centered).
-  2. Cross-Album Rotating Key Color (`.album_key_color_history.json`) + Album-Cohesive
-     3-Stop Neon Gradient Family (`--album` / `--album-anchor` / `.cover_palettes.json`)
-     so every new album gets a fresh distinct key color (`>= 55°` from the previous album)
-     while all 6 covers on the same album stay locked to that album's signature color family.
-  3. Rich 3-gradient text fill with strict `<= 10%` transparency cap (`opacity >= 0.90`),
-     strict WCAG relative-luminance contrast floor (`Y >= 0.45`), controlled centered
-     geometric warp (`<= 5%`), and adaptive readability scrim.
+  2. Opposite-of-Smallest-Colors 3-Stop Gradient Range (`extract_smallest_color_opposite_hues`)
+     + Cross-Album Rotating Key Color (`.album_key_color_history.json`) + Album-Cohesive
+     3-Stop Family (`--album` / `--album-anchor` / `.cover_palettes.json`) so every cover's
+     gradient range is always anchored on the complementary (`+180°` opposite) hues of the
+     smallest colors represented in the background image while consecutive albums rotate `>= 55°`.
+  3. Scene-integrated Multiply blend on the colored text fill based on the underlying image
+     pixels directly below each letter, combined with a smooth `10%` to `35%` gradient fade
+     (`opacity` sweeping smoothly from `0.90` down to `0.65`) so the typography sits fitted
+     inside the scene, plus controlled centered geometric warp (`<= 5%`) and WCAG `Y >= 0.45`.
 
 Usage:
     python3 overlay-title.py --image <bg_image> --title "<TITLE>" [--color <hex>] [--auto-color]
-                             [--album-anchor <album_bg_image>] [--opacity 0.94] [--warp 0.04]
+                             [--album-anchor <album_bg_image>] [--opacity 0.78] [--fade-min 0.10]
+                             [--fade-max 0.35] [--multiply-strength 0.84] [--warp 0.04]
                              [--edge-ratio 0.94] [--history-file <json>] [--output <path>]
-                             [--no-glow] [--no-shadow] [--top] [--bottom] [--stacked]
-                             [--single-line] [--album] [--spacing <px>]
+                             [--no-glow] [--no-shadow] [--no-multiply] [--top] [--bottom]
+                             [--stacked] [--single-line] [--album] [--spacing <px>]
 """
 
 import argparse
@@ -27,7 +30,7 @@ import math
 import os
 import shutil
 import sys
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 # Validated font paths with complete native Unicode glyph coverage (31/31 chars)
 FONT_CANDIDATES = [
@@ -72,9 +75,15 @@ MIN_NEON_RELATIVE_LUMINANCE = 0.45
 ARTWORK_COVERS_DIR = "/opt/data/music/artwork/covers"
 DEFAULT_TARGET_WIDTH_RATIO = 0.94  # Each word fills ~94% of screen width (enters outer 5% edge zone while centered)
 MAX_EDGE_ALLOW_RATIO = 0.05        # Allow warped text up to 5% on/into edges while overall text stays centered
-DEFAULT_BASE_OPACITY = 0.94        # Up to 10% transparent (6% average transparency, never faded)
-MAX_TEXT_TRANSPARENCY = 0.10       # Strictly allow at most 10% transparency on title text
-MIN_TEXT_OPACITY = 1.0 - MAX_TEXT_TRANSPARENCY  # 0.90 floor (alpha >= 230/255)
+DEFAULT_FADE_MIN = 0.10            # Gradient fade starts at >= 10% transparent (90% opaque at strongest face)
+DEFAULT_FADE_MAX = 0.35            # Gradient fade reaches 35% transparent (65% opaque melting into background)
+MIN_FADE_TRANSPARENCY = 0.10       # Enforced floor: text fade is always at least 10% transparent
+MAX_FADE_TRANSPARENCY = 0.35       # Enforced ceiling: text fade sweeps up to 35% transparent (never invisible)
+DEFAULT_BASE_OPACITY = 0.78        # Midpoint of 10%-35% transparency fade (22% avg transparency)
+MAX_TEXT_TRANSPARENCY = MAX_FADE_TRANSPARENCY
+MIN_TEXT_OPACITY = 1.0 - MAX_FADE_TRANSPARENCY  # 0.65 floor (35% transparent)
+MAX_TEXT_OPACITY = 1.0 - MIN_FADE_TRANSPARENCY  # 0.90 ceiling (10% transparent)
+DEFAULT_MULTIPLY_STRENGTH = 0.84   # Strong pixel-by-pixel Multiply blend with underlying image texture/lighting
 DEFAULT_WARP_RATIO = 0.04          # Controlled centered geometric warp (default 4%, hard ceiling <= 5%)
 MAX_WARP_RATIO = 0.05              # Strictly <= 5% warp distortion
 MIN_CROSS_ALBUM_KEY_HUE_DELTA = 55.0   # Consecutive albums MUST rotate key color by >= 55°
@@ -256,41 +265,153 @@ def _compute_chromatic_hue_profile(image_path, top=False, bottom=True):
     return smoothed
 
 
-def extract_album_neon_family(anchor_image_path):
+def extract_smallest_color_opposite_hues(image_path):
     """
-    Derive a cohesive 3-hue Album Signature Neon Family `[h_primary, h_secondary, h_bridge]`
-    directly from the album cover's lighting palette so all 6 covers on an album belong to
-    one unmistakable visual world instead of scattering across 6 unrelated rainbow colors.
+    Analyze the chromatic hue distribution of `image_path` to identify the SMALLEST colors
+    genuinely represented in the image (least-represented non-zero chromatic hue buckets),
+    then invert each by +180° (exact hue-wheel opposite) to drive the title gradient range.
+
+    Returns dict:
+        {
+            "smallest_source_hues": [float, ...],  # ascending by representation (smallest first)
+            "opposite_hues": [float, ...],         # exact +180° opposite of each smallest color
+            "dominant_hue": float,
+            "is_monochrome": bool,
+        }
     """
-    smoothed = _compute_chromatic_hue_profile(anchor_image_path, top=False, bottom=False)
-    total_chroma = sum(smoothed)
+    num_bins = 36
+    img = Image.open(image_path).convert("RGB")
+    resample = Image.Resampling.BOX if hasattr(Image, "Resampling") else Image.BOX
+    thumb = img.resize((128, 128), resample)
+    w, h = thumb.size
 
-    if total_chroma < 1.0:
-        # Near-monochrome silver/obsidian cover -> classic VØIDRIDE cyan + violet + mint family
-        return [188.0, 286.0, 156.0]
+    def _collect(s_thresh, v_thresh):
+        counts = [0] * num_bins
+        weights = [0.0] * num_bins
+        for y in range(h):
+            for x in range(w):
+                r, g, b = thumb.getpixel((x, y))
+                hv, sv, vv = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
+                if vv > v_thresh and sv > s_thresh:
+                    idx = int((hv * 360.0) // 10.0) % num_bins
+                    counts[idx] += 1
+                    weights[idx] += (sv ** 1.25) * (vv ** 1.05)
+        return counts, weights
 
-    ranked_desc = sorted(range(len(smoothed)), key=lambda idx: smoothed[idx], reverse=True)
-    h_dom = (ranked_desc[0] * 10.0 + 5.0) % 360.0
-    dom_weight = smoothed[ranked_desc[0]]
+    bin_counts, bin_weights = _collect(0.14, 0.10)
+    total_chroma = sum(bin_counts)
+    if total_chroma < 24:
+        bin_counts, bin_weights = _collect(0.06, 0.08)
+        total_chroma = sum(bin_counts)
 
-    # Look for a genuine secondary neon lighting accent in the album cover (45°..165° from h_dom)
-    h_sec = None
-    for idx in ranked_desc[1:]:
-        cand_h = (idx * 10.0 + 5.0) % 360.0
-        dist = _hue_dist(cand_h, h_dom)
-        if 45.0 <= dist <= 165.0 and smoothed[idx] >= dom_weight * 0.18:
-            h_sec = cand_h
+    if total_chroma < 8:
+        # Pure monochrome image -> subtle opposite cool-warm spectral fallback
+        return {
+            "smallest_source_hues": [30.0, 110.0, 190.0],
+            "opposite_hues": [210.0, 290.0, 10.0],
+            "dominant_hue": 0.0,
+            "is_monochrome": True,
+        }
+
+    nonzero_bins = [i for i in range(num_bins) if bin_counts[i] > 0]
+    dom_idx = max(nonzero_bins, key=lambda i: (bin_weights[i], bin_counts[i]))
+    dominant_hue = round((dom_idx * 10.0 + 5.0) % 360.0, 1)
+
+    # Filter out 1-pixel JPEG noise ONLY when >= 3 genuinely represented bins meet the 0.12% floor
+    min_rep_px = max(2, int(total_chroma * 0.0012))
+    rep_bins = [i for i in nonzero_bins if bin_counts[i] >= min_rep_px]
+    if len(rep_bins) < 3:
+        rep_bins = list(nonzero_bins)
+
+    # Exclude overwhelmingly dominant majority color (> 50% of chromatic pixels) when smaller colors exist
+    minority_bins = [i for i in rep_bins if (bin_counts[i] / float(total_chroma)) <= 0.50]
+    if len(minority_bins) >= 2:
+        working_bins = minority_bins
+    else:
+        working_bins = rep_bins
+
+    # Strictly sort ASCENDING by pixel count then chromatic weight -> smallest represented colors FIRST!
+    working_bins.sort(key=lambda i: (bin_counts[i], bin_weights[i]))
+
+    # Keep up to the smallest 8 distinct represented bins (or all if fewer)
+    smallest_source_hues = []
+    for idx in working_bins:
+        cand_h = round((idx * 10.0 + 5.0) % 360.0, 1)
+        if all(_hue_dist(cand_h, existing) >= 10.0 for existing in smallest_source_hues):
+            smallest_source_hues.append(cand_h)
+        if len(smallest_source_hues) >= 8:
             break
 
-    if h_sec is None:
-        # Harmonious split-complementary neon partner that pops cleanly against h_dom
-        h_sec = (h_dom + 135.0) % 360.0
+    opposite_hues = [round((sh + 180.0) % 360.0, 1) for sh in smallest_source_hues]
+    return {
+        "smallest_source_hues": smallest_source_hues,
+        "opposite_hues": opposite_hues,
+        "dominant_hue": dominant_hue,
+        "is_monochrome": False,
+    }
 
-    # Bridge hue sits 38° along the shorter arc from h_sec toward h_dom for smooth 3-stop gradients
-    diff = ((h_dom - h_sec + 540.0) % 360.0) - 180.0
-    step_sign = 1.0 if diff >= 0 else -1.0
-    h_bridge = (h_sec + step_sign * min(42.0, abs(diff) * 0.5)) % 360.0
-    return [round(h_dom, 1), round(h_sec, 1), round(h_bridge, 1)]
+
+def _arc_midpoint_hue(h1, h3):
+    """Return the hue exactly halfway along the shorter angular arc from h1 to h3."""
+    diff = ((h3 - h1 + 540.0) % 360.0) - 180.0
+    return round((h1 + diff * 0.5) % 360.0, 1)
+
+
+def _build_opposite_3_stop_range(h_key, opposite_pool):
+    """
+    Build a smooth, luminous 3-stop gradient `[h1, h2, h3]` anchored on `h_key` and spanning
+    the opposite-of-smallest-colors pool (`opposite_pool`), keeping every stop WCAG Y >= 0.45
+    and avoiding muddy 180° grey midpoints.
+    """
+    h1 = _rgb_to_hue_deg(ensure_luminous_neon_rgb(h_key, 0.94, 1.00, min_luminance=MIN_NEON_RELATIVE_LUMINANCE))
+
+    # Pick end stop `h3` from other opposite-of-smallest-colors in the image (32°..135° cohesive sweep)
+    h3 = None
+    for cand in (opposite_pool or []):
+        eff_c = _rgb_to_hue_deg(ensure_luminous_neon_rgb(cand, 0.90, 1.00, min_luminance=MIN_NEON_RELATIVE_LUMINANCE))
+        dist = _hue_dist(h1, eff_c)
+        if 32.0 <= dist <= 135.0:
+            h3 = eff_c
+            break
+
+    if h3 is None:
+        # Image only had 1 narrow chromatic cluster -> sweep smoothly around h1 (still anchored on its opposite!)
+        fallback_3 = _build_luminous_3_stop_hues(h1)
+        return fallback_3
+
+    # Pick middle stop `h2`: prefer another opposite-of-smallest-color lying on the shorter arc between h1 and h3
+    diff_13 = ((h3 - h1 + 540.0) % 360.0) - 180.0
+    h2 = None
+    best_mid_err = 999.0
+    for cand in (opposite_pool or []):
+        eff_c = _rgb_to_hue_deg(ensure_luminous_neon_rgb(cand, 0.90, 1.00, min_luminance=MIN_NEON_RELATIVE_LUMINANCE))
+        if _hue_dist(eff_c, h1) < 16.0 or _hue_dist(eff_c, h3) < 16.0:
+            continue
+        diff_1c = ((eff_c - h1 + 540.0) % 360.0) - 180.0
+        if diff_13 * diff_1c > 0 and abs(diff_1c) < abs(diff_13):
+            frac = abs(diff_1c) / max(1.0, abs(diff_13))
+            err = abs(frac - 0.5)
+            if err < best_mid_err:
+                best_mid_err = err
+                h2 = eff_c
+
+    if h2 is None:
+        mid_raw = _arc_midpoint_hue(h1, h3)
+        h2 = _rgb_to_hue_deg(ensure_luminous_neon_rgb(mid_raw, 0.90, 1.00, min_luminance=MIN_NEON_RELATIVE_LUMINANCE))
+
+    return [h1, h2, h3]
+
+
+def extract_album_neon_family(anchor_image_path):
+    """
+    Derive a cohesive 3-hue Album Signature Gradient Family `[h1, h2, h3]` directly from the
+    OPPOSITE (+180°) of the smallest colors represented in `anchor_image_path`.
+    """
+    opp_info = extract_smallest_color_opposite_hues(anchor_image_path)
+    opp_hues = opp_info["opposite_hues"]
+    if not opp_hues:
+        return [188.0, 286.0, 156.0]
+    return _build_opposite_3_stop_range(opp_hues[0], opp_hues[1:])
 
 
 def _discover_album_anchor_path(image_path, output_path=None, explicit_anchor=None):
@@ -390,9 +511,10 @@ def _build_luminous_3_stop_hues(h_key):
 
 def choose_distinct_album_family(anchor_image_path, album_id="", history_path=None, target_dir=None):
     """
-    Choose a fresh 3-hue luminous neon family for a new album, guaranteeing that the album's
-    key color genuinely changes from the previous album (`>= 55°` angular separation from the
-    immediately preceding album and `>= 38°` from the last 4 albums when available).
+    Choose a fresh 3-hue gradient family anchored ALWAYS on the OPPOSITE (+180°) of the smallest
+    colors represented in `anchor_image_path`, while also rotating the album's key color across
+    consecutive albums (`>= 55°` from the previous album and `>= 38°` from the last 4 albums
+    whenever available).
     """
     resolved_hist = _resolve_album_key_history_path(
         target_dir or os.path.dirname(os.path.abspath(anchor_image_path)),
@@ -417,56 +539,64 @@ def choose_distinct_album_family(anchor_image_path, album_id="", history_path=No
             except Exception:
                 pass
 
-    nat_family = extract_album_neon_family(anchor_image_path)
-    h_dom, h_sec = nat_family[0], nat_family[1]
+    opp_info = extract_smallest_color_opposite_hues(anchor_image_path)
+    opp_hues = list(opp_info["opposite_hues"])
+    h_dom = opp_info["dominant_hue"]
 
     seed_bytes = hashlib.sha256((norm_id or os.path.basename(anchor_image_path)).encode("utf-8")).digest()
     wheel_rot = seed_bytes[0] % len(ALBUM_KEY_HUE_WHEEL)
     rotated_wheel = ALBUM_KEY_HUE_WHEEL[wheel_rot:] + ALBUM_KEY_HUE_WHEEL[:wheel_rot]
 
-    raw_candidates = [h_sec, (h_dom + 145.0) % 360.0] + list(rotated_wheel) + [h_dom]
-    # Normalize every candidate through the luminance floor FIRST so effective hues are guaranteed distinct
-    eff_candidates = []
-    for rc in raw_candidates:
+    # Priority 1: Opposites of the smallest colors represented in the image (ordered smallest-first!)
+    opp_eff = []
+    for rc in opp_hues:
         eff_h = _rgb_to_hue_deg(ensure_luminous_neon_rgb(rc, 0.94, 1.00, min_luminance=MIN_NEON_RELATIVE_LUMINANCE))
-        if all(_hue_dist(eff_h, existing) >= 8.0 for existing in eff_candidates):
-            eff_candidates.append(eff_h)
+        if all(_hue_dist(eff_h, existing) >= 8.0 for existing in opp_eff):
+            opp_eff.append(eff_h)
 
-    tier1 = [
-        c for c in eff_candidates
+    # Tier 1 & 2 strictly from image's smallest-color opposites first!
+    opp_tier1 = [
+        c for c in opp_eff
         if (prev_hue is None or _hue_dist(c, prev_hue) >= MIN_CROSS_ALBUM_KEY_HUE_DELTA)
         and all(_hue_dist(c, rh) >= MIN_RECENT_ALBUM_KEY_HUE_DELTA for rh in recent_hues)
     ]
-    tier2 = [
-        c for c in eff_candidates
+    opp_tier2 = [
+        c for c in opp_eff
         if (prev_hue is None or _hue_dist(c, prev_hue) >= MIN_CROSS_ALBUM_KEY_HUE_DELTA)
     ]
-    pool = tier1 or tier2 or eff_candidates
 
-    def _score_candidate(cand_h):
-        # Contrast against cover background dominant hue (sweet spot 60°..175° pops cleanly on dark art)
-        bg_dist = _hue_dist(cand_h, h_dom)
-        contrast_score = 1.0 if 60.0 <= bg_dist <= 175.0 else (0.75 if bg_dist >= 35.0 else 0.35)
-        # Bonus if it harmonizes with cover's natural secondary accent while still being fresh
-        sec_bonus = 0.25 if _hue_dist(cand_h, h_sec) <= 18.0 else 0.0
-        # Reward freshness from recent album key hues
-        if recent_hues:
-            min_recent = min(_hue_dist(cand_h, rh) for rh in recent_hues)
-            fresh_score = min(1.0, min_recent / 120.0)
-        else:
-            fresh_score = 0.5
-        # Deterministic micro tie-breaker per album so consecutive albums never stall on the same hub
-        tie = ((seed_bytes[1] + int(cand_h)) % 29) * 0.002
-        return contrast_score * 0.50 + fresh_score * 0.45 + sec_bonus + tie
-
-    chosen_key = max(pool, key=_score_candidate)
-    family_hues = _build_luminous_3_stop_hues(chosen_key)
+    if opp_tier1:
+        chosen_key = opp_tier1[0]  # Smallest represented color's opposite that clears cross-album + recent-4 rotation!
+        family_hues = _build_opposite_3_stop_range(chosen_key, opp_eff)
+    else:
+        # Check fresh rotation hubs clearing both prev_hue (>=55°) and recent 4 albums (>=38°),
+        # choosing the candidate closest to the image's smallest-color opposite
+        wheel_eff = []
+        for rc in rotated_wheel:
+            eff_h = _rgb_to_hue_deg(ensure_luminous_neon_rgb(rc, 0.94, 1.00, min_luminance=MIN_NEON_RELATIVE_LUMINANCE))
+            if all(_hue_dist(eff_h, existing) >= 8.0 for existing in wheel_eff):
+                wheel_eff.append(eff_h)
+        w_tier1 = [
+            c for c in wheel_eff
+            if (prev_hue is None or _hue_dist(c, prev_hue) >= MIN_CROSS_ALBUM_KEY_HUE_DELTA)
+            and all(_hue_dist(c, rh) >= MIN_RECENT_ALBUM_KEY_HUE_DELTA for rh in recent_hues)
+        ]
+        w_tier2 = [
+            c for c in wheel_eff
+            if (prev_hue is None or _hue_dist(c, prev_hue) >= MIN_CROSS_ALBUM_KEY_HUE_DELTA)
+        ]
+        pool = w_tier1 or opp_tier2 or w_tier2 or opp_eff or wheel_eff
+        anchor_opp = opp_eff[0] if opp_eff else (h_dom + 180.0) % 360.0
+        chosen_key = min(pool, key=lambda c: _hue_dist(c, anchor_opp))
+        family_hues = _build_opposite_3_stop_range(chosen_key, opp_eff)
 
     updated_entries = list(other_entries)
     updated_entries.append({
         "album_id": norm_id or os.path.basename(os.path.abspath(target_dir or os.path.dirname(anchor_image_path))).lower(),
         "key_hue": family_hues[0],
         "family_hues": family_hues,
+        "smallest_source_hues": opp_info["smallest_source_hues"][:5],
+        "opposite_source_hues": opp_info["opposite_hues"][:5],
         "key_hex": _rgb_to_hex(ensure_luminous_neon_rgb(family_hues[0], 0.94, 1.00, min_luminance=MIN_NEON_RELATIVE_LUMINANCE)),
     })
     _save_album_key_history(resolved_hist, updated_entries)
@@ -533,27 +663,40 @@ def detect_least_used_gradient_colors(
                 "source": os.path.basename(src_for_family),
             }
 
+        img_opp_info = extract_smallest_color_opposite_hues(image_path)
+
         if family_hues is not None:
             h1, h2, h3 = family_hues[0], family_hues[1], family_hues[2]
             if is_album_cover:
-                # Album cover sweeps vividly across all 3 stops anchored on the album's unique key color
+                # Album cover sweeps vividly across all 3 opposite-of-smallest-color stops
                 raw_hues = [h1, h2, h3]
             else:
-                # Deterministic per-track variation STRICTLY inside the album's 3-hue family (±6° shimmer)
+                # Track cover: steer gently toward this track image's own smallest-color opposites
+                # while staying cohesive within the album's 3-stop opposite family
+                track_opps = img_opp_info.get("opposite_hues") or []
+                aligned = []
+                for base_h in (h1, h2, h3):
+                    near = [oh for oh in track_opps if _hue_dist(oh, base_h) <= 28.0]
+                    if near:
+                        # Pull 55% toward this track's own opposite-of-smallest color
+                        d_arc = ((near[0] - base_h + 540.0) % 360.0) - 180.0
+                        aligned.append((base_h + d_arc * 0.55) % 360.0)
+                    else:
+                        aligned.append(base_h)
                 seed = hashlib.sha256(f"{cover_key}:{title}".encode("utf-8")).digest()
                 variant_idx = seed[0] % 5
-                micro_shift = ((seed[1] % 13) - 6) * 1.0  # -6° .. +6° harmonic shimmer
+                micro_shift = ((seed[1] % 11) - 5) * 1.0  # -5° .. +5° harmonic shimmer
                 patterns = [
-                    [h1, h2, h3],
-                    [h3, h2, h1],
-                    [h2, h1, h3],
-                    [h1, h3, h2],
-                    [h2, h3, h1],
+                    [aligned[0], aligned[1], aligned[2]],
+                    [aligned[2], aligned[1], aligned[0]],
+                    [aligned[1], aligned[0], aligned[2]],
+                    [aligned[0], aligned[2], aligned[1]],
+                    [aligned[1], aligned[2], aligned[0]],
                 ]
                 chosen = patterns[variant_idx]
                 raw_hues = [(h + micro_shift) % 360.0 for h in chosen]
         else:
-            # Standalone single cover: rotate key color cleanly as well
+            # Standalone single cover: directly opposite of this image's smallest represented colors
             single_id = f"single::{os.path.basename(target_dir).lower()}::{cover_key}::{str(title or '').strip().upper()}"
             raw_hues = choose_distinct_album_family(
                 image_path,
@@ -572,6 +715,8 @@ def detect_least_used_gradient_colors(
                 "primary_hue": _rgb_to_hue_deg(stop_1),
                 "hues": [_rgb_to_hue_deg(stop_1), _rgb_to_hue_deg(stop_2), _rgb_to_hue_deg(stop_3)],
                 "stops_hex": [_rgb_to_hex(stop_1), _rgb_to_hex(stop_2), _rgb_to_hex(stop_3)],
+                "smallest_image_hues": img_opp_info.get("smallest_source_hues", [])[:5],
+                "opposite_source_hues": img_opp_info.get("opposite_hues", [])[:5],
                 "luminance": [
                     round(relative_luminance(stop_1), 3),
                     round(relative_luminance(stop_2), 3),
@@ -584,7 +729,8 @@ def detect_least_used_gradient_colors(
             pass
 
         print(
-            f"[gradient] Cohesive 3-stop neon stops for '{cover_key}': "
+            f"[gradient] Opposite-of-smallest-colors 3-stop stops for '{cover_key}' "
+            f"(smallest img hues={img_opp_info.get('smallest_source_hues', [])[:3]}): "
             f"{_rgb_to_hue_deg(stop_1):.0f}° ({_rgb_to_hex(stop_1)}, Y={relative_luminance(stop_1):.2f}) -> "
             f"{_rgb_to_hue_deg(stop_2):.0f}° ({_rgb_to_hex(stop_2)}, Y={relative_luminance(stop_2):.2f}) -> "
             f"{_rgb_to_hue_deg(stop_3):.0f}° ({_rgb_to_hex(stop_3)}, Y={relative_luminance(stop_3):.2f})"
@@ -762,16 +908,20 @@ def _create_gradient_and_opacity_layer(
     base_opacity=DEFAULT_BASE_OPACITY,
     line_idx=0,
     enforce_transparency_cap=True,
+    fade_min=DEFAULT_FADE_MIN,
+    fade_max=DEFAULT_FADE_MAX,
 ):
     """
     Creates an RGBA image of size (w, h) for a word line:
       - RGB channels: layered 3-gradient neon finish across the text:
-          (1) Primary 3-stop horizontal/diagonal chromatic sweep (`stop_1 -> stop_2 -> stop_3`),
+          (1) Primary 3-stop horizontal/diagonal chromatic sweep (`stop_1 -> stop_2 -> stop_3`)
+              derived from the opposite (+180°) of the smallest colors represented in the image,
           (2) Counter-diagonal luminous specular highlight gradient,
           (3) Vertical chrome-bevel luminance depth gradient.
-      - Alpha channel: when `enforce_transparency_cap=True` (text fill), strictly caps
-        transparency to `<= 10%` (`alpha in [0.90..1.00]`, i.e., `230..255`), allowing subtle
-        translucent neon-glass shimmer without ever making text washed-out or unreadable.
+      - Alpha channel: when `enforce_transparency_cap=True` (text fill), sweeps smoothly across
+        a `10%` to `35%` gradient fade (`alpha in [0.65..0.90]`, i.e., `166..230`) so the top/focal
+        strokes anchor clearly (~10% transparent) while the lower base and edges melt seamlessly
+        into the background (~35% transparent).
     """
     s1, s2, s3 = stops[0], stops[1], stops[2]
     if line_idx % 2 == 1:
@@ -783,23 +933,27 @@ def _create_gradient_and_opacity_layer(
     px = grad_small.load()
 
     if enforce_transparency_cap:
-        eff_op = max(MIN_TEXT_OPACITY, min(1.0, float(base_opacity)))
-        min_alpha = max(MIN_TEXT_OPACITY, min(0.96, eff_op - 0.04))
-        max_alpha = min(1.0, max(0.98, eff_op + 0.06))
+        eff_fade_min = max(MIN_FADE_TRANSPARENCY, min(MAX_FADE_TRANSPARENCY - 0.05, float(fade_min)))
+        eff_fade_max = max(eff_fade_min + 0.05, min(MAX_FADE_TRANSPARENCY, float(fade_max)))
+        # Honor caller's optional base_opacity bias while keeping full sweep inside [10%..35%] fade
+        min_alpha = 1.0 - eff_fade_max  # 0.65 (35% transparent)
+        max_alpha = 1.0 - eff_fade_min  # 0.90 (10% transparent)
     else:
         eff_op = max(0.10, min(1.0, float(base_opacity)))
         min_alpha = max(0.08, eff_op * 0.72)
         max_alpha = min(1.0, eff_op * 1.15)
 
+    min_alpha_byte = int(round(255.0 * min_alpha))
+    max_alpha_byte = int(round(255.0 * max_alpha))
+
     for y in range(gh):
         yf = y / max(1, gh - 1)
-        # Gradient 3: subtle vertical neon chrome bevel (brighter top edge -> deep saturated base)
-        vert_bevel = 1.06 - 0.14 * yf
-        vert_alpha_factor = 0.50 + 0.50 * math.cos(yf * math.pi * 1.15)
+        # Gradient 3: subtle vertical neon chrome bevel (brighter upper face -> deeper grounded base)
+        vert_bevel = 1.05 - 0.14 * yf
 
         for x in range(gw):
             xf = x / max(1, gw - 1)
-            # Gradient 1: vivid 3-stop sweep across the width (s1 -> s2 -> s3)
+            # Gradient 1: vivid 3-stop opposite-of-smallest-colors sweep across the width (s1 -> s2 -> s3)
             t1 = max(0.0, min(1.0, 0.84 * xf + 0.16 * yf))
             if t1 < 0.5:
                 u = t1 * 2.0
@@ -816,7 +970,7 @@ def _create_gradient_and_opacity_layer(
 
             # Gradient 2: counter-diagonal luminous highlight sheen across letter faces
             t2 = max(0.0, min(1.0, 0.34 * (1.0 - xf) + 0.66 * yf))
-            sheen_band = math.exp(-((t2 - 0.36) ** 2) / 0.045) * 0.16
+            sheen_band = math.exp(-((t2 - 0.36) ** 2) / 0.045) * 0.15
             r = r * vert_bevel + (255.0 - r) * sheen_band
             g = g * vert_bevel + (255.0 - g) * sheen_band
             b = b * vert_bevel + (255.0 - b) * sheen_band
@@ -825,22 +979,86 @@ def _create_gradient_and_opacity_layer(
             gi = max(0, min(255, int(round(g))))
             bi = max(0, min(255, int(round(b))))
 
-            wave = 0.5 + 0.5 * math.sin((xf * 2.2 - yf * 1.3 + line_idx * 0.85) * math.pi)
-            combined_factor = max(0.0, min(1.0, 0.55 * vert_alpha_factor + 0.45 * wave))
-            alpha_val = int(round(255.0 * (min_alpha + (max_alpha - min_alpha) * combined_factor)))
-            if enforce_transparency_cap:
-                alpha_val = max(int(math.ceil(255.0 * MIN_TEXT_OPACITY)), min(255, alpha_val))
+            # Smooth spatial fade: top-center (~10% transparent) -> lower edges (~35% transparent)
+            edge_dist = abs(xf - 0.5) * 2.0
+            wave = 0.5 + 0.5 * math.sin((xf * 1.8 - yf * 0.9 + line_idx * 0.75) * math.pi)
+            fade_t = max(0.0, min(1.0, 0.72 * (yf ** 1.15) + 0.20 * (edge_dist ** 1.45) + 0.08 * wave))
+            # fade_t=0 -> max_alpha (90% opaque / 10% fade), fade_t=1 -> min_alpha (65% opaque / 35% fade)
+            alpha_val = int(round(255.0 * (max_alpha - (max_alpha - min_alpha) * fade_t)))
+            alpha_val = max(min_alpha_byte, min(max_alpha_byte, alpha_val))
             px[x, y] = (ri, gi, bi, alpha_val)
 
     resample = Image.Resampling.BILINEAR if hasattr(Image, "Resampling") else Image.BILINEAR
     return grad_small.resize((w, h), resample)
 
 
+def _apply_multiply_blend_with_bg(grad_rgba, orig_bg_rgb, x_pos, y_pos, multiply_strength=DEFAULT_MULTIPLY_STRENGTH):
+    """
+    Apply a true pixel-by-pixel Multiply blend between the colored text gradient (`grad_rgba`)
+    and the underlying background image directly below the word (`orig_bg_rgb`), using a
+    scene-brightness-adaptive shadow floor so dark nocturnal cover textures (wood grain, mist,
+    chains, water reflections, specular lights) genuinely multiply through the letter color
+    without crushing dark areas into unreadable black.
+    """
+    strength = max(0.0, min(1.0, float(multiply_strength if multiply_strength is not None else DEFAULT_MULTIPLY_STRENGTH)))
+    if strength <= 1e-4:
+        return grad_rgba
+
+    lw, lh = grad_rgba.size
+    bw, bh = orig_bg_rgb.size
+
+    # Extract exact aligned background patch directly underneath the word (safely clamping edge overhang)
+    bg_patch = Image.new("RGB", (lw, lh), (18, 18, 22))
+    src_x0 = max(0, x_pos)
+    src_y0 = max(0, y_pos)
+    src_x1 = min(bw, x_pos + lw)
+    src_y1 = min(bh, y_pos + lh)
+    if src_x1 > src_x0 and src_y1 > src_y0:
+        crop = orig_bg_rgb.crop((src_x0, src_y0, src_x1, src_y1))
+        bg_patch.paste(crop, (src_x0 - x_pos, src_y0 - y_pos))
+
+    # Measure underlying background brightness to calibrate the dark-scene multiply floor
+    box_res = Image.Resampling.BOX if hasattr(Image, "Resampling") else Image.BOX
+    tiny = bg_patch.resize((48, 24), box_res)
+    vals = []
+    for ty in range(24):
+        for tx in range(48):
+            tr, tg, tb = tiny.getpixel((tx, ty))
+            vals.append((0.299 * tr + 0.587 * tg + 0.114 * tb) / 255.0)
+    mean_v = sum(vals) / max(1, len(vals))
+
+    # Bright backgrounds -> near-pure raw Multiply (floor ~0.08, gamma ~0.88)
+    # Dark nocturnal backgrounds -> textured luminous Multiply (floor ~0.36..0.42, gamma ~0.52)
+    # so reflections, highlights, wood grain & shadows multiply crisply into the colored text
+    # while preserving unmistakable rich color contrast across the 3-stop gradient!
+    adaptive_floor = max(0.08, min(0.42, 0.46 - mean_v * 0.95))
+    gamma = max(0.50, min(0.88, 0.48 + mean_v * 0.78))
+
+    lut = [
+        max(0, min(255, int(round(255.0 * (adaptive_floor + (1.0 - adaptive_floor) * ((c / 255.0) ** gamma))))))
+        for c in range(256)
+    ]
+    # Apply per-channel LUT to preserve background's true RGB hue/lighting variations (e.g., amber puddle glints!)
+    bg_mod = bg_patch.point(lut * 3)
+
+    grad_rgb = grad_rgba.convert("RGB")
+    grad_alpha = grad_rgba.split()[3]
+    multiplied_rgb = ImageChops.multiply(grad_rgb, bg_mod)
+    blended_rgb = Image.blend(grad_rgb, multiplied_rgb, strength)
+    # Restore rich velvet-neon chroma depth that dark-scene multiply naturally attenuates
+    blended_rgb = ImageEnhance.Color(blended_rgb).enhance(1.38)
+    blended_rgb = ImageEnhance.Brightness(blended_rgb).enhance(1.08)
+    out_rgba = blended_rgb.convert("RGBA")
+    out_rgba.putalpha(grad_alpha)
+    return out_rgba
+
+
 def _apply_adaptive_readability_scrim(img_rgba, text_top_y, text_bottom_y, top_mode=False):
     """
     Measures background luminance in the title zone and applies a subtle, feather-edged
-    obsidian vignette (`0% -> up to 46%` alpha) ONLY when bright reflections, headlights,
-    or busy midtones would reduce title contrast.
+    obsidian vignette (`0% -> up to 34%` alpha) ONLY when bright reflections, headlights,
+    or busy midtones would reduce title contrast — kept light enough that Multiply text
+    still reads the real image texture underneath cleanly.
     """
     w, h = img_rgba.size
     band_y0 = max(0, min(h - 1, text_top_y))
@@ -852,10 +1070,10 @@ def _apply_adaptive_readability_scrim(img_rgba, text_top_y, text_bottom_y, top_m
     lums = sorted(relative_luminance(sample.getpixel((x, y))) for y in range(32) for x in range(64))
     p80_lum = lums[int(len(lums) * 0.80)]
 
-    # Always provide a light 18% anchor scrim, scaling up to 48% when bright highlights sit behind text
-    peak_alpha = 0.18
-    if p80_lum > 0.16:
-        peak_alpha = min(0.48, 0.18 + (p80_lum - 0.16) * 0.70)
+    # Light atmospheric anchor scrim (10% -> 34%) so background texture remains rich beneath faded/multiplied text
+    peak_alpha = 0.10
+    if p80_lum > 0.18:
+        peak_alpha = min(0.34, 0.10 + (p80_lum - 0.18) * 0.55)
 
     scrim_small = Image.new("RGBA", (8, 128), (0, 0, 0, 0))
     spx = scrim_small.load()
@@ -910,15 +1128,22 @@ def overlay_title(
     warp_ratio=DEFAULT_WARP_RATIO,
     edge_allow_ratio=MAX_EDGE_ALLOW_RATIO,
     history_path=None,
+    fade_min=DEFAULT_FADE_MIN,
+    fade_max=DEFAULT_FADE_MAX,
+    multiply_blend=True,
+    multiply_strength=DEFAULT_MULTIPLY_STRENGTH,
 ):
     """
     Renders title in stacked 1-word-per-line full-width typography:
-      - Cross-album rotating key color (every new album gets a distinct key hue >= 55° from prior).
-      - Rich 3-gradient neon fill with WCAG relative luminance >= 0.45 and strictly <= 10% transparency.
+      - Gradient range derived from the opposite (+180°) of the smallest colors represented in
+        the background image, with cross-album key color rotation (>= 55°).
+      - Scene-integrated Multiply blend on the colored text fill based on the image pixels below.
+      - Smooth 10% to 35% gradient fade (`opacity` in `[0.65, 0.90]`) so text looks fitted to the scene.
       - Controlled symmetric warp strictly <= 5%, allowing text up to 5% on/into the edges while
         mathematically centering the overall warped text block around `w / 2`.
     """
     img = Image.open(image_path).convert("RGBA")
+    orig_bg_rgb = img.convert("RGB")
     w, h = img.size
 
     if color_hex and not auto_color:
@@ -935,7 +1160,10 @@ def overlay_title(
             history_path=history_path,
         )
 
-    eff_opacity = max(MIN_TEXT_OPACITY, min(1.0, float(opacity if opacity is not None else DEFAULT_BASE_OPACITY)))
+    eff_fade_min = max(MIN_FADE_TRANSPARENCY, min(MAX_FADE_TRANSPARENCY - 0.05, float(fade_min if fade_min is not None else DEFAULT_FADE_MIN)))
+    eff_fade_max = max(eff_fade_min + 0.05, min(MAX_FADE_TRANSPARENCY, float(fade_max if fade_max is not None else DEFAULT_FADE_MAX)))
+    eff_opacity = max(MIN_TEXT_OPACITY, min(MAX_TEXT_OPACITY, float(opacity if opacity is not None else DEFAULT_BASE_OPACITY)))
+    eff_mult_strength = max(0.0, min(1.0, float(multiply_strength if multiply_strength is not None else DEFAULT_MULTIPLY_STRENGTH))) if multiply_blend else 0.0
     eff_warp = max(0.0, min(MAX_WARP_RATIO, float(warp_ratio if warp_ratio is not None else DEFAULT_WARP_RATIO)))
     eff_edge_allow = max(0.0, min(MAX_EDGE_ALLOW_RATIO, float(edge_allow_ratio if edge_allow_ratio is not None else MAX_EDGE_ALLOW_RATIO)))
     eff_target_ratio = max(0.75, min(1.0 + eff_edge_allow, float(target_ratio if target_ratio is not None else DEFAULT_TARGET_WIDTH_RATIO)))
@@ -1009,6 +1237,8 @@ def overlay_title(
     overall_right = 0
     alpha_samples_sum = 0.0
     alpha_samples_cnt = 0
+    alpha_min_seen = 255
+    alpha_max_seen = 0
 
     for idx, (word, fill_mask, stroke_mask, lh) in enumerate(rendered_lines):
         lw, lh_actual = fill_mask.size
@@ -1024,26 +1254,46 @@ def overlay_title(
         overall_right = max(overall_right, line_right)
 
         grad_fill = _create_gradient_and_opacity_layer(
-            lw, lh_actual, stops, base_opacity=eff_opacity, line_idx=idx, enforce_transparency_cap=True
+            lw,
+            lh_actual,
+            stops,
+            base_opacity=eff_opacity,
+            line_idx=idx,
+            enforce_transparency_cap=True,
+            fade_min=eff_fade_min,
+            fade_max=eff_fade_max,
         )
+        # Apply pixel-by-pixel Multiply blend on the text color fill based on the image directly beneath it
+        if eff_mult_strength > 1e-4:
+            grad_fill = _apply_multiply_blend_with_bg(
+                grad_fill, orig_bg_rgb, x_pos, y_pos, multiply_strength=eff_mult_strength
+            )
+
         var_alpha_map = grad_fill.split()[3]
-        # Track actual mean glyph interior opacity for telemetry
+        # Track actual min/max/mean glyph interior fade transparency for telemetry
         hist_a = var_alpha_map.histogram()
         tot_px = sum(hist_a)
         if tot_px > 0:
             alpha_samples_sum += sum(val * cnt for val, cnt in enumerate(hist_a)) / 255.0
             alpha_samples_cnt += tot_px
+            for val, cnt in enumerate(hist_a):
+                if cnt > 0:
+                    if val < alpha_min_seen:
+                        alpha_min_seen = val
+                    if val > alpha_max_seen:
+                        alpha_max_seen = val
 
         canvas_fill_mask = Image.new("L", (w, h), 0)
         canvas_fill_mask.paste(fill_mask, (x_pos, y_pos))
 
         if shadow:
-            shadow_mod = var_alpha_map.point(lambda a: max(180, min(255, int(a))))
+            # Modulate shadow proportionally to the 10%-35% fade so faded lower edges melt smoothly into the scene
+            shadow_mod = var_alpha_map.point(lambda a: max(105, min(220, int(a * 0.85))))
             mod_stroke = ImageChops.multiply(stroke_mask, shadow_mod)
 
             soft_shadow_alpha = Image.new("L", (w, h), 0)
             soft_shadow_alpha.paste(
-                mod_stroke.point(lambda p: int(p * 0.86)),
+                mod_stroke.point(lambda p: int(p * 0.72)),
                 (x_pos + int(shadow_offset_x * 1.45), y_pos + int(shadow_offset_y * 1.55)),
             )
             blur_r = max(4, int(w * 0.0055))
@@ -1055,7 +1305,7 @@ def overlay_title(
 
             hard_shadow_alpha = Image.new("L", (w, h), 0)
             hard_shadow_alpha.paste(
-                mod_stroke.point(lambda p: int(p * 0.94)),
+                mod_stroke.point(lambda p: int(p * 0.78)),
                 (x_pos + shadow_offset_x, y_pos + shadow_offset_y),
             )
             hard_shadow_alpha = ImageChops.subtract(hard_shadow_alpha, canvas_fill_mask)
@@ -1066,7 +1316,7 @@ def overlay_title(
         if glow:
             glow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
             glow_grad = _create_gradient_and_opacity_layer(
-                lw, lh_actual, stops, base_opacity=0.42, line_idx=idx, enforce_transparency_cap=False
+                lw, lh_actual, stops, base_opacity=0.34, line_idx=idx, enforce_transparency_cap=False
             )
             outline_only = ImageChops.subtract(stroke_mask, fill_mask)
             glow_alpha = ImageChops.multiply(outline_only, glow_grad.split()[3])
@@ -1076,8 +1326,9 @@ def overlay_title(
             glow_layer = glow_layer.filter(ImageFilter.GaussianBlur(radius=glow_blur))
             text_layer = Image.alpha_composite(text_layer, glow_layer)
 
+        # Feather-matched outline follows the exact 10%-35% gradient fade so letters sit naturally inside the artwork
         outline_ring = ImageChops.subtract(stroke_mask, fill_mask)
-        outline_mod = ImageChops.multiply(outline_ring, var_alpha_map.point(lambda a: max(210, min(255, int(a)))))
+        outline_mod = ImageChops.multiply(outline_ring, var_alpha_map.point(lambda a: max(110, min(215, int(a * 0.82)))))
         outline_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         outline_layer.paste((5, 5, 10, 255), (x_pos, y_pos), outline_mod)
         text_layer = Image.alpha_composite(text_layer, outline_layer)
@@ -1093,10 +1344,12 @@ def overlay_title(
 
     mean_opacity = (alpha_samples_sum / alpha_samples_cnt) if alpha_samples_cnt > 0 else eff_opacity
     mean_transparency = round(max(0.0, 1.0 - mean_opacity), 4)
+    min_transparency_obs = round(max(0.0, 1.0 - (alpha_max_seen / 255.0)), 4) if alpha_samples_cnt > 0 else round(eff_fade_min, 4)
+    max_transparency_obs = round(max(0.0, 1.0 - (alpha_min_seen / 255.0)), 4) if alpha_samples_cnt > 0 else round(eff_fade_max, 4)
     center_offset_px = round(((overall_left + overall_right) / 2.0) - (w / 2.0), 2) if overall_right > overall_left else 0.0
     width_coverage = round((overall_right - overall_left) / float(max(1, w)), 4) if overall_right > overall_left else 0.0
 
-    # Persist layout & transparency telemetry alongside palette entry in `.cover_palettes.json`
+    # Persist layout, multiply blend & gradient fade telemetry alongside palette entry in `.cover_palettes.json`
     try:
         tdir = os.path.dirname(os.path.abspath(output_path or image_path))
         reg_p = os.path.join(tdir, ".cover_palettes.json")
@@ -1109,6 +1362,10 @@ def overlay_title(
             if isinstance(reg_d.get(ckey), dict):
                 reg_d[ckey]["warp_ratio"] = round(eff_warp, 4)
                 reg_d[ckey]["mean_transparency"] = mean_transparency
+                reg_d[ckey]["fade_min_transparency"] = min_transparency_obs
+                reg_d[ckey]["fade_max_transparency"] = max_transparency_obs
+                reg_d[ckey]["multiply_blend"] = bool(eff_mult_strength > 1e-4)
+                reg_d[ckey]["multiply_strength"] = round(eff_mult_strength, 3)
                 reg_d[ckey]["center_offset_px"] = center_offset_px
                 reg_d[ckey]["width_coverage"] = width_coverage
                 reg_d[ckey]["edge_left_ratio"] = round(overall_left / float(max(1, w)), 4)
@@ -1140,7 +1397,8 @@ def overlay_title(
     stops_hex = "/".join(_rgb_to_hex(s) for s in stops)
     print(
         f"Saved: {output_path} (Lines: {len(rendered_lines)}, 3-Gradient: {stops_hex}, "
-        f"Transparency: {mean_transparency * 100:.1f}% [<=10%], Warp: {eff_warp * 100:.1f}% [<=5%], "
+        f"Fade: {min_transparency_obs * 100:.1f}%-{max_transparency_obs * 100:.1f}% [avg {mean_transparency * 100:.1f}%], "
+        f"Multiply: {eff_mult_strength * 100:.0f}%, Warp: {eff_warp * 100:.1f}% [<=5%], "
         f"Coverage: {width_coverage * 100:.1f}%, CenterOffset: {center_offset_px:+.1f}px, Stroke: {stroke_w}px)"
     )
 
@@ -1162,7 +1420,11 @@ def main():
     parser.add_argument("--color", default=None, help="Optional override color in hex or palette name")
     parser.add_argument("--auto-color", action="store_true", help="Automatically select rotating cross-album 3-stop neon gradient")
     parser.add_argument("--album-anchor", default=None, help="Optional path to album_cover_bg.png to lock palette cohesion")
-    parser.add_argument("--opacity", type=float, default=DEFAULT_BASE_OPACITY, help="Base font fill opacity in [0.90, 1.00] (<= 10%% transparent; default: 0.94)")
+    parser.add_argument("--opacity", type=float, default=DEFAULT_BASE_OPACITY, help="Base font fill opacity in [0.65, 0.90] (default: 0.78)")
+    parser.add_argument("--fade-min", type=float, default=DEFAULT_FADE_MIN, help="Minimum gradient fade transparency in [0.10, 0.30] (default: 0.10)")
+    parser.add_argument("--fade-max", type=float, default=DEFAULT_FADE_MAX, help="Maximum gradient fade transparency in [0.15, 0.35] (default: 0.35)")
+    parser.add_argument("--multiply-strength", type=float, default=DEFAULT_MULTIPLY_STRENGTH, help="Underlying-image Multiply blend strength in [0.0, 1.0] (default: 0.84)")
+    parser.add_argument("--no-multiply", action="store_true", help="Disable Multiply blend with underlying background image")
     parser.add_argument("--warp", type=float, default=DEFAULT_WARP_RATIO, help="Centered geometric text warp ratio in [0.0, 0.05] (<= 5%%; default: 0.04)")
     parser.add_argument("--edge-ratio", type=float, default=DEFAULT_TARGET_WIDTH_RATIO, help="Target word width ratio up to 1.05 (allows up to 5%% edge zone; default: 0.94)")
     parser.add_argument("--history-file", default=None, help="Optional cross-album key-color history JSON path")
@@ -1202,6 +1464,10 @@ def main():
         is_album=args.album,
         warp_ratio=args.warp,
         history_path=args.history_file,
+        fade_min=args.fade_min,
+        fade_max=args.fade_max,
+        multiply_blend=not args.no_multiply,
+        multiply_strength=args.multiply_strength,
     )
 
 
