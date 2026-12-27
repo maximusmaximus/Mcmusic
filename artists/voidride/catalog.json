@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T02:44:22Z",
+  "generated_at": "2026-12-27T03:26:16Z",
   "r2_bucket": "hermes-music-catalog",
   "r2_public_base_url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev",
   "artist": {
@@ -762,6 +762,134 @@
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/basement-bay/release.json",
         "size": 1866,
         "size_human": "1.8 KB"
+      }
+    },
+    {
+      "slug": "black-tide-casino",
+      "title": "BLACK TIDE CASINO",
+      "artist": "VØIDRIDE",
+      "artist_slug": "voidride",
+      "genre": "witch-house bass / heavy california 808 bass / nocturnal trap noir",
+      "status": "release-ready",
+      "date": "2026-12-27",
+      "soundcloud_playlist_url": "",
+      "track_count": 5,
+      "album_cover": {
+        "filename": "album_cover.jpg",
+        "r2_key": "artists/voidride/albums/black-tide-casino/artwork/album_cover.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/artwork/album_cover.jpg",
+        "size": 2312490,
+        "size_human": "2.2 MB"
+      },
+      "tracks": [
+        {
+          "track_number": 1,
+          "title": "DEAD CHIP LOUNGE",
+          "soundcloud_url": "",
+          "flac": {
+            "filename": "01_DEAD_CHIP_LOUNGE_MASTER.flac",
+            "r2_key": "artists/voidride/albums/black-tide-casino/audio/01_DEAD_CHIP_LOUNGE_MASTER.flac",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/audio/01_DEAD_CHIP_LOUNGE_MASTER.flac",
+            "size": 43731874,
+            "size_human": "41.7 MB"
+          },
+          "mp3": null,
+          "artwork": {
+            "filename": "01_DEAD_CHIP_LOUNGE.jpg",
+            "r2_key": "artists/voidride/albums/black-tide-casino/artwork/01_DEAD_CHIP_LOUNGE.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/artwork/01_DEAD_CHIP_LOUNGE.jpg",
+            "size": 2589022,
+            "size_human": "2.5 MB"
+          }
+        },
+        {
+          "track_number": 2,
+          "title": "HIGH ROLLER WRAITH",
+          "soundcloud_url": "",
+          "flac": {
+            "filename": "02_HIGH_ROLLER_WRAITH_MASTER.flac",
+            "r2_key": "artists/voidride/albums/black-tide-casino/audio/02_HIGH_ROLLER_WRAITH_MASTER.flac",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/audio/02_HIGH_ROLLER_WRAITH_MASTER.flac",
+            "size": 45794934,
+            "size_human": "43.7 MB"
+          },
+          "mp3": null,
+          "artwork": {
+            "filename": "02_HIGH_ROLLER_WRAITH.jpg",
+            "r2_key": "artists/voidride/albums/black-tide-casino/artwork/02_HIGH_ROLLER_WRAITH.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/artwork/02_HIGH_ROLLER_WRAITH.jpg",
+            "size": 1686849,
+            "size_human": "1.6 MB"
+          }
+        },
+        {
+          "track_number": 3,
+          "title": "VELVET ROPE HEX",
+          "soundcloud_url": "",
+          "flac": {
+            "filename": "03_VELVET_ROPE_HEX_MASTER.flac",
+            "r2_key": "artists/voidride/albums/black-tide-casino/audio/03_VELVET_ROPE_HEX_MASTER.flac",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/audio/03_VELVET_ROPE_HEX_MASTER.flac",
+            "size": 41564474,
+            "size_human": "39.6 MB"
+          },
+          "mp3": null,
+          "artwork": {
+            "filename": "03_VELVET_ROPE_HEX.jpg",
+            "r2_key": "artists/voidride/albums/black-tide-casino/artwork/03_VELVET_ROPE_HEX.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/artwork/03_VELVET_ROPE_HEX.jpg",
+            "size": 1808743,
+            "size_human": "1.7 MB"
+          }
+        },
+        {
+          "track_number": 4,
+          "title": "HOUSE ALWAYS WINS",
+          "soundcloud_url": "",
+          "flac": {
+            "filename": "04_HOUSE_ALWAYS_WINS_MASTER.flac",
+            "r2_key": "artists/voidride/albums/black-tide-casino/audio/04_HOUSE_ALWAYS_WINS_MASTER.flac",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/audio/04_HOUSE_ALWAYS_WINS_MASTER.flac",
+            "size": 40784331,
+            "size_human": "38.9 MB"
+          },
+          "mp3": null,
+          "artwork": {
+            "filename": "04_HOUSE_ALWAYS_WINS.jpg",
+            "r2_key": "artists/voidride/albums/black-tide-casino/artwork/04_HOUSE_ALWAYS_WINS.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/artwork/04_HOUSE_ALWAYS_WINS.jpg",
+            "size": 2643493,
+            "size_human": "2.5 MB"
+          }
+        },
+        {
+          "track_number": 5,
+          "title": "LAST CALL SUBWOOFER",
+          "soundcloud_url": "",
+          "flac": {
+            "filename": "05_LAST_CALL_SUBWOOFER_MASTER.flac",
+            "r2_key": "artists/voidride/albums/black-tide-casino/audio/05_LAST_CALL_SUBWOOFER_MASTER.flac",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/audio/05_LAST_CALL_SUBWOOFER_MASTER.flac",
+            "size": 44542528,
+            "size_human": "42.5 MB"
+          },
+          "mp3": null,
+          "artwork": {
+            "filename": "05_LAST_CALL_SUBWOOFER.jpg",
+            "r2_key": "artists/voidride/albums/black-tide-casino/artwork/05_LAST_CALL_SUBWOOFER.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/artwork/05_LAST_CALL_SUBWOOFER.jpg",
+            "size": 1526183,
+            "size_human": "1.5 MB"
+          }
+        }
+      ],
+      "extra_artwork": [],
+      "release_json": {
+        "filename": "release.json",
+        "r2_key": "artists/voidride/albums/black-tide-casino/release.json",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/black-tide-casino/release.json",
+        "size": 514,
+        "size_human": "514 B"
       }
     },
     {
