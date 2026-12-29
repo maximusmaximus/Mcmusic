@@ -65,11 +65,17 @@ jobs:
           python data/scripts/model_registry.py
           pytest -v tests/
 
-      - name: Open or Update Auto-Heal Pull Request
+      - name: Open & Auto-Merge Self-Heal Pull Request (Registry Files Only)
         if: steps.heal.outputs.healed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Safety guard: ONLY allow auto-merge when strictly model_registry.json & venice_catalog_snapshot.json changed
+          CHANGED_FILES=$(git diff --name-only)
+          if echo "$CHANGED_FILES" | grep -vqE '^data/config/(model_registry|venice_catalog_snapshot)\.json$'; then
+            echo "::error::Refusing auto-merge because unexpected files changed: $CHANGED_FILES"
+            exit 1
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           BRANCH="chore/auto-heal-venice-models"
@@ -92,12 +98,18 @@ jobs:
           for ch in d.get("changes", []):
               lines.append(f"| `{ch['role']}` | `{ch['old_model']}` | `{ch['new_model']}` | {ch['reason']} |")
           lines.append("")
-          lines.append("Verified with full Tier 1 + Tier 2 + strict Tier 3 (`STRICT_LIVE_VENICE_FALLBACKS=1`) CI suite.")
+          lines.append("Verified with full Tier 1 + Tier 2 + strict Tier 3 (`STRICT_LIVE_VENICE_FALLBACKS=1`) CI suite. Auto-merging registry-only self-heal.")
           print("\n".join(lines))
           PY
           )
           if [ -n "$EXISTING_PR" ]; then
             gh pr edit "$EXISTING_PR" --body "$BODY"
+            PR_NUM="$EXISTING_PR"
           else
-            gh pr create --base main --head "$BRANCH" --title "chore(models): auto-heal deprecated/offline Venice models" --body "$BODY"
+            PR_URL=$(gh pr create --base main --head "$BRANCH" --title "chore(models): auto-heal deprecated/offline Venice models" --body "$BODY")
+            PR_NUM=$(echo "$PR_URL" | grep -oE '[0-9]+$' || true)
+          fi
+          if [ -n "$PR_NUM" ]; then
+            # Full strict Tier 1+2+3 CI already passed on this exact commit above — squash-merge immediately or queue auto-merge
+            gh pr merge "$PR_NUM" --squash --delete-branch || gh pr merge "$PR_NUM" --squash --auto --delete-branch
           fi

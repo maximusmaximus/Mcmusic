@@ -24,6 +24,8 @@ REQUIRED_ROLES = {
     "llm.showrunner",
     "llm.creative_director",
     "llm.image_prompt",
+    "llm.self_heal_architect",
+    "llm.self_heal_coder",
     "image.cover_primary",
     "image.edit",
 }
@@ -124,6 +126,18 @@ DEFAULT_REGISTRY: Dict[str, Any] = {
             "fallbacks": ["qwen-3-7-plus", "qwen-3-8-flash"],
             "modality": "text",
             "params": {"temperature": 0.7, "max_tokens": 900, "venice_parameters": {"strip_thinking_response": True}},
+        },
+        "llm.self_heal_architect": {
+            "primary": "claude-opus-5",
+            "fallbacks": ["claude-opus-5-6", "claude-sonnet-5-6", "claude-sonnet-5-5", "grok-4-7", "z-ai-glm-5-4"],
+            "modality": "text",
+            "params": {"temperature": 0.2, "max_tokens": 1500, "venice_parameters": {"strip_thinking_response": True}},
+        },
+        "llm.self_heal_coder": {
+            "primary": "qwen3-coder-480b-a35b-instruct-turbo",
+            "fallbacks": ["claude-sonnet-5-6", "claude-sonnet-5-5", "z-ai-glm-5-4", "qwen-4-max"],
+            "modality": "text",
+            "params": {"temperature": 0.15, "max_tokens": 2200, "venice_parameters": {"strip_thinking_response": True}},
         },
         "image.cover_primary": {
             "primary": "qwen-image-3-pro",

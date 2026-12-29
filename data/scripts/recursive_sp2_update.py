@@ -18,6 +18,7 @@ import sys
 import time
 import urllib.request
 from datetime import datetime, timezone
+from typing import List, Optional, Tuple
 
 # ── Paths ──
 BASE_DATA = os.environ.get("HERMES_HOME", "/opt/data")
@@ -26,29 +27,56 @@ PATCHES_DIR = os.path.join(BASE_DATA, "patches")
 CONFIG_YAML = os.path.join(BASE_DATA, "config.yaml")
 UPDATE_STATE_FILE = os.path.join(BASE_DATA, "config", "sp2_update_state.json")
 
-os.makedirs(PATCHES_DIR, exist_ok=True)
-os.makedirs(os.path.dirname(UPDATE_STATE_FILE), exist_ok=True)
+for _d in (PATCHES_DIR, os.path.dirname(UPDATE_STATE_FILE)):
+    try:
+        os.makedirs(_d, exist_ok=True)
+    except OSError:
+        pass
 
-# Import siblings
-sys.path.insert(0, SCRIPTS_DIR)
+# Import siblings (also support repo-local execution outside /opt/data)
+for _sd in (os.path.dirname(os.path.abspath(__file__)), SCRIPTS_DIR):
+    if _sd and os.path.isdir(_sd) and _sd not in sys.path:
+        sys.path.insert(0, _sd)
 try:
     import logger_hub
     import snapshot_manager
 except ImportError:
     logger_hub = None
     snapshot_manager = None
+try:
+    import model_registry as _mr
+except ImportError:
+    _mr = None
 
-# ── Model & Pricing Defaults ──
-PRIMARY_MODEL = "claude-opus-5"
-CODER_MODEL = "qwen3-coder-480b-a35b-instruct-turbo"
+# ── Governed Model Chains (sourced from model_registry.json so daily auto-heal protects them) ──
+DEFAULT_ARCHITECT_CHAIN = ["claude-opus-5", "claude-opus-5-6", "claude-sonnet-5-6", "claude-sonnet-5-5", "grok-4-7", "z-ai-glm-5-4"]
+DEFAULT_CODER_CHAIN = ["qwen3-coder-480b-a35b-instruct-turbo", "claude-sonnet-5-6", "claude-sonnet-5-5", "z-ai-glm-5-4", "qwen-4-max"]
+
+
+def get_architect_chain(custom_registry_path: Optional[str] = None) -> List[str]:
+    if _mr is not None:
+        return _mr.get_role_chain("llm.self_heal_architect", DEFAULT_ARCHITECT_CHAIN, custom_path=custom_registry_path)
+    return list(DEFAULT_ARCHITECT_CHAIN)
+
+
+def get_coder_chain(custom_registry_path: Optional[str] = None) -> List[str]:
+    if _mr is not None:
+        return _mr.get_role_chain("llm.self_heal_coder", DEFAULT_CODER_CHAIN, custom_path=custom_registry_path)
+    return list(DEFAULT_CODER_CHAIN)
+
+
+PRIMARY_MODEL = get_architect_chain()[0]
+CODER_MODEL = get_coder_chain()[0]
 TOTAL_BUDGET_USD = 2.00
 
 # Estimated Venice per-million token pricing for cost tracking
-# claude-opus-5 on Venice: ~$15/M input, ~$75/M output (standard Opus equivalent)
 MODEL_RATES = {
     "claude-opus-5": {"input": 15.0 / 1e6, "output": 75.0 / 1e6},
+    "claude-opus-5-6": {"input": 15.0 / 1e6, "output": 75.0 / 1e6},
+    "claude-sonnet-5-6": {"input": 3.0 / 1e6, "output": 15.0 / 1e6},
+    "claude-sonnet-5-5": {"input": 3.0 / 1e6, "output": 15.0 / 1e6},
     "qwen3-coder-480b-a35b-instruct-turbo": {"input": 2.0 / 1e6, "output": 6.0 / 1e6},
-    "default": {"input": 3.0 / 1e6, "output": 10.0 / 1e6}
+    "default": {"input": 3.0 / 1e6, "output": 10.0 / 1e6},
 }
 
 
@@ -90,40 +118,62 @@ def get_venice_key() -> str:
     return ""
 
 
-def call_venice_chat(messages: list, model: str = PRIMARY_MODEL, max_tokens: int = 1500, temperature: float = 0.2) -> tuple[str, float]:
+def call_venice_chat(
+    messages: list,
+    model: Optional[str] = None,
+    max_tokens: int = 1500,
+    temperature: float = 0.2,
+    role: str = "llm.self_heal_architect",
+) -> Tuple[str, float]:
     """
-    Call Venice AI Chat Completion and track exact cost against the $2.00 budget.
+    Call Venice AI Chat Completion with automatic governed fallback across `model_registry.json`
+    role chains and track exact cost against the $2.00 budget.
     Returns: (reply_text, call_cost_usd)
     """
     api_key = get_venice_key()
     if not api_key:
         raise ValueError("VENICE_API_KEY not found in environment or config.yaml")
 
+    chain = get_coder_chain() if role == "llm.self_heal_coder" else get_architect_chain()
+    if model and model not in chain:
+        chain = [model] + chain
+    elif model:
+        chain = [model] + [m for m in chain if m != model]
+
     url = "https://api.venice.ai/api/v1/chat/completions"
-    payload = {
-        "model": model,
-        "messages": messages,
-        "max_tokens": max_tokens,
-        "temperature": temperature
-    }
-    data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        url, data=data,
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-    )
+    last_err = None
+    for cand_model in chain:
+        payload = {
+            "model": cand_model,
+            "messages": messages,
+            "max_tokens": max_tokens,
+            "temperature": temperature,
+        }
+        if _mr is not None:
+            payload["venice_parameters"] = _mr.build_venice_parameters(cand_model, role=role)
+        data = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=data,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                res = json.loads(resp.read().decode("utf-8"))
+            choice = res.get("choices", [{}])[0]
+            reply = choice.get("message", {}).get("content", "")
+            usage = res.get("usage", {})
+            prompt_tokens = usage.get("prompt_tokens", 0)
+            comp_tokens = usage.get("completion_tokens", 0)
+            rates = MODEL_RATES.get(cand_model, MODEL_RATES["default"])
+            call_cost = (prompt_tokens * rates["input"]) + (comp_tokens * rates["output"])
+            return reply, round(call_cost, 4)
+        except Exception as exc:
+            last_err = exc
+            print(f"[recursive_sp2_update] Model '{cand_model}' failed ({exc}), trying next governed fallback...")
+            continue
 
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        res = json.loads(resp.read().decode("utf-8"))
-
-    choice = res.get("choices", [{}])[0]
-    reply = choice.get("message", {}).get("content", "")
-    usage = res.get("usage", {})
-    prompt_tokens = usage.get("prompt_tokens", 0)
-    comp_tokens = usage.get("completion_tokens", 0)
-
-    rates = MODEL_RATES.get(model, MODEL_RATES["default"])
-    call_cost = (prompt_tokens * rates["input"]) + (comp_tokens * rates["output"])
-    return reply, round(call_cost, 4)
+    raise RuntimeError(f"All governed models failed for role '{role}': {last_err}")
 
 
 def analyze_weekly_failures(dry_run: bool = False) -> dict:

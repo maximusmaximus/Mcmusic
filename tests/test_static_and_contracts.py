@@ -1616,6 +1616,19 @@ class TestStaticAndContracts(unittest.TestCase):
         heal_txt = heal_wf.read_text(encoding="utf-8")
         self.assertIn("--sync-deprecated --write-local", heal_txt)
         self.assertIn("STRICT_LIVE_VENICE_FALLBACKS", heal_txt)
+        self.assertIn("gh pr merge", heal_txt)
+        self.assertIn("model_registry|venice_catalog_snapshot", heal_txt)
+
+        # 5. recursive_sp2_update.py models are governed by model_registry.json (auto-healed daily)
+        self.assertIn("llm.self_heal_architect", reg["roles"])
+        self.assertIn("llm.self_heal_coder", reg["roles"])
+        rsu_mod = _load_module_from_path("recursive_sp2_update_r21", SCRIPTS_DIR / "recursive_sp2_update.py")
+        arch_chain = rsu_mod.get_architect_chain(str(CONFIG_DIR / "model_registry.json"))
+        coder_chain = rsu_mod.get_coder_chain(str(CONFIG_DIR / "model_registry.json"))
+        self.assertEqual(arch_chain[0], reg["roles"]["llm.self_heal_architect"]["primary"])
+        self.assertEqual(coder_chain[0], reg["roles"]["llm.self_heal_coder"]["primary"])
+        self.assertGreaterEqual(len(arch_chain), 3)
+        self.assertGreaterEqual(len(coder_chain), 3)
 
 
 if __name__ == "__main__":
