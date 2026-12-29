@@ -230,6 +230,43 @@
         }
       }
     },
+    "llm.self_heal_architect": {
+      "primary": "claude-opus-5",
+      "fallbacks": [
+        "claude-opus-5-6",
+        "claude-sonnet-5-6",
+        "claude-sonnet-5-5",
+        "grok-4-7",
+        "z-ai-glm-5-4"
+      ],
+      "modality": "text",
+      "description": "Weekly SP2 failure-journal root-cause architect for recursive_sp2_update.py",
+      "params": {
+        "temperature": 0.2,
+        "max_tokens": 1500,
+        "venice_parameters": {
+          "strip_thinking_response": true
+        }
+      }
+    },
+    "llm.self_heal_coder": {
+      "primary": "qwen3-coder-480b-a35b-instruct-turbo",
+      "fallbacks": [
+        "claude-sonnet-5-6",
+        "claude-sonnet-5-5",
+        "z-ai-glm-5-4",
+        "qwen-4-max"
+      ],
+      "modality": "text",
+      "description": "Code patch synthesizer for recursive_sp2_update.py",
+      "params": {
+        "temperature": 0.15,
+        "max_tokens": 2200,
+        "venice_parameters": {
+          "strip_thinking_response": true
+        }
+      }
+    },
     "image.cover_primary": {
       "primary": "qwen-image-3-pro",
       "fallbacks": [
