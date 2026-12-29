@@ -3,7 +3,7 @@
 All albums, lossless FLAC masters, MP3 previews, standalone singles, and 3000×3000 artwork are organized by artist below.
 Large binary media files are hosted permanently on Cloudflare R2 (`hermes-music-catalog` → `https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev`), while this repository maintains the structured directory, metadata, and direct links.
 
-_Last synced: `2026-12-29T03:34:08Z` · Total hosted media: **697 files (10.91 GB)**_
+_Last synced: `2026-12-29T03:39:44Z` · Total hosted media: **697 files (10.91 GB)**_
 
 ## Artists
 

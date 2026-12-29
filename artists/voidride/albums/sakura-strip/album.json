@@ -4,9 +4,9 @@
   "artist": "VØIDRIDE",
   "artist_slug": "voidride",
   "genre": "witch-house bass / west coast bass / dark nightride phonk",
-  "status": "release-ready",
+  "status": "published",
   "date": "2026-12-29",
-  "soundcloud_playlist_url": "",
+  "soundcloud_playlist_url": "https://soundcloud.com/ridethevoid/sets/sakura-strip",
   "track_count": 5,
   "album_cover": {
     "filename": "album_cover.jpg",
@@ -19,12 +19,12 @@
     {
       "track_number": 1,
       "title": "NEON KATANA CRUISE",
-      "soundcloud_url": "",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/neon-katana-cruise",
       "flac": {
         "filename": "01_NEON_KATANA_CRUISE_MASTER.flac",
         "r2_key": "artists/voidride/albums/sakura-strip/audio/01_NEON_KATANA_CRUISE_MASTER.flac",
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/audio/01_NEON_KATANA_CRUISE_MASTER.flac",
-        "size": 42517844,
+        "size": 42517846,
         "size_human": "40.5 MB"
       },
       "mp3": null,
@@ -39,12 +39,12 @@
     {
       "track_number": 2,
       "title": "GRILLWORK",
-      "soundcloud_url": "",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/grillwork",
       "flac": {
         "filename": "02_GRILLWORK_MASTER.flac",
         "r2_key": "artists/voidride/albums/sakura-strip/audio/02_GRILLWORK_MASTER.flac",
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/audio/02_GRILLWORK_MASTER.flac",
-        "size": 43598993,
+        "size": 43598995,
         "size_human": "41.6 MB"
       },
       "mp3": null,
@@ -59,12 +59,12 @@
     {
       "track_number": 3,
       "title": "BLACK GOLD BOULEVARD",
-      "soundcloud_url": "",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/black-gold-boulevard",
       "flac": {
         "filename": "03_BLACK_GOLD_BOULEVARD_MASTER.flac",
         "r2_key": "artists/voidride/albums/sakura-strip/audio/03_BLACK_GOLD_BOULEVARD_MASTER.flac",
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/audio/03_BLACK_GOLD_BOULEVARD_MASTER.flac",
-        "size": 41708258,
+        "size": 41708260,
         "size_human": "39.8 MB"
       },
       "mp3": null,
@@ -79,12 +79,12 @@
     {
       "track_number": 4,
       "title": "TWELVE CYLINDER SAINT",
-      "soundcloud_url": "",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/twelve-cylinder-saint",
       "flac": {
         "filename": "04_TWELVE_CYLINDER_SAINT_MASTER.flac",
         "r2_key": "artists/voidride/albums/sakura-strip/audio/04_TWELVE_CYLINDER_SAINT_MASTER.flac",
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/audio/04_TWELVE_CYLINDER_SAINT_MASTER.flac",
-        "size": 39659906,
+        "size": 39659908,
         "size_human": "37.8 MB"
       },
       "mp3": null,
@@ -99,12 +99,12 @@
     {
       "track_number": 5,
       "title": "SHEATHED AT DAWN",
-      "soundcloud_url": "",
+      "soundcloud_url": "https://soundcloud.com/ridethevoid/sheathed-at-dawn",
       "flac": {
         "filename": "05_SHEATHED_AT_DAWN_MASTER.flac",
         "r2_key": "artists/voidride/albums/sakura-strip/audio/05_SHEATHED_AT_DAWN_MASTER.flac",
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/audio/05_SHEATHED_AT_DAWN_MASTER.flac",
-        "size": 46501801,
+        "size": 46501803,
         "size_human": "44.3 MB"
       },
       "mp3": null,
@@ -122,7 +122,7 @@
     "filename": "release.json",
     "r2_key": "artists/voidride/albums/sakura-strip/release.json",
     "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/release.json",
-    "size": 489,
-    "size_human": "489 B"
+    "size": 1965,
+    "size_human": "1.9 KB"
   }
 }
