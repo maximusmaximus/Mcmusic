@@ -89,12 +89,14 @@ def fetch_venice_catalog(api_key: str) -> Dict[str, Dict[str, Any]]:
     for item in payload.get("data", []):
         mid = str(item.get("id", "")).strip()
         if mid:
+            mspec = item.get("model_spec", {}) or {}
             catalog[mid] = {
                 "id": mid,
                 "type": item.get("type", ""),
-                "pricing": item.get("model_spec", {}).get("pricing", {}),
-                "capabilities": item.get("model_spec", {}).get("capabilities", {}),
-                "constraints": item.get("model_spec", {}).get("constraints", {}),
+                "offline": bool(mspec.get("offline", False)),
+                "pricing": mspec.get("pricing", {}),
+                "capabilities": mspec.get("capabilities", {}),
+                "constraints": mspec.get("constraints", {}),
             }
     return catalog
 
@@ -525,30 +527,9 @@ def run_weekly_scout(
     sample_files: List[str] = []
     canary_dir = Path(tempfile.mkdtemp(prefix="voidride_canary_"))
 
-    # 1. Auto-heal any deprecated/missing primary or fallback models in model_registry.json
-    for miss in diff_info["missing_active"]:
-        r_name = miss["role"]
-        r_spec = updated_registry["roles"][r_name]
-        if miss["slot"] == "fallback":
-            r_spec["fallbacks"] = [fb for fb in r_spec.get("fallbacks", []) if fb in live_catalog]
-            upgrades.append({
-                "role": r_name,
-                "old_model": miss["model"],
-                "new_model": r_spec["fallbacks"][0] if r_spec["fallbacks"] else r_spec["primary"],
-                "reason": f"Removed deprecated fallback '{miss['model']}' no longer in Venice catalog",
-            })
-        elif miss["slot"] == "primary":
-            valid_fbs = [fb for fb in r_spec.get("fallbacks", []) if fb in live_catalog]
-            if valid_fbs:
-                old_p = r_spec["primary"]
-                r_spec["primary"] = valid_fbs[0]
-                r_spec["fallbacks"] = valid_fbs[1:]
-                upgrades.append({
-                    "role": r_name,
-                    "old_model": old_p,
-                    "new_model": r_spec["primary"],
-                    "reason": f"Primary '{old_p}' deprecated on Venice; promoted verified fallback '{r_spec['primary']}'",
-                })
+    # 1. Auto-heal any deprecated/offline primary or fallback models in model_registry.json
+    updated_registry, heal_changes = model_registry.heal_registry_against_catalog(updated_registry, live_catalog)
+    upgrades.extend(heal_changes)
 
     # 2. Benchmark newly launched models (only when baseline existed so first run doesn't test all 405 historical models)
     if diff_info["baseline_existed"] and not dry_run:
@@ -731,13 +712,66 @@ def run_weekly_scout(
     }
 
 
+def sync_deprecated_models(write_local: bool = False) -> Dict[str, Any]:
+    """
+    Zero-cost ($0.00) live Venice catalog audit & self-healing sync.
+    Queries GET /api/v1/models?type=all, heals any missing/offline primary or fallback models
+    in data/config/model_registry.json via `model_registry.heal_registry_against_catalog()`,
+    and optionally writes the healed registry + refreshed snapshot locally.
+    """
+    api_key = os.environ.get("VENICE_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("VENICE_API_KEY is required for --sync-deprecated")
+
+    reg_path = model_registry.resolve_registry_path()
+    snap_path = resolve_snapshot_path()
+    registry = model_registry.load_registry(str(reg_path))
+    live_catalog = fetch_venice_catalog(api_key)
+    audit_before = model_registry.audit_registry_against_catalog(registry, live_catalog)
+    healed_registry, changes = model_registry.heal_registry_against_catalog(registry, live_catalog)
+    audit_after = model_registry.audit_registry_against_catalog(healed_registry, live_catalog)
+
+    if write_local and changes:
+        now_iso = datetime.now(timezone.utc).isoformat()
+        healed_registry["updated_at"] = now_iso
+        ok, errs = model_registry.validate_registry_schema(healed_registry)
+        if not ok:
+            raise RuntimeError(f"Healed registry failed schema validation: {errs}")
+        with open(reg_path, "wb") as f:
+            f.write((json.dumps(healed_registry, indent=2) + "\n").encode("utf-8"))
+        new_snapshot = {
+            "captured_at": now_iso,
+            "total_models": len(live_catalog),
+            "models": live_catalog,
+        }
+        snap_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(snap_path, "wb") as f:
+            f.write((json.dumps(new_snapshot, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+
+    return {
+        "status": "healed" if changes else "healthy",
+        "wrote_local": bool(write_local and changes),
+        "total_live_models": len(live_catalog),
+        "changes": changes,
+        "audit_before": audit_before,
+        "audit_after": audit_after,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Weekly Venice AI Model Scout & Canary Benchmark Engine")
     parser.add_argument("--init-baseline", action="store_true", help="Initialize venice_catalog_snapshot.json from live API")
+    parser.add_argument("--sync-deprecated", action="store_true", help="Zero-cost audit & auto-heal any missing/offline Venice models in model_registry.json")
+    parser.add_argument("--write-local", action="store_true", help="With --sync-deprecated, write healed model_registry.json & venice_catalog_snapshot.json to disk")
     parser.add_argument("--dry-run", action="store_true", help="Check catalog & feedback without paid canary calls or PRs")
     parser.add_argument("--no-pr", action="store_true", help="Run benchmarks without opening a GitHub PR")
     parser.add_argument("--no-telegram", action="store_true", help="Suppress Telegram notification")
     args = parser.parse_args()
+
+    if args.sync_deprecated:
+        res = sync_deprecated_models(write_local=args.write_local)
+        print(json.dumps(res, indent=2))
+        return
 
     res = run_weekly_scout(
         init_baseline_only=args.init_baseline,

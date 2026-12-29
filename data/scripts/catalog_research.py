@@ -1028,7 +1028,7 @@ def _call_venice_research_llm(system_prompt: str, user_prompt: str, max_tokens: 
     if not api_key:
         return None
 
-    chain = ["claude-sonnet-5-5", "grok-4-7", "deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-8-max"]
+    chain = ["claude-sonnet-5-5", "grok-4-7", "z-ai-glm-5-4", "z-ai-glm-5-3", "qwen-3-8-max"]
     if _mr is not None:
         try:
             reg_chain = _mr.get_role_chain("llm.research", chain)

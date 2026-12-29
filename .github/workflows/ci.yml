@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -38,7 +40,39 @@ jobs:
       - name: Validate Model Registry Schema
         run: python data/scripts/model_registry.py
 
-      - name: Run Tier 1 (Static/AST/Secret/Registry) + Tier 2 (Hermetic E2E + Audio Mastering) + Tier 3 (Live Smoke if Secret Set)
+      - name: Run Tier 1 (Static/AST/Secret/Registry) + Tier 2 (Hermetic E2E + Audio Mastering)
+        run: pytest -v tests/test_static_and_contracts.py tests/test_e2e_pipeline.py
+
+      - name: Determine Live Venice Smoke Scope
+        id: live_scope
+        shell: bash
+        run: |
+          RUN_LIVE="true"
+          STRICT_FB="0"
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            RUN_LIVE="true"
+            STRICT_FB="1"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || true)
+            if [ -n "$CHANGED" ] && ! echo "$CHANGED" | grep -vq '^artists/'; then
+              echo "Catalog-only sync commit (artists/**) — skipping external live Venice API smoke."
+              RUN_LIVE="false"
+            elif echo "$CHANGED" | grep -q '^data/config/model_registry\.json$'; then
+              STRICT_FB="1"
+            fi
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}" --depth=1 2>/dev/null || true
+            CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" 2>/dev/null || true)
+            if echo "$CHANGED" | grep -q '^data/config/model_registry\.json$'; then
+              STRICT_FB="1"
+            fi
+          fi
+          echo "run_live=${RUN_LIVE}" >> "$GITHUB_OUTPUT"
+          echo "strict_fallbacks=${STRICT_FB}" >> "$GITHUB_OUTPUT"
+
+      - name: Run Tier 3 Live Venice Smoke (Primary Health + Structured JSON Canary)
+        if: steps.live_scope.outputs.run_live == 'true'
         env:
           VENICE_API_KEY: ${{ secrets.VENICE_API_KEY }}
-        run: pytest -v tests/
+          STRICT_LIVE_VENICE_FALLBACKS: ${{ steps.live_scope.outputs.strict_fallbacks }}
+        run: pytest -v tests/test_live_venice_smoke.py

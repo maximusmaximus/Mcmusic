@@ -89,13 +89,13 @@ DEFAULT_REGISTRY: Dict[str, Any] = {
         },
         "llm.research": {
             "primary": "claude-sonnet-5-5",
-            "fallbacks": ["grok-4-7", "deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-8-max"],
+            "fallbacks": ["grok-4-7", "z-ai-glm-5-4", "z-ai-glm-5-3", "qwen-3-8-max"],
             "modality": "text",
             "params": {"temperature": 0.45, "max_tokens": 2200, "venice_parameters": {"strip_thinking_response": True}},
         },
         "llm.proposals": {
-            "primary": "qwen-3-8-max",
-            "fallbacks": ["claude-sonnet-5-5", "grok-4-7", "deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-7-plus"],
+            "primary": "claude-sonnet-5-5",
+            "fallbacks": ["grok-4-7", "z-ai-glm-5-4", "z-ai-glm-5-3", "qwen-3-8-max", "qwen-3-7-plus"],
             "modality": "text",
             "params": {
                 "temperature": 0.85,
@@ -109,13 +109,13 @@ DEFAULT_REGISTRY: Dict[str, Any] = {
         },
         "llm.showrunner": {
             "primary": "claude-sonnet-5-5",
-            "fallbacks": ["grok-4-7", "deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-7-plus"],
+            "fallbacks": ["grok-4-7", "z-ai-glm-5-4", "z-ai-glm-5-3", "qwen-3-7-plus"],
             "modality": "text",
             "params": {"temperature": 0.55, "max_tokens": 7200, "venice_parameters": {"strip_thinking_response": True}},
         },
         "llm.creative_director": {
             "primary": "claude-sonnet-5-5",
-            "fallbacks": ["deepseek-v4-pro", "grok-4-7", "z-ai-glm-5-3", "qwen-3-8-max", "deepseek-v4-flash"],
+            "fallbacks": ["z-ai-glm-5-4", "grok-4-7", "z-ai-glm-5-3", "qwen-3-8-max", "deepseek-v4-flash"],
             "modality": "text",
             "params": {"temperature": 0.55, "max_tokens": 4200, "venice_parameters": {"strip_thinking_response": True}},
         },
@@ -263,6 +263,167 @@ def get_music_model_specs(custom_path: Optional[str] = None) -> Dict[str, Dict[s
 def get_budget_policy(custom_path: Optional[str] = None) -> Dict[str, Any]:
     reg = load_registry(custom_path)
     return dict(reg.get("budget_policy", DEFAULT_REGISTRY["budget_policy"]))
+
+
+# Curated live backfill pools per modality if Venice retires multiple fallbacks simultaneously
+CURATED_MODALITY_BACKFILLS: Dict[str, List[str]] = {
+    "text": [
+        "claude-sonnet-5-6",
+        "claude-sonnet-5-5",
+        "grok-4-7",
+        "z-ai-glm-5-4",
+        "z-ai-glm-5-3",
+        "qwen-4-max",
+        "qwen-3-8-max",
+        "qwen-3-7-plus",
+        "deepseek-v4-flash",
+    ],
+    "image": [
+        "qwen-image-3-pro",
+        "grok-imagine-image-2-0",
+        "grok-imagine-image",
+        "flux-2-max",
+        "flux-3-1-image",
+    ],
+    "inpaint": [
+        "qwen-image-3-edit",
+        "qwen-image-3-pro-edit",
+        "seedream-v5-5-edit",
+        "nano-banana-2-edit",
+        "flux-2-max-edit",
+    ],
+    "music": [
+        "elevenlabs-music",
+        "elevenlabs-music-v2",
+        "elevenlabs-music-v2-5",
+        "stable-audio-25",
+        "sonilo-v1-1-music",
+        "elevenlabs-sound-effects-v2",
+        "mmaudio-v2-text-to-audio",
+    ],
+}
+
+
+def _is_model_live(model_id: str, live_catalog: Dict[str, Dict[str, Any]]) -> bool:
+    if not model_id or model_id not in live_catalog:
+        return False
+    info = live_catalog.get(model_id) or {}
+    return not bool(info.get("offline", False))
+
+
+def audit_registry_against_catalog(
+    registry: Dict[str, Any],
+    live_catalog: Dict[str, Dict[str, Any]],
+) -> Dict[str, Any]:
+    """
+    Audit every role in `registry` against a live Venice catalog dict (`{model_id: {...}}`).
+    Separates critical failures (`missing_primaries`, `roles_without_live_fallback`) from
+    non-blocking upstream fallback deprecations (`missing_fallbacks`) so CI never breaks
+    unrelated commits when Venice retires 1 of several backup fallback models.
+    """
+    missing_primaries: List[str] = []
+    missing_fallbacks: List[str] = []
+    roles_without_live_fallback: List[str] = []
+
+    for role_name, spec in (registry.get("roles") or {}).items():
+        primary = str(spec.get("primary") or "").strip()
+        if not _is_model_live(primary, live_catalog):
+            missing_primaries.append(f"{role_name}: '{primary}'")
+
+        fallbacks = [str(fb).strip() for fb in (spec.get("fallbacks") or []) if str(fb).strip()]
+        live_fbs = []
+        for fb in fallbacks:
+            if _is_model_live(fb, live_catalog):
+                live_fbs.append(fb)
+            else:
+                missing_fallbacks.append(f"{role_name}: '{fb}'")
+
+        if fallbacks and not live_fbs:
+            roles_without_live_fallback.append(role_name)
+
+    return {
+        "missing_primaries": missing_primaries,
+        "missing_fallbacks": missing_fallbacks,
+        "roles_without_live_fallback": roles_without_live_fallback,
+        "healthy_for_production": (not missing_primaries and not roles_without_live_fallback),
+        "strictly_clean": (not missing_primaries and not missing_fallbacks and not roles_without_live_fallback),
+    }
+
+
+def heal_registry_against_catalog(
+    registry: Dict[str, Any],
+    live_catalog: Dict[str, Dict[str, Any]],
+    min_fallbacks: int = 2,
+) -> Tuple[Dict[str, Any], List[Dict[str, str]]]:
+    """
+    Return `(healed_registry, changes)` with all missing/offline models pruned or replaced:
+      - If a role's primary is missing/offline, promotes its first live fallback (or curated live backfill).
+      - Prunes any missing/offline fallbacks and deduplicates against primary.
+      - Backfills up to `min_fallbacks` from verified live same-modality `CURATED_MODALITY_BACKFILLS`
+        whenever pruning leaves a role thin on fallbacks.
+    """
+    healed = json.loads(json.dumps(registry))
+    changes: List[Dict[str, str]] = []
+
+    for role_name, spec in (healed.get("roles") or {}).items():
+        modality = str(spec.get("modality") or "text")
+        cur_primary = str(spec.get("primary") or "").strip()
+        orig_fallbacks = [str(fb).strip() for fb in (spec.get("fallbacks") or []) if str(fb).strip()]
+        live_fbs = [fb for fb in orig_fallbacks if _is_model_live(fb, live_catalog) and fb != cur_primary]
+        removed_fbs = [fb for fb in orig_fallbacks if not _is_model_live(fb, live_catalog)]
+
+        # 1. Heal missing/offline primary first
+        if not _is_model_live(cur_primary, live_catalog):
+            replacement = ""
+            if live_fbs:
+                replacement = live_fbs.pop(0)
+            else:
+                for cand in CURATED_MODALITY_BACKFILLS.get(modality, []):
+                    if _is_model_live(cand, live_catalog):
+                        replacement = cand
+                        break
+            if replacement:
+                spec["primary"] = replacement
+                changes.append({
+                    "role": role_name,
+                    "old_model": cur_primary,
+                    "new_model": replacement,
+                    "reason": f"Primary '{cur_primary}' missing/offline on Venice; promoted live model '{replacement}'",
+                })
+                cur_primary = replacement
+
+        # 2. Record pruned fallbacks
+        for dead_fb in removed_fbs:
+            changes.append({
+                "role": role_name,
+                "old_model": dead_fb,
+                "new_model": live_fbs[0] if live_fbs else cur_primary,
+                "reason": f"Removed deprecated/offline fallback '{dead_fb}' no longer live in Venice catalog",
+            })
+
+        # 3. Backfill if a role had fallbacks removed and dropped below `min_fallbacks` (text/image/inpaint)
+        target_min = min_fallbacks if modality in ("text", "image", "inpaint") else 1
+        if removed_fbs and len(live_fbs) < target_min:
+            for cand in CURATED_MODALITY_BACKFILLS.get(modality, []):
+                if cand != cur_primary and cand not in live_fbs and _is_model_live(cand, live_catalog):
+                    live_fbs.append(cand)
+                    changes.append({
+                        "role": role_name,
+                        "old_model": "(backfill)",
+                        "new_model": cand,
+                        "reason": f"Backfilled verified live {modality} fallback '{cand}' after upstream deprecation",
+                    })
+                    if len(live_fbs) >= target_min:
+                        break
+
+        # Deduplicate while preserving order
+        dedup_fbs: List[str] = []
+        for fb in live_fbs:
+            if fb != cur_primary and fb not in dedup_fbs:
+                dedup_fbs.append(fb)
+        spec["fallbacks"] = dedup_fbs
+
+    return healed, changes
 
 
 if __name__ == "__main__":
