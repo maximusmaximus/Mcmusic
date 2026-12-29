@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T03:30:55Z",
+  "generated_at": "2026-12-29T03:34:08Z",
   "r2_bucket": "hermes-music-catalog",
   "r2_public_base_url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev",
   "artist": {
@@ -4522,6 +4522,134 @@
         "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/refinery-moon/release.json",
         "size": 1845,
         "size_human": "1.8 KB"
+      }
+    },
+    {
+      "slug": "sakura-strip",
+      "title": "SAKURA STRIP",
+      "artist": "VØIDRIDE",
+      "artist_slug": "voidride",
+      "genre": "witch-house bass / west coast bass / dark nightride phonk",
+      "status": "release-ready",
+      "date": "2026-12-29",
+      "soundcloud_playlist_url": "",
+      "track_count": 5,
+      "album_cover": {
+        "filename": "album_cover.jpg",
+        "r2_key": "artists/voidride/albums/sakura-strip/artwork/album_cover.jpg",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/artwork/album_cover.jpg",
+        "size": 2277488,
+        "size_human": "2.2 MB"
+      },
+      "tracks": [
+        {
+          "track_number": 1,
+          "title": "NEON KATANA CRUISE",
+          "soundcloud_url": "",
+          "flac": {
+            "filename": "01_NEON_KATANA_CRUISE_MASTER.flac",
+            "r2_key": "artists/voidride/albums/sakura-strip/audio/01_NEON_KATANA_CRUISE_MASTER.flac",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/audio/01_NEON_KATANA_CRUISE_MASTER.flac",
+            "size": 42517844,
+            "size_human": "40.5 MB"
+          },
+          "mp3": null,
+          "artwork": {
+            "filename": "01_NEON_KATANA_CRUISE.jpg",
+            "r2_key": "artists/voidride/albums/sakura-strip/artwork/01_NEON_KATANA_CRUISE.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/artwork/01_NEON_KATANA_CRUISE.jpg",
+            "size": 2503998,
+            "size_human": "2.4 MB"
+          }
+        },
+        {
+          "track_number": 2,
+          "title": "GRILLWORK",
+          "soundcloud_url": "",
+          "flac": {
+            "filename": "02_GRILLWORK_MASTER.flac",
+            "r2_key": "artists/voidride/albums/sakura-strip/audio/02_GRILLWORK_MASTER.flac",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/audio/02_GRILLWORK_MASTER.flac",
+            "size": 43598993,
+            "size_human": "41.6 MB"
+          },
+          "mp3": null,
+          "artwork": {
+            "filename": "02_GRILLWORK.jpg",
+            "r2_key": "artists/voidride/albums/sakura-strip/artwork/02_GRILLWORK.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/artwork/02_GRILLWORK.jpg",
+            "size": 2196899,
+            "size_human": "2.1 MB"
+          }
+        },
+        {
+          "track_number": 3,
+          "title": "BLACK GOLD BOULEVARD",
+          "soundcloud_url": "",
+          "flac": {
+            "filename": "03_BLACK_GOLD_BOULEVARD_MASTER.flac",
+            "r2_key": "artists/voidride/albums/sakura-strip/audio/03_BLACK_GOLD_BOULEVARD_MASTER.flac",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/audio/03_BLACK_GOLD_BOULEVARD_MASTER.flac",
+            "size": 41708258,
+            "size_human": "39.8 MB"
+          },
+          "mp3": null,
+          "artwork": {
+            "filename": "03_BLACK_GOLD_BOULEVARD.jpg",
+            "r2_key": "artists/voidride/albums/sakura-strip/artwork/03_BLACK_GOLD_BOULEVARD.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/artwork/03_BLACK_GOLD_BOULEVARD.jpg",
+            "size": 2322866,
+            "size_human": "2.2 MB"
+          }
+        },
+        {
+          "track_number": 4,
+          "title": "TWELVE CYLINDER SAINT",
+          "soundcloud_url": "",
+          "flac": {
+            "filename": "04_TWELVE_CYLINDER_SAINT_MASTER.flac",
+            "r2_key": "artists/voidride/albums/sakura-strip/audio/04_TWELVE_CYLINDER_SAINT_MASTER.flac",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/audio/04_TWELVE_CYLINDER_SAINT_MASTER.flac",
+            "size": 39659906,
+            "size_human": "37.8 MB"
+          },
+          "mp3": null,
+          "artwork": {
+            "filename": "04_TWELVE_CYLINDER_SAINT.jpg",
+            "r2_key": "artists/voidride/albums/sakura-strip/artwork/04_TWELVE_CYLINDER_SAINT.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/artwork/04_TWELVE_CYLINDER_SAINT.jpg",
+            "size": 2709283,
+            "size_human": "2.6 MB"
+          }
+        },
+        {
+          "track_number": 5,
+          "title": "SHEATHED AT DAWN",
+          "soundcloud_url": "",
+          "flac": {
+            "filename": "05_SHEATHED_AT_DAWN_MASTER.flac",
+            "r2_key": "artists/voidride/albums/sakura-strip/audio/05_SHEATHED_AT_DAWN_MASTER.flac",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/audio/05_SHEATHED_AT_DAWN_MASTER.flac",
+            "size": 46501801,
+            "size_human": "44.3 MB"
+          },
+          "mp3": null,
+          "artwork": {
+            "filename": "05_SHEATHED_AT_DAWN.jpg",
+            "r2_key": "artists/voidride/albums/sakura-strip/artwork/05_SHEATHED_AT_DAWN.jpg",
+            "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/artwork/05_SHEATHED_AT_DAWN.jpg",
+            "size": 2114904,
+            "size_human": "2.0 MB"
+          }
+        }
+      ],
+      "extra_artwork": [],
+      "release_json": {
+        "filename": "release.json",
+        "r2_key": "artists/voidride/albums/sakura-strip/release.json",
+        "url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev/artists/voidride/albums/sakura-strip/release.json",
+        "size": 489,
+        "size_human": "489 B"
       }
     },
     {

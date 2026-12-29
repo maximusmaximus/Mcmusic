@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T03:30:55Z",
+  "generated_at": "2026-12-29T03:34:08Z",
   "r2_bucket": "hermes-music-catalog",
   "r2_public_base_url": "https://pub-b7d1315e3af64b9e8550e9c331253ea5.r2.dev",
   "artists": [
@@ -8,8 +8,8 @@
       "name": "VØIDRIDE",
       "readme": "artists/voidride/README.md",
       "catalog_json": "artists/voidride/catalog.json",
-      "album_count": 44,
-      "album_track_count": 182,
+      "album_count": 45,
+      "album_track_count": 187,
       "single_count": 17,
       "artwork_count": 99,
       "soundcloud_url": "https://soundcloud.com/ridethevoid"
