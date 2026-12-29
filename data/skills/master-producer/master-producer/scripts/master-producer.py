@@ -44,7 +44,7 @@ _DARK_TEXTURE_MODEL = _mr.get_primary_model("music.dark_texture", "stable-audio-
 _EXTRA_INSTRUMENT_MODEL = _mr.get_primary_model("music.extra_instrument", "stable-audio-25") if _mr else "stable-audio-25"
 _CUSTOM_SAMPLE_MODEL = _mr.get_primary_model("music.custom_sample", "elevenlabs-sound-effects-v2") if _mr else "elevenlabs-sound-effects-v2"
 _FOLEY_SFX_MODEL = _mr.get_primary_model("music.foley_sfx", "elevenlabs-sound-effects-v2") if _mr else "elevenlabs-sound-effects-v2"
-_DIRECTOR_CHAIN = _mr.get_role_chain("llm.creative_director", ["z-ai-glm-5-3", "deepseek-v4-pro", "qwen-3-8-max", "deepseek-v4-flash"]) if _mr else ["z-ai-glm-5-3", "deepseek-v4-pro", "qwen-3-8-max", "deepseek-v4-flash"]
+_DIRECTOR_CHAIN = _mr.get_role_chain("llm.creative_director", ["claude-sonnet-5-5", "z-ai-glm-5-4", "z-ai-glm-5-3", "qwen-3-8-max", "deepseek-v4-flash"]) if _mr else ["claude-sonnet-5-5", "z-ai-glm-5-4", "z-ai-glm-5-3", "qwen-3-8-max", "deepseek-v4-flash"]
 
 # Telegram progress notifications
 _CHAT_ID = None
@@ -602,7 +602,7 @@ Output ONLY the production brief as flowing text. No markdown headers, no number
         profile_ctx += "Incorporate the profile's established style while exploring the requested direction."
         system += profile_ctx
 
-    _research_chain = _mr.get_role_chain("llm.research", ["claude-sonnet-5-5", "deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-8-max"]) if _mr else ["claude-sonnet-5-5", "deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-8-max"]
+    _research_chain = _mr.get_role_chain("llm.research", ["claude-sonnet-5-5", "z-ai-glm-5-4", "z-ai-glm-5-3", "qwen-3-8-max"]) if _mr else ["claude-sonnet-5-5", "z-ai-glm-5-4", "z-ai-glm-5-3", "qwen-3-8-max"]
 
     try:
         researched = ""

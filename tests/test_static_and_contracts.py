@@ -148,9 +148,10 @@ class TestStaticAndContracts(unittest.TestCase):
         ok, errs = model_registry.validate_registry_schema(data)
         self.assertTrue(ok, f"Registry schema invalid: {errs}")
 
-        # Deprecated model ID must never reappear
+        # Deprecated model IDs must never reappear
         raw_json = json.dumps(data)
         self.assertNotIn("grok-imagine-image-quality", raw_json)
+        self.assertNotIn("deepseek-v4-pro", raw_json)
 
         # Weekly canary spend cap & Cohesive VØIDRIDE budget invariant
         bp = model_registry.get_budget_policy(str(reg_path))
@@ -1558,6 +1559,63 @@ class TestStaticAndContracts(unittest.TestCase):
                 mean_f * 0.92,
                 f"Multiply blend over dark half should visibly darken/fit text into dark background (mult={mean_m} vs flat={mean_f})",
             )
+
+    def test_21_venice_catalog_audit_and_auto_heal_contracts(self):
+        """Verify Venice catalog audit distinguishes primary vs. fallback deprecations, auto-heal prunes/promotes/backfills cleanly, and CI isolates catalog-only commits."""
+        reg = model_registry.load_registry(str(CONFIG_DIR / "model_registry.json"))
+
+        # 1. Build synthetic live catalog with all current registered models online
+        live_all = {}
+        for spec in reg["roles"].values():
+            live_all[spec["primary"]] = {"id": spec["primary"], "offline": False}
+            for fb in spec.get("fallbacks", []):
+                live_all[fb] = {"id": fb, "offline": False}
+        for pool in model_registry.CURATED_MODALITY_BACKFILLS.values():
+            for mid in pool:
+                live_all[mid] = {"id": mid, "offline": False}
+
+        clean_audit = model_registry.audit_registry_against_catalog(reg, live_all)
+        self.assertTrue(clean_audit["healthy_for_production"])
+        self.assertTrue(clean_audit["strictly_clean"])
+
+        # 2. Simulate upstream deprecation of 1 backup fallback ('z-ai-glm-5-4'):
+        #    production stays healthy (primary + other fallbacks live), strictly_clean becomes False
+        cat_drop_fb = dict(live_all)
+        cat_drop_fb.pop("z-ai-glm-5-4", None)
+        fb_audit = model_registry.audit_registry_against_catalog(reg, cat_drop_fb)
+        self.assertTrue(fb_audit["healthy_for_production"], "Single deprecated backup fallback must NOT fail healthy_for_production")
+        self.assertFalse(fb_audit["strictly_clean"])
+        self.assertTrue(any("z-ai-glm-5-4" in x for x in fb_audit["missing_fallbacks"]))
+
+        healed_fb, ch_fb = model_registry.heal_registry_against_catalog(reg, cat_drop_fb)
+        self.assertGreater(len(ch_fb), 0)
+        after_fb = model_registry.audit_registry_against_catalog(healed_fb, cat_drop_fb)
+        self.assertTrue(after_fb["strictly_clean"], f"Auto-healed registry still had issues: {after_fb}")
+        ok_schema, errs_schema = model_registry.validate_registry_schema(healed_fb)
+        self.assertTrue(ok_schema, f"Auto-healed registry failed schema validation: {errs_schema}")
+
+        # 3. Simulate primary model going offline ('claude-sonnet-5-5' offline=True):
+        #    audit MUST flag healthy_for_production=False, and auto-heal MUST promote first live fallback
+        cat_dead_prim = json.loads(json.dumps(live_all))
+        cat_dead_prim["claude-sonnet-5-5"]["offline"] = True
+        prim_audit = model_registry.audit_registry_against_catalog(reg, cat_dead_prim)
+        self.assertFalse(prim_audit["healthy_for_production"])
+        self.assertTrue(any("claude-sonnet-5-5" in x for x in prim_audit["missing_primaries"]))
+
+        healed_prim, ch_prim = model_registry.heal_registry_against_catalog(reg, cat_dead_prim)
+        self.assertGreater(len(ch_prim), 0)
+        self.assertNotEqual(healed_prim["roles"]["llm.research"]["primary"], "claude-sonnet-5-5")
+        self.assertTrue(model_registry.audit_registry_against_catalog(healed_prim, cat_dead_prim)["strictly_clean"])
+
+        # 4. CI workflow & daily self-heal workflow contracts
+        ci_txt = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn("STRICT_LIVE_VENICE_FALLBACKS", ci_txt)
+        self.assertIn("artists/", ci_txt)
+        heal_wf = REPO_ROOT / ".github" / "workflows" / "venice-model-health.yml"
+        self.assertTrue(heal_wf.is_file(), "Missing daily self-healing workflow .github/workflows/venice-model-health.yml")
+        heal_txt = heal_wf.read_text(encoding="utf-8")
+        self.assertIn("--sync-deprecated --write-local", heal_txt)
+        self.assertIn("STRICT_LIVE_VENICE_FALLBACKS", heal_txt)
 
 
 if __name__ == "__main__":

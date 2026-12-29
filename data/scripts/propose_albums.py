@@ -985,7 +985,7 @@ RESPOND IN THIS EXACT JSON FORMAT ONLY (no markdown fences, no explanation):
   }}
 ]"""
 
-    models = list(_PROPOSAL_CHAIN) + [m for m in ("deepseek-v4-pro", "z-ai-glm-5-3", "qwen-3-7-plus", "deepseek-v4-flash") if m not in _PROPOSAL_CHAIN]
+    models = list(_PROPOSAL_CHAIN) + [m for m in ("z-ai-glm-5-4", "z-ai-glm-5-3", "qwen-3-7-plus", "deepseek-v4-flash") if m not in _PROPOSAL_CHAIN]
     accepted_refined = []
     seen_refined_albums = set()
     for attempt in range(len(models)):

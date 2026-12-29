@@ -1,0 +1,103 @@
+name: Venice AI Daily Model Health & Auto-Heal
+
+on:
+  schedule:
+    # Daily zero-cost ($0.00) live Venice catalog check at 08:30 UTC
+    - cron: "30 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: venice-model-auto-heal
+  cancel-in-progress: true
+
+jobs:
+  audit-and-heal:
+    name: Daily Venice Catalog Audit & Auto-Heal PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg & Python test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install pytest pillow
+
+      - name: Audit & Auto-Heal Deprecated Venice Models ($0.00)
+        id: heal
+        env:
+          VENICE_API_KEY: ${{ secrets.VENICE_API_KEY }}
+        run: |
+          if [ -z "$VENICE_API_KEY" ]; then
+            echo "VENICE_API_KEY not configured — skipping."
+            echo "healed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python data/scripts/venice_model_scout.py --sync-deprecated --write-local | tee /tmp/heal_result.json
+          if git diff --quiet data/config/model_registry.json; then
+            echo "All registered Venice models are live & healthy."
+            echo "healed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Detected & healed deprecated/offline Venice model(s)!"
+            echo "healed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify Healed Registry Passes Full Strict CI Suite
+        if: steps.heal.outputs.healed == 'true'
+        env:
+          VENICE_API_KEY: ${{ secrets.VENICE_API_KEY }}
+          STRICT_LIVE_VENICE_FALLBACKS: "1"
+        run: |
+          python data/scripts/model_registry.py
+          pytest -v tests/
+
+      - name: Open or Update Auto-Heal Pull Request
+        if: steps.heal.outputs.healed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="chore/auto-heal-venice-models"
+          git checkout -B "$BRANCH"
+          git add data/config/model_registry.json data/config/venice_catalog_snapshot.json
+          git commit -m "chore(models): auto-heal deprecated/offline Venice models"
+          git push --force-with-lease -u origin "$BRANCH"
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          BODY=$(python - <<'PY'
+          import json
+          d = json.load(open('/tmp/heal_result.json'))
+          lines = [
+              "## Automated Venice AI Model Registry Self-Heal (`$0.00`)",
+              "",
+              f"Detected and healed `{len(d.get('changes', []))}` deprecated/offline model slot(s) against `{d.get('total_live_models')}` live Venice models.",
+              "",
+              "| Role | Removed / Replaced | Active / Backfill | Reason |",
+              "| :--- | :--- | :--- | :--- |",
+          ]
+          for ch in d.get("changes", []):
+              lines.append(f"| `{ch['role']}` | `{ch['old_model']}` | `{ch['new_model']}` | {ch['reason']} |")
+          lines.append("")
+          lines.append("Verified with full Tier 1 + Tier 2 + strict Tier 3 (`STRICT_LIVE_VENICE_FALLBACKS=1`) CI suite.")
+          print("\n".join(lines))
+          PY
+          )
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --body "$BODY"
+          else
+            gh pr create --base main --head "$BRANCH" --title "chore(models): auto-heal deprecated/offline Venice models" --body "$BODY"
+          fi
